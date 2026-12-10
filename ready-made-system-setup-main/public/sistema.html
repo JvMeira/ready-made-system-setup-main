@@ -22,6 +22,7 @@
       --sea: #38bdf8;
       --sea-soft: rgba(56, 189, 248, 0.14);
       --emerald: #10b981;
+      --purple: #a855f7;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
@@ -96,7 +97,7 @@
     }
 
     .brand h1 {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       color: var(--gold);
     }
 
@@ -161,14 +162,20 @@
 
     .tab-panel {
       display: none;
+      animation: fadeIn 0.25s ease;
     }
 
     .tab-panel.active {
       display: block;
     }
 
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .login-screen {
-      min-height: calc(100vh - 64px);
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -210,20 +217,24 @@
     }
 
     .card h2 {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       color: var(--gold);
       margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .card h3 {
       font-size: 0.95rem;
       color: var(--sea);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .muted {
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
     .mt-2 { margin-top: 10px; }
@@ -243,7 +254,7 @@
       color: var(--text-muted);
     }
 
-    input, textarea {
+    input, select, textarea {
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
@@ -254,9 +265,14 @@
       width: 100%;
     }
 
-    input:focus, textarea:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--gold);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
     }
 
     .btn {
@@ -339,10 +355,93 @@
       font-size: 0.88rem;
       color: #fda4af;
     }
+
+    .dice-result-box {
+      background: linear-gradient(135deg, rgba(14, 29, 48, 0.96), rgba(19, 38, 62, 0.96));
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .dice-big {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .log-list {
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .log-entry {
+      background: var(--bg-card-alt);
+      border-left: 3px solid var(--sea);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    .wanted-poster {
+      max-width: 420px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #f3e2be 0%, #e7cfa0 100%);
+      color: #2b1a0e;
+      border-radius: 8px;
+      padding: 20px;
+      border: 2px solid #8c6239;
+      text-align: center;
+      font-family: 'Cinzel', serif;
+    }
+
+    .wanted-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #241409;
+    }
+
+    .wanted-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #4a2e18;
+    }
+
+    .wanted-art {
+      margin: 12px auto;
+      padding: 14px;
+      background: #d8bc8a;
+      border: 2px solid #3b2312;
+    }
+
+    .wanted-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #1f1107;
+    }
+
+    .wanted-bounty-row {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 2px solid #3b2312;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #1f1107;
+    }
   </style>
 </head>
 <body>
-  <!-- 1. TELA DE LOGIN (exibida antes de acessar campanhas ou sistema) -->
+  <!-- 1. TELA DE LOGIN -->
   <section id="tela-login" class="login-screen">
     <div class="login-card">
       <div class="brand" style="margin-bottom: 18px;">
@@ -360,7 +459,7 @@
 
       <div class="field">
         <label for="login-senha">Senha</label>
-        <input id="login-senha" type="password" placeholder="Sua senha" autocomplete="current-password" />
+        <input id="login-senha" type="password" placeholder="Sua senha (mín. 6 caracteres)" autocomplete="current-password" />
       </div>
 
       <div class="row-actions mt-2">
@@ -372,7 +471,7 @@
     </div>
   </section>
 
-  <!-- 2. APLICAÇÃO AUTENTICADA (Aba Campanhas + Aba Sistema) -->
+  <!-- 2. APLICAÇÃO AUTENTICADA -->
   <div id="app-autenticado" style="display: none;">
     <header>
       <div class="header-inner">
@@ -398,7 +497,7 @@
     </header>
 
     <main>
-      <!-- ABA DE CAMPANHAS -->
+      <!-- ABA CAMPANHAS -->
       <section id="painel-campanhas" class="tab-panel active">
         <div class="grid-2">
           <div class="card gold-border">
@@ -445,7 +544,7 @@
         </div>
       </section>
 
-      <!-- ABA DO SISTEMA (conectada à campanha e papel selecionados) -->
+      <!-- ABA SISTEMA DA MESA -->
       <section id="painel-sistema" class="tab-panel">
         <div id="conteudo-sistema" class="card gold-border">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -456,7 +555,49 @@
             <button id="btn-voltar-campanhas" type="button" class="btn secondary sm">Trocar de Campanha</button>
           </div>
 
-          <!-- Aqui entram os conteúdos específicos da sua mesa/ficha usando localStorage.getItem("campanhaAtivaId") e localStorage.getItem("papelAtivo") -->
+          <!-- Dados rápidos da mesa (Rolador d20 + Cartaz de Procurado) -->
+          <div class="grid-2 mt-4">
+            <div class="card" style="background: var(--bg-card-alt);">
+              <h3>Rolador de Dados (d20)</h3>
+              <div class="row-actions mt-2">
+                <select id="dado-tipo" style="max-width: 130px;">
+                  <option value="20">d20</option>
+                  <option value="12">d12</option>
+                  <option value="10">d10</option>
+                  <option value="8">d8</option>
+                  <option value="6">d6</option>
+                  <option value="4">d4</option>
+                </select>
+                <input id="dado-mod" type="number" value="0" placeholder="Modificador" style="max-width: 120px;" />
+                <button id="btn-rolar-dado" type="button" class="btn sm">Rolar</button>
+              </div>
+              <div class="dice-result-box">
+                <div id="dado-resultado" class="dice-big">—</div>
+                <div id="dado-detalhe" class="muted">Faça uma rolagem para a sessão</div>
+              </div>
+              <div id="dado-historico" class="log-list"></div>
+            </div>
+
+            <div class="card" style="background: var(--bg-card-alt);">
+              <h3>Cartaz de Procurado da Mesa</h3>
+              <div class="field mt-2">
+                <label for="wanted-personagem">Nome do Personagem</label>
+                <input id="wanted-personagem" type="text" placeholder="Ex: Monkey D. Luffy" />
+              </div>
+              <div class="field">
+                <label for="wanted-recompensa">Recompensa (Berries)</label>
+                <input id="wanted-recompensa" type="text" placeholder="Ex: 300.000.000" />
+              </div>
+              <div class="wanted-poster mt-2">
+                <div class="wanted-title">WANTED</div>
+                <div class="wanted-sub">DEAD OR ALIVE</div>
+                <div class="wanted-art">
+                  <div id="wanted-nome-exibido" class="wanted-name">PIRATA DESCONHECIDO</div>
+                </div>
+                <div class="wanted-bounty-row">฿ <span id="wanted-valor-exibido">0</span></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -597,9 +738,10 @@
     document.getElementById("btn-entrar")?.addEventListener("click", async () => {
       loginFeedback.textContent = "";
       try {
-        const email = document.getElementById("login-email").value;
-        const senha = document.getElementById("login-senha").value;
-        await entrarComEmail(email, senha);
+        await entrarComEmail(
+          document.getElementById("login-email").value,
+          document.getElementById("login-senha").value
+        );
       } catch (err) {
         loginFeedback.textContent = err.message;
       }
@@ -608,9 +750,10 @@
     document.getElementById("btn-cadastrar")?.addEventListener("click", async () => {
       loginFeedback.textContent = "";
       try {
-        const email = document.getElementById("login-email").value;
-        const senha = document.getElementById("login-senha").value;
-        await cadastrarComEmail(email, senha);
+        await cadastrarComEmail(
+          document.getElementById("login-email").value,
+          document.getElementById("login-senha").value
+        );
       } catch (err) {
         loginFeedback.textContent = err.message;
       }
@@ -667,6 +810,34 @@
         msgEntrarEl.className = "error-msg";
         msgEntrarEl.textContent = err.message;
       }
+    });
+
+    // Rolador de dados da mesa
+    document.getElementById("btn-rolar-dado")?.addEventListener("click", () => {
+      const faces = Number(document.getElementById("dado-tipo").value) || 20;
+      const mod = Number(document.getElementById("dado-mod").value) || 0;
+      const rolagem = Math.floor(Math.random() * faces) + 1;
+      const total = rolagem + mod;
+
+      document.getElementById("dado-resultado").textContent = total;
+      const sinal = mod >= 0 ? `+${mod}` : `${mod}`;
+      document.getElementById("dado-detalhe").textContent = `d${faces}: ${rolagem} (${sinal})`;
+
+      const hist = document.getElementById("dado-historico");
+      const entry = document.createElement("div");
+      entry.className = "log-entry";
+      entry.textContent = `Rolou d${faces} (${rolagem} ${sinal}) = ${total}`;
+      hist.prepend(entry);
+    });
+
+    // Cartaz de procurado rápido
+    document.getElementById("wanted-personagem")?.addEventListener("input", (e) => {
+      document.getElementById("wanted-nome-exibido").textContent =
+        e.target.value.trim().toUpperCase() || "PIRATA DESCONHECIDO";
+    });
+    document.getElementById("wanted-recompensa")?.addEventListener("input", (e) => {
+      document.getElementById("wanted-valor-exibido").textContent =
+        e.target.value.trim() || "0";
     });
 
     observarUsuario(async (user) => {
