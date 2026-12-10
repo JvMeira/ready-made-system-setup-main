@@ -1514,6 +1514,7 @@
       getDoc,
       collection,
       getDocs,
+      deleteDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -1630,6 +1631,11 @@
         .replaceAll('"', "&quot;");
     }
 
+    function safeNum(value, fallback = 0) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
     function getCampanhaAtivaId() {
       return (
         localStorage.getItem("campanhaAtivaId") ||
@@ -1653,6 +1659,7 @@
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
       document.querySelector(`.tab-btn[data-tab="${tab}"]`)?.classList.add("active");
       document.getElementById("tab-" + tab)?.classList.add("active");
+      localStorage.setItem("op_rpg_aba", tab);
       if (tab === "gm" && isGmUnlocked) {
         assinarRosterTempoReal();
         reloadCampaignRoster();
@@ -2161,10 +2168,70 @@
       pill.classList.toggle("gm", isGmUnlocked || papel === "mestre");
     }
 
-    async function abrirMesaDaCampanha(campanhaId, campanhaNome, papel) {
-      localStorage.setItem("campanhaAtivaId", campanhaId);
-      localStorage.setItem("campanhaAtivaNome", campanhaNome);
+    // --- Lembrar a campanha entre reinícios de tela ---
+    // A campanha em si fica no Firestore (não some ao sair ou recarregar).
+    // Aqui guardamos só "qual mesa estava aberta", por usuário.
+    function chaveUltimaCampanha(uid) {
+      return "op_rpg_ultima_campanha_" + uid;
+    }
+
+    function guardarCampanhaAtiva(uid, id, nome, papel) {
+      localStorage.setItem("campanhaAtivaId", id);
+      localStorage.setItem("campanhaAtivaNome", nome);
       localStorage.setItem("papelAtivo", papel);
+      if (uid) {
+        localStorage.setItem(chaveUltimaCampanha(uid), JSON.stringify({ id, nome, papel }));
+      }
+    }
+
+    function limparCampanhaAtiva() {
+      localStorage.removeItem("campanhaAtivaId");
+      localStorage.removeItem("campanhaAtivaNome");
+      localStorage.removeItem("papelAtivo");
+      isGmUnlocked = false;
+    }
+
+    async function restaurarSessaoDaCampanha(user, listas) {
+      // Se a listagem falhou (ex.: sem internet), não mexe no que está salvo.
+      if (!listas) return;
+
+      const todas = [
+        ...listas.comoMestre.map((c) => ({ ...c, papel: "mestre" })),
+        ...listas.comoPlayer.map((c) => ({ ...c, papel: "player" }))
+      ];
+
+      let ultima = null;
+      try { ultima = JSON.parse(localStorage.getItem(chaveUltimaCampanha(user.uid)) || "null"); } catch {}
+
+      const idAlvo = localStorage.getItem("campanhaAtivaId") || ultima?.id || "";
+      const alvo = todas.find((c) => c.id === idAlvo);
+
+      if (!alvo) {
+        // Nada para reabrir (ou você não faz mais parte dessa campanha).
+        if (idAlvo) limparCampanhaAtiva();
+        updateAuthPill();
+        return;
+      }
+
+      // O papel vem do servidor, não do que está no navegador.
+      guardarCampanhaAtiva(user.uid, alvo.id, alvo.nome, alvo.papel);
+      isGmUnlocked = alvo.papel === "mestre";
+      document.getElementById("campaignCodeInput").value = alvo.id;
+      updateAuthPill();
+
+      // Cada leitura é independente: se uma falhar, o resto continua.
+      try { await loadUserCharacterFromCloud(); } catch (err) { console.error("Ficha:", err); showToast("Não foi possível carregar sua ficha da nuvem."); }
+      try { await loadSharedShipFromCloud(); } catch (err) { console.error("Navio:", err); }
+      if (isGmUnlocked) assinarRosterTempoReal();
+
+      const aba = localStorage.getItem("op_rpg_aba");
+      if (aba && document.getElementById("tab-" + aba) && (aba !== "gm" || isGmUnlocked)) {
+        switchTab(aba);
+      }
+    }
+
+    async function abrirMesaDaCampanha(campanhaId, campanhaNome, papel) {
+      guardarCampanhaAtiva(currentUser?.uid, campanhaId, campanhaNome, papel);
       document.getElementById("campaignCodeInput").value = campanhaId;
       editingTarget = null;
       document.getElementById("gmEditingBanner").style.display = "none";
@@ -2222,9 +2289,11 @@
             abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
           });
         });
+        return { comoMestre, comoPlayer };
       } catch (err) {
         listaMestreEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
         listaPlayerEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
+        return null;
       }
     }
 
@@ -2347,20 +2416,23 @@
       }
 
       grid.innerHTML = items.map((p) => {
-        const docId = p.playerId || p.ownerUid || p.id;
-        const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10);
-        const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2));
-        const hpAtual = p.currentHp ?? maxHp;
-        const pdAtual = p.currentPd ?? maxPd;
+        const docId = String(p.playerId || p.ownerUid || p.id || "");
+        const safeId = escapeHtml(docId);
+        const vig = safeNum(p.attrs?.vig);
+        const pre = safeNum(p.attrs?.pre);
+        const maxHp = 50 + (vig * 10);
+        const maxPd = Math.max(1, 2 + (pre * 2));
+        const hpAtual = safeNum(p.currentHp, maxHp);
+        const pdAtual = safeNum(p.currentPd, maxPd);
         const hpPct = Math.max(0, Math.min(100, (hpAtual / Math.max(1, maxHp)) * 100));
         const pdPct = Math.max(0, Math.min(100, (pdAtual / Math.max(1, maxPd)) * 100));
         const roleName = ROLES.find((r) => r.id === p.roleId)?.name || "Pirata";
 
         return `
-          <div class="card gold-border">
-            <h3>${escapeHtml(p.name || "Pirata")} <span class="pill gold">฿ ${fmtNum(p.bounty)}</span></h3>
+          <div class="card gold-border" data-id="${safeId}">
+            <h3>${escapeHtml(p.name || "Pirata")} <span class="pill gold">฿ ${fmtNum(safeNum(p.bounty))}</span></h3>
             <p class="muted" style="font-size:0.82rem;">
-              ${p.epithet ? `"${escapeHtml(p.epithet)}" • ` : ""}${roleName}
+              ${p.epithet ? `"${escapeHtml(p.epithet)}" • ` : ""}${escapeHtml(roleName)}
               ${p.ownerEmail ? `<br><span style="font-size:0.75rem;">Player: ${escapeHtml(p.ownerEmail)}</span>` : ""}
             </p>
 
@@ -2381,15 +2453,16 @@
             </div>
 
             <p class="muted mt-2" style="font-size:0.78rem;">
-              Fruta: <strong>${escapeHtml(p.dfName || "Nenhuma")}</strong> (Nv.${p.dfLevel || 0}) • Haki: O${p.haki?.obs || 0}/A${p.haki?.arm || 0}/R${p.haki?.king || 0}
+              Fruta: <strong>${escapeHtml(p.dfName || "Nenhuma")}</strong> (Nv.${safeNum(p.dfLevel)}) • Haki: O${safeNum(p.haki?.obs)}/A${safeNum(p.haki?.arm)}/R${safeNum(p.haki?.king)}
             </p>
 
             <div class="mt-3" style="display:flex; flex-wrap:wrap; gap:6px;">
-              <button class="btn sm secondary" onclick="gmQuickAdjust('${docId}', -10, 0)">-10 PV</button>
-              <button class="btn sm secondary" onclick="gmQuickAdjust('${docId}', 10, 0)">+10 PV</button>
-              <button class="btn sm secondary" onclick="gmQuickAdjust('${docId}', 0, -1)">-1 PD</button>
-              <button class="btn sm secondary" onclick="gmQuickAdjust('${docId}', 0, 1)">+1 PD</button>
-              <button class="btn sm" onclick="gmOpenSheet('${docId}')">Abrir & Editar</button>
+              <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, -10, 0)">-10 PV</button>
+              <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, 10, 0)">+10 PV</button>
+              <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, 0, -1)">-1 PD</button>
+              <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, 0, 1)">+1 PD</button>
+              <button class="btn sm" onclick="gmOpenSheet(this.closest('[data-id]').dataset.id)">Abrir & Editar</button>
+              <button class="btn sm secondary" style="color:#ff6b6b; border-color:#ff6b6b;" onclick="gmDeleteSheet(this.closest('[data-id]').dataset.id)">Excluir</button>
             </div>
           </div>
         `;
@@ -2413,7 +2486,7 @@
         collection(db, "campanhas", campId, "fichas"),
         (snap) => {
           const items = [];
-          snap.forEach((d) => items.push({ playerId: d.id, ...d.data() }));
+          snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
           renderRosterCards(items);
         },
         (err) => {
@@ -2441,7 +2514,7 @@
       try {
         const snap = await getDocs(collection(db, "campanhas", campId, "fichas"));
         const items = [];
-        snap.forEach((d) => items.push({ playerId: d.id, ...d.data() }));
+        snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
         renderRosterCards(items);
         showToast("Lista de fichas atualizada!");
       } catch (err) {
@@ -2492,6 +2565,37 @@
       syncAll();
       switchTab("sheet");
       showToast(`Ficha de ${p.name} carregada!`);
+    };
+
+    window.gmDeleteSheet = async (playerId) => {
+      if (!isGmUnlocked) {
+        showToast("Apenas o Mestre pode excluir fichas.");
+        return;
+      }
+      const campId = getCampanhaAtivaId();
+      const p = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === playerId);
+      if (!p || !campId || playerId === "local") return;
+
+      const nome = p.name || "este pirata";
+      const ok = window.confirm(
+        `Excluir a ficha de "${nome}" da campanha?\n\nIsso apaga a ficha do bando e a cópia do jogador nesta campanha. Não dá para desfazer.`
+      );
+      if (!ok) return;
+
+      try {
+        await deleteDoc(doc(db, "campanhas", campId, "fichas", playerId));
+        await deleteDoc(doc(db, "users", playerId, "characters", campId));
+
+        if (editingTarget?.uid === playerId) {
+          editingTarget = null;
+          document.getElementById("gmEditingBanner").style.display = "none";
+        }
+
+        renderRosterCards((window._gmRosterCache || []).filter((x) => (x.playerId || x.ownerUid || x.id) !== playerId));
+        showToast(`Ficha de ${nome} excluída.`);
+      } catch (err) {
+        showToast("Erro ao excluir ficha: " + (err.code === "permission-denied" ? "sem permissão (confira as regras do Firestore)." : err.message));
+      }
     };
 
     window.exitGmEditMode = () => {
@@ -2570,10 +2674,7 @@
         unsubscribeRoster();
         unsubscribeRoster = null;
       }
-      localStorage.removeItem("campanhaAtivaId");
-      localStorage.removeItem("campanhaAtivaNome");
-      localStorage.removeItem("papelAtivo");
-      isGmUnlocked = false;
+      limparCampanhaAtiva();
       await sairDaConta();
     });
 
@@ -2632,17 +2733,9 @@
       if (user) {
         document.getElementById("tela-login").style.display = "none";
         document.getElementById("app-autenticado").style.display = "block";
-        const papelAtivo = localStorage.getItem("papelAtivo");
-        const campAtiva = localStorage.getItem("campanhaAtivaId");
-        if (papelAtivo === "mestre") isGmUnlocked = true;
-        if (campAtiva) document.getElementById("campaignCodeInput").value = campAtiva;
         updateAuthPill();
-        await renderizarCampanhas();
-        if (campAtiva) {
-          await loadUserCharacterFromCloud();
-          await loadSharedShipFromCloud();
-          if (isGmUnlocked) assinarRosterTempoReal();
-        }
+        const listas = await renderizarCampanhas();
+        await restaurarSessaoDaCampanha(user, listas);
       } else {
         if (unsubscribeRoster) {
           unsubscribeRoster();

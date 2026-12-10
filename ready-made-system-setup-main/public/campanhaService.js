@@ -9,8 +9,9 @@ import {
 import {
   getFirestore,
   doc,
-  setDoc,
   getDoc,
+  updateDoc,
+  writeBatch,
   collection,
   getDocs,
   query,
@@ -30,7 +31,10 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+// ID do banco no Firestore (Console > Firestore Database > seletor de banco, no topo).
+// Seu Playground mostrava "oprpg". Se os dados estiverem no banco padrão, use "(default)".
+const FIRESTORE_DATABASE_ID = "oprpg";
+export const db = getFirestore(app, FIRESTORE_DATABASE_ID);
 
 export function observarUsuario(callback) {
   return onAuthStateChanged(auth, callback);
@@ -56,36 +60,71 @@ export async function sairDaConta() {
   await signOut(auth);
 }
 
-function gerarCodigoConvite() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "OP-";
-  for (let i = 0; i < 4; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return code;
+// ---------------------------------------------------------------------
+// Sorteio seguro (crypto em vez de Math.random).
+// Os alfabetos têm 16 ou 32 símbolos, que dividem 256, então não há viés.
+// ---------------------------------------------------------------------
+const ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 símbolos
+const ALFABETO_HEX = "0123456789abcdef"; // 16 símbolos
+
+function sortear(tamanho, alfabeto) {
+  const bytes = new Uint8Array(tamanho);
+  crypto.getRandomValues(bytes);
+  let out = "";
+  for (const b of bytes) out += alfabeto[b % alfabeto.length];
+  return out;
 }
+
+function gerarCodigoConvite() {
+  return "OP-" + sortear(8, ALFABETO_CODIGO);
+}
+
+// ID difícil de adivinhar: ele também funciona como "prova" de que
+// a pessoa recebeu o convite (só quem abre o convite descobre o ID).
+function gerarIdCampanha() {
+  return "camp_" + sortear(24, ALFABETO_HEX);
+}
+
+const MAX_TENTATIVAS_CODIGO = 5;
 
 export async function criarNovaCampanha(nome, descricao = "") {
   const user = auth.currentUser;
   if (!user) throw new Error("Você precisa estar logado para criar uma campanha.");
   if (!nome?.trim()) throw new Error("Digite o nome da campanha.");
 
-  const codigoConvite = gerarCodigoConvite();
-  const campanhaId = `camp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const campanhaId = gerarIdCampanha();
+  let ultimoErro = null;
 
-  const payload = {
-    id: campanhaId,
-    nome: nome.trim(),
-    descricao: (descricao || "").trim(),
-    codigoConvite,
-    mestreId: user.uid,
-    mestreEmail: user.email || "",
-    membrosIds: [user.uid],
-    criadaEm: serverTimestamp()
-  };
+  for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
+    const codigoConvite = gerarCodigoConvite();
 
-  await setDoc(doc(db, "campanhas", campanhaId), payload);
-  return { id: campanhaId, ...payload };
+    const payload = {
+      id: campanhaId,
+      nome: nome.trim(),
+      descricao: (descricao || "").trim(),
+      codigoConvite,
+      mestreId: user.uid,
+      mestreEmail: user.email || "",
+      membrosIds: [user.uid],
+      criadaEm: serverTimestamp()
+    };
+
+    // Campanha + convite em uma gravação só: se o código já existir,
+    // as duas falham juntas e tentamos outro código.
+    const batch = writeBatch(db);
+    batch.set(doc(db, "campanhas", campanhaId), payload);
+    batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
+
+    try {
+      await batch.commit();
+      return { id: campanhaId, ...payload };
+    } catch (err) {
+      ultimoErro = err;
+      // Código repetido aparece como permission-denied. Outros erros não adianta repetir.
+      if (err?.code !== "permission-denied") throw err;
+    }
+  }
+  throw ultimoErro || new Error("Não foi possível criar a campanha. Tente novamente.");
 }
 
 export async function entrarNaCampanhaPorCodigo(codigoDigitado) {
@@ -94,22 +133,26 @@ export async function entrarNaCampanhaPorCodigo(codigoDigitado) {
   const codigo = (codigoDigitado || "").trim().toUpperCase();
   if (!codigo) throw new Error("Digite o código de convite.");
 
-  const q = query(collection(db, "campanhas"), where("codigoConvite", "==", codigo));
-  const snap = await getDocs(q);
-
-  if (snap.empty) {
+  // 1) Abre o convite (só funciona com o código exato)
+  const conviteSnap = await getDoc(doc(db, "convites", codigo));
+  if (!conviteSnap.exists()) {
     throw new Error("Nenhuma campanha encontrada com esse código.");
   }
+  const campanhaId = conviteSnap.data().campId;
 
-  const campDoc = snap.docs[0];
-  const data = campDoc.data();
-  const campanhaId = campDoc.id;
+  // 2) Entra na campanha (as regras só deixam adicionar o próprio uid)
+  try {
+    await updateDoc(doc(db, "campanhas", campanhaId), { membrosIds: arrayUnion(user.uid) });
+  } catch (err) {
+    if (err?.code === "permission-denied" || err?.code === "not-found") {
+      throw new Error("Esse convite não está mais disponível.");
+    }
+    throw err;
+  }
 
-  await setDoc(
-    doc(db, "campanhas", campanhaId),
-    { membrosIds: arrayUnion(user.uid) },
-    { merge: true }
-  );
+  // 3) Agora que é membro, já pode ler os dados da campanha
+  const campSnap = await getDoc(doc(db, "campanhas", campanhaId));
+  const data = campSnap.data();
 
   const papel = data.mestreId === user.uid ? "mestre" : "player";
   return {
@@ -119,6 +162,43 @@ export async function entrarNaCampanhaPorCodigo(codigoDigitado) {
     mestreId: data.mestreId,
     papel
   };
+}
+
+// Para campanhas criadas antes das novas regras (sem documento em /convites)
+// e também para trocar um código que vazou. Só o Mestre consegue.
+export async function publicarConvite(campanhaId) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Você precisa estar logado.");
+
+  const campRef = doc(db, "campanhas", campanhaId);
+  const campSnap = await getDoc(campRef);
+  if (!campSnap.exists() || campSnap.data().mestreId !== user.uid) {
+    throw new Error("Só o Mestre da campanha pode gerar um novo convite.");
+  }
+
+  const codigoAntigo = campSnap.data().codigoConvite;
+  const conviteAntigoExiste = codigoAntigo
+    ? (await getDoc(doc(db, "convites", codigoAntigo))).exists()
+    : false;
+
+  let ultimoErro = null;
+  for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
+    const codigoConvite = gerarCodigoConvite();
+
+    const batch = writeBatch(db);
+    batch.update(campRef, { codigoConvite });
+    batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
+    if (conviteAntigoExiste) batch.delete(doc(db, "convites", codigoAntigo));
+
+    try {
+      await batch.commit();
+      return codigoConvite;
+    } catch (err) {
+      ultimoErro = err;
+      if (err?.code !== "permission-denied") throw err;
+    }
+  }
+  throw ultimoErro || new Error("Não foi possível gerar o convite. Tente novamente.");
 }
 
 export async function listarMinhasCampanhas() {
