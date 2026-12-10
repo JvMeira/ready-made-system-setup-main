@@ -1,0 +1,43 @@
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { projectConfig, validateFirebaseConfig, firebaseSyncErrorMessage } from "./firebase-sync.js";
+
+// 1. Inicializa o Firebase e o Firestore
+validateFirebaseConfig(projectConfig);
+const app = getApps().length ? getApps()[0] : initializeApp(projectConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+// 2. Função para criar uma nova campanha no Firestore
+export async function criarNovaCampanha(nomeCampanha, uidMestre) {
+  if (!uidMestre) {
+    throw new Error("Você precisa estar logado para criar uma campanha.");
+  }
+
+  try {
+    const docRef = await addDoc(collection(db, "campanhas"), {
+      nome: nomeCampanha,
+      mestreId: uidMestre,
+      jogadores: [uidMestre],
+      criadaEm: serverTimestamp(),
+    });
+
+    console.log("Campanha criada com ID:", docRef.id);
+    return docRef.id;
+  } catch (error) {
+    alert(firebaseSyncErrorMessage(error));
+    throw error;
+  }
+}
+
+// 3. Exemplo de uso (só executa quando o usuário estiver autenticado, ou ao clicar num botão)
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    // Exemplo: vinculando a um botão na tela em vez de rodar automático toda vez que abrir a página
+    const btnCriar = document.getElementById("btn-criar-campanha");
+    if (btnCriar) {
+      btnCriar.onclick = () => criarNovaCampanha("Nome da Campanha", user.uid);
+    }
+  }
+});
