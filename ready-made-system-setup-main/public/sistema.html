@@ -22,7 +22,6 @@
       --sea: #38bdf8;
       --sea-soft: rgba(56, 189, 248, 0.14);
       --emerald: #10b981;
-      --purple: #a855f7;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
@@ -34,133 +33,7 @@
       margin: 0;
       padding: 0;
     }
-  </style>
-</head>
-<body>
-<!-- Cole este bloco no <body> do public/sistema.html -->
-<div id="hub-campanhas" style="display:none; padding:24px; max-width:900px; margin:0 auto; font-family:sans-serif;">
-  <h2>Minhas Campanhas — One Piece RPG</h2>
 
-  <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:24px;">
-    <!-- Criar Campanha -->
-    <div>
-      <h3>Criar Nova Campanha</h3>
-      <input id="input-nome-campanha" type="text" placeholder="Nome da campanha" />
-      <button id="btn-criar-campanha" type="button">Criar Campanha</button>
-    </div>
-
-    <!-- Entrar por Código -->
-    <div>
-      <h3>Entrar em Campanha</h3>
-      <input id="input-codigo-campanha" type="text" placeholder="Ex: OP-4829" />
-      <button id="btn-entrar-campanha" type="button">Entrar</button>
-    </div>
-  </div>
-
-  <p id="hub-status"></p>
-
-  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
-    <div>
-      <h3>Campanhas que Mestro</h3>
-      <ul id="lista-mestre"></ul>
-    </div>
-    <div>
-      <h3>Campanhas que Participo</h3>
-      <ul id="lista-player"></ul>
-    </div>
-  </div>
-</div>
-<script type="module">
-  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import {
-    auth,
-    criarNovaCampanha,
-    entrarNaCampanhaPorCodigo,
-    listarMinhasCampanhas,
-  } from "./campanhaService.js";
-
-  const hubEl = document.getElementById("hub-campanhas");
-  const statusEl = document.getElementById("hub-status");
-  const listaMestreEl = document.getElementById("lista-mestre");
-  const listaPlayerEl = document.getElementById("lista-player");
-
-  function abrirMesa(campanhaId, papel) {
-    localStorage.setItem("campanhaAtivaId", campanhaId);
-    localStorage.setItem("papelAtivo", papel);
-    hubEl.style.display = "none";
-    // Aqui você mostra o conteúdo principal da ficha/mesa do RPG
-    document.getElementById("conteudo-sistema")?.style.setProperty("display", "block");
-  }
-
-  async function renderizarListas() {
-    listaMestreEl.innerHTML = "Carregando...";
-    listaPlayerEl.innerHTML = "Carregando...";
-
-    const { comoMestre, comoPlayer } = await listarMinhasCampanhas();
-
-    listaMestreEl.innerHTML = comoMestre.length
-      ? comoMestre
-          .map(
-            (c) =>
-              `<li><strong>${c.nome}</strong> (Código: <code>${c.codigoConvite}</code>) <button data-id="${c.id}" data-papel="mestre" class="btn-abrir-campanha">Mestrar</button></li>`
-          )
-          .join("")
-      : "<li>Você ainda não mestra nenhuma campanha.</li>";
-
-    listaPlayerEl.innerHTML = comoPlayer.length
-      ? comoPlayer
-          .map(
-            (c) =>
-              `<li><strong>${c.nome}</strong> <button data-id="${c.id}" data-papel="player" class="btn-abrir-campanha">Jogar</button></li>`
-          )
-          .join("")
-      : "<li>Você ainda não entrou em nenhuma campanha.</li>";
-
-    document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        abrirMesa(btn.dataset.id, btn.dataset.papel);
-      });
-    });
-  }
-
-  document.getElementById("btn-criar-campanha")?.addEventListener("click", async () => {
-    const input = document.getElementById("input-nome-campanha");
-    if (!input?.value.trim()) return;
-    statusEl.textContent = "Criando campanha...";
-    try {
-      const criada = await criarNovaCampanha(input.value);
-      statusEl.textContent = `Campanha criada! Código de convite: ${criada.codigoConvite}`;
-      input.value = "";
-      await renderizarListas();
-    } catch (err) {
-      statusEl.textContent = err.message;
-    }
-  });
-
-  document.getElementById("btn-entrar-campanha")?.addEventListener("click", async () => {
-    const input = document.getElementById("input-codigo-campanha");
-    if (!input?.value.trim()) return;
-    statusEl.textContent = "Entrando na campanha...";
-    try {
-      await entrarNaCampanhaPorCodigo(input.value);
-      statusEl.textContent = "Você entrou na campanha!";
-      input.value = "";
-      await renderizarListas();
-    } catch (err) {
-      statusEl.textContent = err.message;
-    }
-  });
-
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      hubEl.style.display = "block";
-      await renderizarListas();
-    } else {
-      hubEl.style.display = "none";
-    }
-  });
-</script>
-  <style>
     body {
       font-family: 'Inter', sans-serif;
       background:
@@ -184,7 +57,7 @@
 
     header {
       border-bottom: 1px solid var(--border-gold);
-      background: rgba(7, 17, 30, 0.88);
+      background: rgba(7, 17, 30, 0.9);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
@@ -216,12 +89,14 @@
       border: 1px solid var(--gold);
       display: grid;
       place-items: center;
-      font-size: 22px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
       box-shadow: 0 0 20px rgba(225, 29, 72, 0.35);
     }
 
     .brand h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       color: var(--gold);
     }
 
@@ -244,26 +119,9 @@
       padding: 7px 12px;
       border-radius: 999px;
       background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-gold);
       font-size: 0.8rem;
-      color: var(--text-main);
-    }
-
-    .auth-pill.gm {
-      border-color: rgba(245, 194, 66, 0.6);
-      background: rgba(245, 194, 66, 0.12);
       color: var(--gold);
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-    }
-
-    .status-dot.offline {
-      background: #f59e0b;
     }
 
     .tabs {
@@ -293,7 +151,6 @@
       background: linear-gradient(135deg, rgba(245, 194, 66, 0.22), rgba(225, 29, 72, 0.18));
       color: var(--gold);
       border-color: var(--gold);
-      box-shadow: 0 0 16px rgba(245, 194, 66, 0.16);
     }
 
     main {
@@ -304,16 +161,28 @@
 
     .tab-panel {
       display: none;
-      animation: fadeIn 0.25s ease;
     }
 
     .tab-panel.active {
       display: block;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .login-screen {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
     }
 
     .grid-2 {
@@ -322,32 +191,8 @@
       gap: 20px;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .grid-6 {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 980px) {
-      .grid-2, .grid-3, .grid-4, .grid-6 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 580px) {
-      .grid-2, .grid-3, .grid-4, .grid-6 {
+    @media (max-width: 760px) {
+      .grid-2 {
         grid-template-columns: 1fr;
       }
     }
@@ -365,114 +210,31 @@
     }
 
     .card h2 {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       color: var(--gold);
       margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     .card h3 {
       font-size: 0.95rem;
       color: var(--sea);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .muted {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .mt-2 { margin-top: 10px; }
     .mt-3 { margin-top: 16px; }
     .mt-4 { margin-top: 22px; }
-    .mb-2 { margin-bottom: 10px; }
-
-    .banner-editor {
-      background: linear-gradient(135deg, rgba(245, 194, 66, 0.14), rgba(56, 189, 248, 0.12));
-      border: 1px solid var(--gold);
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      margin-top: 8px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    th {
-      color: var(--gold);
-      font-weight: 600;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      background: var(--sea-soft);
-      color: var(--sea);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-    }
-
-    .pill.gold {
-      background: var(--gold-soft);
-      color: var(--gold);
-      border-color: var(--border-gold);
-    }
-
-    .pill.crimson {
-      background: var(--crimson-soft);
-      color: #fda4af;
-      border-color: rgba(225, 29, 72, 0.4);
-    }
-
-    .pill.purple {
-      background: rgba(168, 85, 247, 0.16);
-      color: #e9d5ff;
-      border-color: rgba(168, 85, 247, 0.4);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    @media (max-width: 640px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-    }
 
     .field {
       display: flex;
       flex-direction: column;
       gap: 6px;
-    }
-
-    .field.full {
-      grid-column: 1 / -1;
+      margin-bottom: 12px;
     }
 
     label {
@@ -481,7 +243,7 @@
       color: var(--text-muted);
     }
 
-    input, select, textarea {
+    input, textarea {
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
@@ -492,70 +254,9 @@
       width: 100%;
     }
 
-    input:focus, select:focus, textarea:focus {
+    input:focus, textarea:focus {
       outline: none;
       border-color: var(--gold);
-    }
-
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-
-    .attr-box {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px 8px;
-      text-align: center;
-    }
-
-    .attr-box .attr-name {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--gold);
-      text-transform: uppercase;
-    }
-
-    .attr-box .attr-sub {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .attr-box input {
-      text-align: center;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.15rem;
-      font-weight: 700;
-      padding: 6px;
-    }
-
-    .stat-card {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-gold);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-    }
-
-    .stat-card .stat-label {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .stat-card .stat-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.65rem;
-      font-weight: 700;
-      color: var(--gold);
-      margin: 2px 0;
-    }
-
-    .stat-card .stat-formula {
-      font-size: 0.74rem;
-      color: var(--sea);
     }
 
     .btn {
@@ -567,33 +268,16 @@
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
-      transition: transform 0.14s ease, filter 0.14s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
 
-    .btn:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-    }
-
-    .btn:disabled {
-      cursor: wait;
-      opacity: 0.65;
-      transform: none;
-    }
-
     .btn.secondary {
       background: var(--bg-card-alt);
       color: var(--text-main);
       border: 1px solid var(--border-subtle);
-    }
-
-    .btn.secondary:hover {
-      border-color: var(--gold);
-      color: var(--gold);
     }
 
     .btn.danger {
@@ -608,235 +292,395 @@
       border-radius: 8px;
     }
 
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-      gap: 8px;
-    }
-
-    .skill-item {
+    .campaign-item {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-
-    .skill-item input {
-      width: auto;
-      accent-color: var(--gold);
-    }
-
-    .skill-item.role-bonus {
-      border-color: rgba(16, 185, 129, 0.55);
-      background: rgba(16, 185, 129, 0.08);
-    }
-
-    .tech-card {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .dice-result-box {
-      background: linear-gradient(135deg, rgba(14, 29, 48, 0.96), rgba(19, 38, 62, 0.96));
-      border: 1px solid var(--gold);
-      border-radius: 14px;
-      padding: 20px;
-      text-align: center;
-      margin-top: 14px;
-    }
-
-    .dice-big {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 2.8rem;
-      font-weight: 700;
-      color: var(--gold);
-      line-height: 1.1;
-    }
-
-    .log-list {
-      max-height: 260px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .log-entry {
-      background: var(--bg-card-alt);
-      border-left: 3px solid var(--sea);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-    }
-
-    .log-entry.crit {
-      border-left-color: var(--gold);
-      background: rgba(245, 194, 66, 0.09);
-    }
-
-    .log-entry.fumble {
-      border-left-color: var(--crimson);
-      background: rgba(225, 29, 72, 0.1);
-    }
-
-    .wanted-poster {
-      max-width: 440px;
-      margin: 0 auto;
-      background: linear-gradient(180deg, #f3e2be 0%, #e7cfa0 100%);
-      color: #2b1a0e;
-      border-radius: 8px;
-      padding: 24px 22px 26px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), inset 0 0 0 3px rgba(43, 26, 14, 0.25);
-      border: 2px solid #8c6239;
-      text-align: center;
-      font-family: 'Cinzel', serif;
-    }
-
-    .wanted-title {
-      font-size: 2.35rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      line-height: 1;
-      color: #241409;
-    }
-
-    .wanted-sub {
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      margin-top: 4px;
-      color: #4a2e18;
-    }
-
-    .wanted-art {
-      margin: 14px auto;
-      height: 185px;
-      background: #d8bc8a;
-      border: 2px solid #3b2312;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    .wanted-epithet {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #4a2e18;
-      margin-bottom: 4px;
-    }
-
-    .wanted-name {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: #1f1107;
-      line-height: 1.15;
-      word-break: break-word;
-    }
-
-    .wanted-crew {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #4a2e18;
-      margin-top: 4px;
-    }
-
-    .wanted-bounty-row {
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 2px solid #3b2312;
-      display: flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .berry-sign {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #241409;
-    }
-
-    .wanted-bounty {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: #1f1107;
-    }
-
-    .compendium-card {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .compendium-card.selected {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px rgba(245, 194, 66, 0.35);
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: var(--bg-input);
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
       border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--sea-soft);
+      color: var(--sea);
+      border: 1px solid rgba(56, 189, 248, 0.3);
     }
 
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--crimson), var(--gold));
-      transition: width 0.25s ease;
+    .pill.gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--border-gold);
     }
 
-    .progress-fill.pd {
-      background: linear-gradient(90deg, var(--sea), #818cf8);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 8, 15, 0.8);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-
-    .modal-backdrop.open {
+    .row-actions {
       display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .modal-box {
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-gold);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: var(--shadow);
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--sea);
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #fda4af;
     }
   </style>
+</head>
+<body>
+  <!-- 1. TELA DE LOGIN (exibida antes de acessar campanhas ou sistema) -->
+  <section id="tela-login" class="login-screen">
+    <div class="login-card">
+      <div class="brand" style="margin-bottom: 18px;">
+        <div class="brand-badge">OP</div>
+        <div>
+          <h1>One Piece RPG</h1>
+          <p>Entre na sua conta para acessar suas campanhas</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="login-email">E-mail</label>
+        <input id="login-email" type="email" placeholder="seu@email.com" autocomplete="email" />
+      </div>
+
+      <div class="field">
+        <label for="login-senha">Senha</label>
+        <input id="login-senha" type="password" placeholder="Sua senha" autocomplete="current-password" />
+      </div>
+
+      <div class="row-actions mt-2">
+        <button id="btn-entrar" type="button" class="btn" style="flex: 1;">Entrar</button>
+        <button id="btn-cadastrar" type="button" class="btn secondary" style="flex: 1;">Cadastrar</button>
+      </div>
+
+      <p id="login-feedback" class="error-msg"></p>
+    </div>
+  </section>
+
+  <!-- 2. APLICAÇÃO AUTENTICADA (Aba Campanhas + Aba Sistema) -->
+  <div id="app-autenticado" style="display: none;">
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-badge">OP</div>
+          <div>
+            <h1>One Piece RPG — Sistema d20</h1>
+            <p id="subtitulo-campanha">Selecione ou crie uma campanha para começar</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <span id="badge-papel-usuario" class="auth-pill">Sem campanha</span>
+
+          <nav class="tabs" role="tablist">
+            <button id="aba-btn-campanhas" type="button" class="tab-btn active" role="tab">Campanhas</button>
+            <button id="aba-btn-sistema" type="button" class="tab-btn" role="tab">Sistema da Mesa</button>
+          </nav>
+
+          <button id="btn-sair" type="button" class="btn danger sm">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ABA DE CAMPANHAS -->
+      <section id="painel-campanhas" class="tab-panel active">
+        <div class="grid-2">
+          <div class="card gold-border">
+            <h2>Criar Nova Campanha</h2>
+            <p class="muted">Você será registrado automaticamente como o <strong>Mestre</strong> desta mesa.</p>
+            <div class="field mt-3">
+              <label for="input-nome-campanha">Nome da Campanha</label>
+              <input id="input-nome-campanha" type="text" placeholder="Ex: Mar da Calmaria — Arco I" />
+            </div>
+            <div class="field">
+              <label for="input-desc-campanha">Descrição (opcional)</label>
+              <textarea id="input-desc-campanha" placeholder="Resumo da tripulação, arco ou regras da mesa..."></textarea>
+            </div>
+            <button id="btn-criar-campanha" type="button" class="btn">Criar Campanha como Mestre</button>
+            <p id="msg-criar-campanha" class="status-msg"></p>
+          </div>
+
+          <div class="card">
+            <h2>Entrar em uma Campanha</h2>
+            <p class="muted">Use o código de convite compartilhado pelo Mestre para entrar como <strong>Player</strong>.</p>
+            <div class="field mt-3">
+              <label for="input-codigo-campanha">Código de Convite</label>
+              <input id="input-codigo-campanha" type="text" placeholder="Ex: OP-4829" style="text-transform: uppercase;" />
+            </div>
+            <button id="btn-entrar-campanha" type="button" class="btn">Entrar na Campanha</button>
+            <p id="msg-entrar-campanha" class="status-msg"></p>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-4">
+          <div class="card gold-border">
+            <h2>Campanhas que Eu Mestro</h2>
+            <div id="lista-campanhas-mestre">
+              <p class="muted">Carregando campanhas...</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Campanhas que Eu Participo</h2>
+            <div id="lista-campanhas-player">
+              <p class="muted">Carregando campanhas...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA DO SISTEMA (conectada à campanha e papel selecionados) -->
+      <section id="painel-sistema" class="tab-panel">
+        <div id="conteudo-sistema" class="card gold-border">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 id="titulo-mesa-ativa" style="margin-bottom:4px;">Nenhuma campanha selecionada</h2>
+              <p id="info-mesa-ativa" class="muted">Vá até a aba Campanhas para criar uma mesa ou entrar como jogador.</p>
+            </div>
+            <button id="btn-voltar-campanhas" type="button" class="btn secondary sm">Trocar de Campanha</button>
+          </div>
+
+          <!-- Aqui entram os conteúdos específicos da sua mesa/ficha usando localStorage.getItem("campanhaAtivaId") e localStorage.getItem("papelAtivo") -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import {
+      observarUsuario,
+      entrarComEmail,
+      cadastrarComEmail,
+      sairDaConta,
+      criarNovaCampanha,
+      entrarNaCampanhaPorCodigo,
+      listarMinhasCampanhas,
+    } from "./campanhaService.js";
+
+    const telaLogin = document.getElementById("tela-login");
+    const appAutenticado = document.getElementById("app-autenticado");
+    const loginFeedback = document.getElementById("login-feedback");
+
+    const abaBtnCampanhas = document.getElementById("aba-btn-campanhas");
+    const abaBtnSistema = document.getElementById("aba-btn-sistema");
+    const painelCampanhas = document.getElementById("painel-campanhas");
+    const painelSistema = document.getElementById("painel-sistema");
+
+    const listaMestreEl = document.getElementById("lista-campanhas-mestre");
+    const listaPlayerEl = document.getElementById("lista-campanhas-player");
+    const msgCriarEl = document.getElementById("msg-criar-campanha");
+    const msgEntrarEl = document.getElementById("msg-entrar-campanha");
+
+    const subtituloCampanhaEl = document.getElementById("subtitulo-campanha");
+    const badgePapelEl = document.getElementById("badge-papel-usuario");
+    const tituloMesaEl = document.getElementById("titulo-mesa-ativa");
+    const infoMesaEl = document.getElementById("info-mesa-ativa");
+
+    function trocarAba(aba) {
+      const isCampanhas = aba === "campanhas";
+      abaBtnCampanhas.classList.toggle("active", isCampanhas);
+      abaBtnSistema.classList.toggle("active", !isCampanhas);
+      painelCampanhas.classList.toggle("active", isCampanhas);
+      painelSistema.classList.toggle("active", !isCampanhas);
+    }
+
+    function atualizarCabecalhoCampanha() {
+      const id = localStorage.getItem("campanhaAtivaId");
+      const nome = localStorage.getItem("campanhaAtivaNome");
+      const papel = localStorage.getItem("papelAtivo");
+
+      if (id && nome && papel) {
+        const rotuloPapel = papel === "mestre" ? "Mestre" : "Player";
+        subtituloCampanhaEl.textContent = `Campanha ativa: ${nome} • Modo ${rotuloPapel}`;
+        badgePapelEl.textContent = `${rotuloPapel}: ${nome}`;
+        tituloMesaEl.textContent = nome;
+        infoMesaEl.textContent = `ID da campanha: ${id} • Seu papel nesta mesa: ${rotuloPapel}`;
+      } else {
+        subtituloCampanhaEl.textContent = "Selecione ou crie uma campanha para começar";
+        badgePapelEl.textContent = "Sem campanha";
+        tituloMesaEl.textContent = "Nenhuma campanha selecionada";
+        infoMesaEl.textContent = "Vá até a aba Campanhas para criar uma mesa ou entrar como jogador.";
+      }
+    }
+
+    function abrirCampanha(campanha, papel) {
+      localStorage.setItem("campanhaAtivaId", campanha.id);
+      localStorage.setItem("campanhaAtivaNome", campanha.nome);
+      localStorage.setItem("papelAtivo", papel);
+      atualizarCabecalhoCampanha();
+      trocarAba("sistema");
+      window.dispatchEvent(
+        new CustomEvent("campanha-selecionada", {
+          detail: { campanhaId: campanha.id, nome: campanha.nome, papel },
+        })
+      );
+    }
+
+    function escapeHtml(texto = "") {
+      return String(texto)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function carregarCampanhas() {
+      listaMestreEl.innerHTML = `<p class="muted">Carregando campanhas que você mestra...</p>`;
+      listaPlayerEl.innerHTML = `<p class="muted">Carregando campanhas que você participa...</p>`;
+
+      try {
+        const { comoMestre, comoPlayer } = await listarMinhasCampanhas();
+
+        listaMestreEl.innerHTML = comoMestre.length
+          ? comoMestre
+              .map(
+                (c) => `
+                  <div class="campaign-item">
+                    <div>
+                      <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill gold">Mestre</span></div>
+                      <div class="muted" style="font-size:0.8rem;">Código de convite: <span class="mono">${escapeHtml(c.codigoConvite || "")}</span></div>
+                      ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+                    </div>
+                    <button type="button" class="btn sm btn-abrir-camp" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
+                  </div>
+                `
+              )
+              .join("")
+          : `<p class="muted">Você ainda não criou nenhuma campanha para mestrar.</p>`;
+
+        listaPlayerEl.innerHTML = comoPlayer.length
+          ? comoPlayer
+              .map(
+                (c) => `
+                  <div class="campaign-item">
+                    <div>
+                      <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill">Player</span></div>
+                      ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+                    </div>
+                    <button type="button" class="btn sm btn-abrir-camp" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="player">Entrar</button>
+                  </div>
+                `
+              )
+              .join("")
+          : `<p class="muted">Você ainda não entrou em nenhuma campanha como jogador.</p>`;
+
+        document.querySelectorAll(".btn-abrir-camp").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            abrirCampanha(
+              { id: btn.dataset.id, nome: btn.dataset.nome },
+              btn.dataset.papel
+            );
+          });
+        });
+      } catch (err) {
+        listaMestreEl.innerHTML = `<p class="error-msg">${escapeHtml(err.message)}</p>`;
+        listaPlayerEl.innerHTML = `<p class="error-msg">${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    document.getElementById("btn-entrar")?.addEventListener("click", async () => {
+      loginFeedback.textContent = "";
+      try {
+        const email = document.getElementById("login-email").value;
+        const senha = document.getElementById("login-senha").value;
+        await entrarComEmail(email, senha);
+      } catch (err) {
+        loginFeedback.textContent = err.message;
+      }
+    });
+
+    document.getElementById("btn-cadastrar")?.addEventListener("click", async () => {
+      loginFeedback.textContent = "";
+      try {
+        const email = document.getElementById("login-email").value;
+        const senha = document.getElementById("login-senha").value;
+        await cadastrarComEmail(email, senha);
+      } catch (err) {
+        loginFeedback.textContent = err.message;
+      }
+    });
+
+    document.getElementById("btn-sair")?.addEventListener("click", async () => {
+      localStorage.removeItem("campanhaAtivaId");
+      localStorage.removeItem("campanhaAtivaNome");
+      localStorage.removeItem("papelAtivo");
+      await sairDaConta();
+    });
+
+    abaBtnCampanhas.addEventListener("click", async () => {
+      trocarAba("campanhas");
+      await carregarCampanhas();
+    });
+
+    abaBtnSistema.addEventListener("click", () => {
+      trocarAba("sistema");
+    });
+
+    document.getElementById("btn-voltar-campanhas")?.addEventListener("click", async () => {
+      trocarAba("campanhas");
+      await carregarCampanhas();
+    });
+
+    document.getElementById("btn-criar-campanha")?.addEventListener("click", async () => {
+      msgCriarEl.className = "status-msg";
+      msgCriarEl.textContent = "Criando campanha...";
+      try {
+        const nomeInput = document.getElementById("input-nome-campanha");
+        const descInput = document.getElementById("input-desc-campanha");
+        const criada = await criarNovaCampanha(nomeInput.value, descInput.value);
+        msgCriarEl.textContent = `Campanha criada! Código de convite: ${criada.codigoConvite}`;
+        nomeInput.value = "";
+        descInput.value = "";
+        await carregarCampanhas();
+      } catch (err) {
+        msgCriarEl.className = "error-msg";
+        msgCriarEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("btn-entrar-campanha")?.addEventListener("click", async () => {
+      msgEntrarEl.className = "status-msg";
+      msgEntrarEl.textContent = "Entrando na campanha...";
+      try {
+        const codInput = document.getElementById("input-codigo-campanha");
+        const res = await entrarNaCampanhaPorCodigo(codInput.value);
+        msgEntrarEl.textContent = `Você entrou em "${res.nome}" como ${res.papel === "mestre" ? "Mestre" : "Player"}!`;
+        codInput.value = "";
+        await carregarCampanhas();
+      } catch (err) {
+        msgEntrarEl.className = "error-msg";
+        msgEntrarEl.textContent = err.message;
+      }
+    });
+
+    observarUsuario(async (user) => {
+      if (user) {
+        telaLogin.style.display = "none";
+        appAutenticado.style.display = "block";
+        atualizarCabecalhoCampanha();
+        trocarAba("campanhas");
+        await carregarCampanhas();
+      } else {
+        telaLogin.style.display = "flex";
+        appAutenticado.style.display = "none";
+      }
+    });
+  </script>
 </body>
 </html>
