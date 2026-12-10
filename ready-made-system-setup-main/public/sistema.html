@@ -34,7 +34,133 @@
       margin: 0;
       padding: 0;
     }
+  </style>
+</head>
+<body>
+<!-- Cole este bloco no <body> do public/sistema.html -->
+<div id="hub-campanhas" style="display:none; padding:24px; max-width:900px; margin:0 auto; font-family:sans-serif;">
+  <h2>Minhas Campanhas — One Piece RPG</h2>
 
+  <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:24px;">
+    <!-- Criar Campanha -->
+    <div>
+      <h3>Criar Nova Campanha</h3>
+      <input id="input-nome-campanha" type="text" placeholder="Nome da campanha" />
+      <button id="btn-criar-campanha" type="button">Criar Campanha</button>
+    </div>
+
+    <!-- Entrar por Código -->
+    <div>
+      <h3>Entrar em Campanha</h3>
+      <input id="input-codigo-campanha" type="text" placeholder="Ex: OP-4829" />
+      <button id="btn-entrar-campanha" type="button">Entrar</button>
+    </div>
+  </div>
+
+  <p id="hub-status"></p>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+    <div>
+      <h3>Campanhas que Mestro</h3>
+      <ul id="lista-mestre"></ul>
+    </div>
+    <div>
+      <h3>Campanhas que Participo</h3>
+      <ul id="lista-player"></ul>
+    </div>
+  </div>
+</div>
+<script type="module">
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    auth,
+    criarNovaCampanha,
+    entrarNaCampanhaPorCodigo,
+    listarMinhasCampanhas,
+  } from "./campanhaService.js";
+
+  const hubEl = document.getElementById("hub-campanhas");
+  const statusEl = document.getElementById("hub-status");
+  const listaMestreEl = document.getElementById("lista-mestre");
+  const listaPlayerEl = document.getElementById("lista-player");
+
+  function abrirMesa(campanhaId, papel) {
+    localStorage.setItem("campanhaAtivaId", campanhaId);
+    localStorage.setItem("papelAtivo", papel);
+    hubEl.style.display = "none";
+    // Aqui você mostra o conteúdo principal da ficha/mesa do RPG
+    document.getElementById("conteudo-sistema")?.style.setProperty("display", "block");
+  }
+
+  async function renderizarListas() {
+    listaMestreEl.innerHTML = "Carregando...";
+    listaPlayerEl.innerHTML = "Carregando...";
+
+    const { comoMestre, comoPlayer } = await listarMinhasCampanhas();
+
+    listaMestreEl.innerHTML = comoMestre.length
+      ? comoMestre
+          .map(
+            (c) =>
+              `<li><strong>${c.nome}</strong> (Código: <code>${c.codigoConvite}</code>) <button data-id="${c.id}" data-papel="mestre" class="btn-abrir-campanha">Mestrar</button></li>`
+          )
+          .join("")
+      : "<li>Você ainda não mestra nenhuma campanha.</li>";
+
+    listaPlayerEl.innerHTML = comoPlayer.length
+      ? comoPlayer
+          .map(
+            (c) =>
+              `<li><strong>${c.nome}</strong> <button data-id="${c.id}" data-papel="player" class="btn-abrir-campanha">Jogar</button></li>`
+          )
+          .join("")
+      : "<li>Você ainda não entrou em nenhuma campanha.</li>";
+
+    document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        abrirMesa(btn.dataset.id, btn.dataset.papel);
+      });
+    });
+  }
+
+  document.getElementById("btn-criar-campanha")?.addEventListener("click", async () => {
+    const input = document.getElementById("input-nome-campanha");
+    if (!input?.value.trim()) return;
+    statusEl.textContent = "Criando campanha...";
+    try {
+      const criada = await criarNovaCampanha(input.value);
+      statusEl.textContent = `Campanha criada! Código de convite: ${criada.codigoConvite}`;
+      input.value = "";
+      await renderizarListas();
+    } catch (err) {
+      statusEl.textContent = err.message;
+    }
+  });
+
+  document.getElementById("btn-entrar-campanha")?.addEventListener("click", async () => {
+    const input = document.getElementById("input-codigo-campanha");
+    if (!input?.value.trim()) return;
+    statusEl.textContent = "Entrando na campanha...";
+    try {
+      await entrarNaCampanhaPorCodigo(input.value);
+      statusEl.textContent = "Você entrou na campanha!";
+      input.value = "";
+      await renderizarListas();
+    } catch (err) {
+      statusEl.textContent = err.message;
+    }
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      hubEl.style.display = "block";
+      await renderizarListas();
+    } else {
+      hubEl.style.display = "none";
+    }
+  });
+</script>
+  <style>
     body {
       font-family: 'Inter', sans-serif;
       background:
@@ -709,4 +835,8 @@
       border: 1px solid var(--border-gold);
       border-radius: 14px;
       padding: 20px;
-      box-shadow: var(--shadow);}
+      box-shadow: var(--shadow);
+    }
+  </style>
+</body>
+</html>
