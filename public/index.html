@@ -829,4 +829,654 @@
               <label for="inputNomeCampanha">Nome da Campanha</label>
               <input id="inputNomeCampanha" type="text" placeholder="Ex.: Mar da Calmaria — Arco I" />
             </div>
-            <div class
+            <div class="field mb-2">
+              <label for="inputDescCampanha">Descrição (Opcional)</label>
+              <textarea id="inputDescCampanha" placeholder="Sinopse da aventura, regras da mesa ou mar inicial..."></textarea>
+            </div>
+            <button id="btnCriarCampanha" type="button" class="btn">Criar Campanha como Mestre</button>
+            <p id="msgCriarCampanha" class="muted mt-2"></p>
+          </div>
+
+          <div class="card gold-border">
+            <h2>Entrar em Campanha (Modo Player)</h2>
+            <p class="muted mb-2">Insira o código compartilhado pelo Mestre (ex.: <code class="inline">OP-4829</code>) para entrar na tripulação.</p>
+            <div class="field mb-2">
+              <label for="inputCodigoCampanha">Código de Convite</label>
+              <input id="inputCodigoCampanha" type="text" placeholder="Ex.: OP-4829" style="text-transform: uppercase;" />
+            </div>
+            <button id="btnEntrarCampanha" type="button" class="btn">Entrar na Campanha</button>
+            <p id="msgEntrarCampanha" class="muted mt-2"></p>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-4">
+          <div class="card gold-border">
+            <h2>Campanhas que Mestro</h2>
+            <div id="listaCampanhasMestre"><p class="muted">Carregando...</p></div>
+          </div>
+
+          <div class="card">
+            <h2>Campanhas que Participo</h2>
+            <div id="listaCampanhasPlayer"><p class="muted">Carregando...</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 1: SISTEMA GERAL -->
+      <section id="tab-overview" class="tab-panel">
+        <div class="grid-2">
+          <div class="card gold-border">
+            <h2>Motor de Rolagem: 1d20 + Atributo</h2>
+            <p class="muted mb-2">Role <code class="inline">1d20 + Atributo</code> (+ <code class="inline">+2</code> se for perícia treinada ou função) contra a Classe de Dificuldade (CD):</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Dificuldade / Resultado</th>
+                  <th>Valor</th>
+                  <th>Efeito na Mesa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>CD Fácil</td>
+                  <td class="mono">10</td>
+                  <td>Tarefa arriscada, mas direta</td>
+                </tr>
+                <tr>
+                  <td>CD Média</td>
+                  <td class="mono">15</td>
+                  <td>Desafio padrão da Grand Line</td>
+                </tr>
+                <tr>
+                  <td>CD Difícil</td>
+                  <td class="mono">20</td>
+                  <td>Feito impressionante ou elite</td>
+                </tr>
+                <tr>
+                  <td>CD Lendária</td>
+                  <td class="mono">25+</td>
+                  <td>Nível Novo Mundo ou choque de Haki</td>
+                </tr>
+                <tr>
+                  <td><span class="pill gold">20 Natural</span></td>
+                  <td class="mono">Crítico</td>
+                  <td>Dobra o dano base + efeito cinemático</td>
+                </tr>
+                <tr>
+                  <td><span class="pill crimson">1 Natural</span></td>
+                  <td class="mono">Falha Crítica</td>
+                  <td>Complicação imediata na cena</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card gold-border">
+            <h2>PV, Determinação & Dano</h2>
+            <ul class="clean-list">
+              <li><strong>Pontos de Vigor (PV):</strong> <code class="inline">50 + (Vigor × 10)</code>. Ao chegar a <code class="inline">0 PV</code>, fica Nocauteado (salvo gasto de Determinação).</li>
+              <li><strong>Pontos de Determinação (PD):</strong> <code class="inline">2 + (Presença × 2)</code> (mínimo <code class="inline">1</code>). Gasta <code class="inline">1 PD</code> para refazer um teste de <code class="inline">1d20</code>, ativar Técnica Assinatura ou ficar de pé com <code class="inline">10 PV</code> ao cair a <code class="inline">0 PV</code>.</li>
+              <li><strong>Defesa (CA) e Iniciativa:</strong> Defesa <code class="inline">10 + Agilidade</code> (ou <code class="inline">10 + Vigor</code>) e Iniciativa <code class="inline">1d20 + Agilidade</code>.</li>
+              <li><strong>Golpe Comum:</strong> <code class="inline">1d8 + Atributo</code>.</li>
+              <li><strong>Golpe Pesado:</strong> <code class="inline">1d12 + Atributo</code>.</li>
+              <li><strong>Técnica Assinatura (1 PD):</strong> <code class="inline">2d10 + Atributo</code> + efeito especial.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-4">
+          <div class="card">
+            <h2>Os 6 Atributos (+3, +2, +1, +1, 0, -1)</h2>
+            <p class="muted mb-2">Distribuição inicial nos 6 atributos (limite máximo: <code class="inline">+5</code>):</p>
+            <ul class="clean-list">
+              <li><strong>Força:</strong> Potência física, golpes pesados, erguer peso e quebrar barreiras.</li>
+              <li><strong>Vigor:</strong> Resistência física, fôlego, venenos e cálculo de <code class="inline">PV</code>.</li>
+              <li><strong>Agilidade:</strong> Velocidade, esquiva, acrobacias, pontaria e furtividade.</li>
+              <li><strong>Inteligência:</strong> Estratégia, navegação, engenharia, medicina e leitura técnica.</li>
+              <li><strong>Sabedoria:</strong> Percepção, intuição, clima/ambiente e <strong>Haki da Observação</strong>.</li>
+              <li><strong>Presença:</strong> Liderança, intimidação, carisma e <strong>Haki do Armamento / Rei</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>Progressão por Arco: 1d4 Melhorias</h2>
+            <p class="muted mb-2">Ao fechar um arco, cada jogador rola <code class="inline">1d4</code> para distribuir pontos de melhoria:</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Opção de Evolução</th>
+                  <th>Custo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>+10 PV máximos</strong></td>
+                  <td class="mono">1 ponto</td>
+                </tr>
+                <tr>
+                  <td><strong>Criar / evoluir Técnica Assinatura</strong></td>
+                  <td class="mono">1 ponto</td>
+                </tr>
+                <tr>
+                  <td><strong>Melhoria no Navio ou Equipamento</strong></td>
+                  <td class="mono">1 ponto</td>
+                </tr>
+                <tr>
+                  <td><strong>+1 em um Atributo</strong> (máx. +5)</td>
+                  <td class="mono">2 pontos</td>
+                </tr>
+                <tr>
+                  <td><strong>Desbloquear / evoluir Akuma no Mi ou Haki</strong></td>
+                  <td class="mono">2 pontos</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: FUNÇÕES & ESTILOS -->
+      <section id="tab-roles" class="tab-panel">
+        <div class="card gold-border mb-2">
+          <h2>Funções no Bando (10 Papéis)</h2>
+          <p class="muted">Cada função concede <code class="inline">+2</code> na perícia chave, uma habilidade de tripulação e um ponto de atrito narrativo.</p>
+        </div>
+        <div class="grid-2" id="rolesCompendium"></div>
+
+        <div class="card gold-border mt-4 mb-2">
+          <h2>Estilos de Luta (6 Estilos)</h2>
+          <p class="muted">Define como o personagem luta, qual atributo costuma puxar seus ataques, sua mecânica assinatura e seu golpe de estilo (<code class="inline">1 PD</code>).</p>
+        </div>
+        <div class="grid-2" id="stylesCompendium"></div>
+      </section>
+
+      <!-- ABA 3: AKUMA NO MI & HAKI -->
+      <section id="tab-powers" class="tab-panel">
+        <div class="grid-2">
+          <div class="card gold-border">
+            <h2>Regras Gerais das Akuma no Mi</h2>
+            <ul class="clean-list">
+              <li><strong>Uma Fruta por Pessoa:</strong> Concede o poder, mas remove a capacidade de nadar para sempre.</li>
+              <li><strong>Água do Mar:</strong> Acima do joelho tira as forças e impede ativar poderes; até o peito deixa Incapacitado e afundando (<code class="inline">10</code> de dano/rodada).</li>
+              <li><strong>Kairoseki:</strong> Anula a fruta em contato direto e impõe <code class="inline">-3</code> em testes físicos (Força, Vigor, Agilidade).</li>
+              <li><strong>Nível 1 (2 pts):</strong> Passiva do tipo + até 2 Técnicas Assinatura (<code class="inline">2d10 + Atributo</code>, <code class="inline">1 PD</code>).</li>
+              <li><strong>Nível 2 (2 pts):</strong> Até 4 técnicas + 1 técnica favorita custa <code class="inline">0 PD</code> (1x/combate).</li>
+              <li><strong>Nível 3 (2 pts):</strong> Despertar (altera ambiente ou ápice físico) + técnica suprema <code class="inline">3d10 + Atributo</code> (<code class="inline">2 PD</code>, 1x/combate).</li>
+            </ul>
+          </div>
+
+          <div class="card gold-border">
+            <h2>Os 3 Tipos de Akuma no Mi</h2>
+            <div class="tech-card">
+              <h3>Paramecia</h3>
+              <p class="muted">Alteração corporal, geração de substância ou conceito. <strong>Passiva (Nv.1):</strong> 1 vantagem constante (ex.: imunidade a cortes comuns ou barreiras +3 CA).</p>
+            </div>
+            <div class="tech-card">
+              <h3>Zoan</h3>
+              <p class="muted">Transformação animal (Humana, Híbrida e Completa). <strong>Passiva (Nv.1):</strong> Na forma Híbrida ganha <code class="inline">+15 PV</code> temporários no início do combate, <code class="inline">+2</code> em FOR ou AGI e ataques naturais de <code class="inline">1d12 + Atributo</code>.</p>
+            </div>
+            <div class="tech-card">
+              <h3>Logia</h3>
+              <p class="muted">Corpo elemental e produção massiva. <strong>Passiva (Nv.1):</strong> Imune a dano físico comum sem Haki do Armamento ou fraqueza elemental.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card gold-border mt-4">
+          <h2>Os Três Tipos de Haki (2 Pontos de Melhoria por Nível)</h2>
+          <div class="grid-3 mt-2">
+            <div class="compendium-card">
+              <div>
+                <h3>Haki da Observação (SAB)</h3>
+                <p class="muted mt-2"><strong>Nv.1:</strong> Imune a surpresa, detecta ocultos e <code class="inline">+2</code> Iniciativa.</p>
+                <p class="muted mt-2"><strong>Nv.2:</strong> Reação (1x/rodada) <code class="inline">1d20 + SAB</code> vs. ataque para esquivar por completo.</p>
+                <p class="muted mt-2"><strong>Nv.3:</strong> <code class="inline">1 PD</code> para vantagem (<code class="inline">2d20</code> pega maior) contra o alvo na rodada.</p>
+              </div>
+              <button class="btn sm secondary" onclick="quickBoostHaki('obs')">+1 Nível na Ficha</button>
+            </div>
+
+            <div class="compendium-card">
+              <div>
+                <h3>Haki do Armamento (PRE)</h3>
+                <p class="muted mt-2"><strong>Nv.1:</strong> Atinge Logias/especiais + <code class="inline">+1d6</code> dano ou <code class="inline">+2</code> CA.</p>
+                <p class="muted mt-2"><strong>Nv.2:</strong> <code class="inline">+1d8</code> dano ou <code class="inline">+4</code> CA; armas não quebram contra golpes comuns.</p>
+                <p class="muted mt-2"><strong>Nv.3:</strong> Ignora armadura/redução + <code class="inline">+2d6</code> dano e impacto à distância.</p>
+              </div>
+              <button class="btn sm secondary" onclick="quickBoostHaki('arm')">+1 Nível na Ficha</button>
+            </div>
+
+            <div class="compendium-card">
+              <div>
+                <h3>Haki do Rei (PRE — Raro)</h3>
+                <p class="muted mt-2"><strong>Nv.1:</strong> <code class="inline">1 PD</code> nocauteia capangas que falharem em PRE vs. CD <code class="inline">12 + PRE</code>.</p>
+                <p class="muted mt-2"><strong>Nv.2:</strong> Chefes que falharem sofrem <code class="inline">-2</code> ataque/CA (2 rodadas); choque <code class="inline">1d20 + PRE</code>.</p>
+                <p class="muted mt-2"><strong>Nv.3:</strong> Revestimento (<code class="inline">2 PD</code>): <code class="inline">+2d8</code> de dano com raios negros.</p>
+              </div>
+              <button class="btn sm secondary" onclick="quickBoostHaki('king')">+1 Nível na Ficha</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: FICHA PIRATA -->
+      <section id="tab-sheet" class="tab-panel">
+        <div class="banner-editor" id="gmEditingBanner" style="display: none;">
+          <div>
+            <span class="pill gold">MODO MESTRE EDITANDO</span>
+            <strong id="gmEditingLabel" class="mt-2" style="display:block;">Editando ficha de jogador</strong>
+          </div>
+          <button class="btn sm secondary" onclick="exitGmEditMode()">Voltar para Minha Ficha</button>
+        </div>
+
+        <div class="card gold-border">
+          <h2>
+            <span>1. Identidade & Cartaz</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn sm" onclick="saveCharacterToCloud()">Salvar Ficha na Campanha</button>
+              <button class="btn sm secondary" onclick="createNewCharacterSlot()">Nova Ficha</button>
+              <button class="btn sm secondary" onclick="copySheetText()">Copiar Ficha</button>
+            </div>
+          </h2>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="charName">Nome do Pirata</label>
+              <input id="charName" type="text" placeholder="Ex.: Monkey D. Lucas" oninput="syncAll()" />
+            </div>
+            <div class="field">
+              <label for="charEpithet">Alcunha / Epíteto</label>
+              <input id="charEpithet" type="text" placeholder="Ex.: Chapéu de Palha" oninput="syncAll()" />
+            </div>
+            <div class="field">
+              <label for="charCrew">Bando / Tripulação</label>
+              <input id="charCrew" type="text" placeholder="Ex.: Piratas do Sol Nascente" oninput="syncAll()" />
+            </div>
+            <div class="field">
+              <label for="charBounty">Recompensa (Berries ฿)</label>
+              <input id="charBounty" type="number" min="0" step="1000000" value="30000000" oninput="syncAll()" />
+            </div>
+            <div class="field">
+              <label for="charRole">Função no Bando</label>
+              <select id="charRole" onchange="onRoleChange()"></select>
+            </div>
+            <div class="field">
+              <label for="charStyle">Estilo de Luta</label>
+              <select id="charStyle" onchange="onStyleChange()"></select>
+            </div>
+            <div class="field full">
+              <label for="charDream">Sonho / Ambição</label>
+              <input id="charDream" type="text" placeholder="Ex.: Encontrar o All Blue / Tornar-se o Rei dos Piratas" oninput="syncAll()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card gold-border mt-4">
+          <h2>
+            <span>2. Os 6 Atributos</span>
+            <span class="pill" id="attrDistStatus">Inicial: +3, +2, +1, +1, 0, -1</span>
+          </h2>
+          <div class="grid-6">
+            <div class="attr-box">
+              <div class="attr-name">Força</div>
+              <div class="attr-sub">Impacto / Peso</div>
+              <input type="number" id="attr_for" min="-1" max="5" value="2" oninput="syncAll()" />
+            </div>
+            <div class="attr-box">
+              <div class="attr-name">Vigor</div>
+              <div class="attr-sub">PV & Fôlego</div>
+              <input type="number" id="attr_vig" min="-1" max="5" value="2" oninput="syncAll()" />
+            </div>
+            <div class="attr-box">
+              <div class="attr-name">Agilidade</div>
+              <div class="attr-sub">CA & Reflexos</div>
+              <input type="number" id="attr_agi" min="-1" max="5" value="3" oninput="syncAll()" />
+            </div>
+            <div class="attr-box">
+              <div class="attr-name">Inteligência</div>
+              <div class="attr-sub">Rota / Técnica</div>
+              <input type="number" id="attr_int" min="-1" max="5" value="1" oninput="syncAll()" />
+            </div>
+            <div class="attr-box">
+              <div class="attr-name">Sabedoria</div>
+              <div class="attr-sub">Obs. / Sentidos</div>
+              <input type="number" id="attr_sab" min="-1" max="5" value="0" oninput="syncAll()" />
+            </div>
+            <div class="attr-box">
+              <div class="attr-name">Presença</div>
+              <div class="attr-sub">PD & Haki</div>
+              <input type="number" id="attr_pre" min="-1" max="5" value="1" oninput="syncAll()" />
+            </div>
+          </div>
+
+          <div class="grid-4 mt-4">
+            <div class="stat-card">
+              <div class="stat-label">Pontos de Vigor (PV)</div>
+              <div class="stat-value" id="statMaxHp">70</div>
+              <div class="stat-formula">50 + (VIG × 10)</div>
+              <div class="mt-2" style="display:flex; gap:6px; justify-content:center; align-items:center;">
+                <button class="btn sm secondary" onclick="adjustHp(-10)">-10</button>
+                <input type="number" id="currentHp" value="70" style="width:74px; text-align:center; padding:5px;" oninput="syncAll()" />
+                <button class="btn sm secondary" onclick="adjustHp(10)">+10</button>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-label">Determinação (PD)</div>
+              <div class="stat-value" id="statMaxPd">4</div>
+              <div class="stat-formula">2 + (PRE × 2) • mín. 1</div>
+              <div class="mt-2" style="display:flex; gap:6px; justify-content:center; align-items:center;">
+                <button class="btn sm secondary" onclick="adjustPd(-1)">-1</button>
+                <input type="number" id="currentPd" value="4" style="width:74px; text-align:center; padding:5px;" oninput="syncAll()" />
+                <button class="btn sm secondary" onclick="adjustPd(1)">+1</button>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-label">Defesa (CA)</div>
+              <div class="stat-value" id="statCa">13</div>
+              <div class="stat-formula">10 + AGI (ou VIG)</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-label">Iniciativa</div>
+              <div class="stat-value" id="statInit">+3</div>
+              <div class="stat-formula">1d20 + AGI (+2 Obs. Nv.1)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-4">
+          <div class="card">
+            <h2>3. Benefício da Função & Perícias (+2)</h2>
+            <div class="tech-card">
+              <div class="pill gold mb-2" id="roleKeySkillLabel">Perícia Chave: +2</div>
+              <p class="muted" id="roleBenefitText"></p>
+              <p class="muted mt-2" id="roleFrictionText" style="font-size:0.8rem;"></p>
+            </div>
+            <div class="skills-grid" id="skillsContainer"></div>
+          </div>
+
+          <div class="card">
+            <h2>4. Estilo, Akuma no Mi & Haki</h2>
+            <div class="tech-card">
+              <div class="pill mb-2" id="styleMechanicLabel">Mecânica do Estilo</div>
+              <p class="muted" id="styleMechanicText"></p>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="dfName">Nome da Akuma no Mi</label>
+                <input id="dfName" type="text" placeholder="Ex.: Gomu Gomu no Mi" oninput="syncAll()" />
+              </div>
+              <div class="field">
+                <label for="dfType">Tipo & Nível da Fruta</label>
+                <div style="display:flex; gap:6px;">
+                  <select id="dfType" onchange="syncAll()">
+                    <option value="Nenhuma">Sem Fruta</option>
+                    <option value="Paramecia">Paramecia</option>
+                    <option value="Zoan">Zoan</option>
+                    <option value="Logia">Logia</option>
+                  </select>
+                  <select id="dfLevel" onchange="syncAll()" style="width:92px;">
+                    <option value="0">Nv.0</option>
+                    <option value="1">Nv.1</option>
+                    <option value="2">Nv.2</option>
+                    <option value="3">Nv.3</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field full">
+                <label for="dfPassive">Passiva / Fraqueza Extra da Fruta</label>
+                <input id="dfPassive" type="text" placeholder="Ex.: Imune a impacto comum e raios; fraqueza: objetos cortantes" oninput="syncAll()" />
+              </div>
+            </div>
+
+            <div class="grid-3 mt-3">
+              <div class="field">
+                <label for="hakiObs">Haki Observação</label>
+                <select id="hakiObs" onchange="syncAll()">
+                  <option value="0">Nv. 0</option>
+                  <option value="1">Nv. 1</option>
+                  <option value="2">Nv. 2</option>
+                  <option value="3">Nv. 3</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hakiArm">Haki Armamento</label>
+                <select id="hakiArm" onchange="syncAll()">
+                  <option value="0">Nv. 0</option>
+                  <option value="1">Nv. 1</option>
+                  <option value="2">Nv. 2</option>
+                  <option value="3">Nv. 3</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hakiKing">Haki do Rei</label>
+                <select id="hakiKing" onchange="syncAll()">
+                  <option value="0">Nv. 0</option>
+                  <option value="1">Nv. 1</option>
+                  <option value="2">Nv. 2</option>
+                  <option value="3">Nv. 3</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <h2>
+            <span>5. Técnicas Assinatura (Custo: 1 PD • Dano Base: 2d10 + Atributo)</span>
+            <button class="btn sm" onclick="addTechnique()">+ Nova Técnica</button>
+          </h2>
+          <div id="techniquesContainer"></div>
+        </div>
+
+        <div class="card mt-4">
+          <h2>6. Equipamentos, Berries & Registro de Arcos (1d4)</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="charBerries">Berries Pessoais (฿)</label>
+              <input id="charBerries" type="number" min="0" value="500000" oninput="syncAll()" />
+            </div>
+            <div class="field">
+              <label for="charEquipment">Armas & Itens Especiais</label>
+              <input id="charEquipment" type="text" placeholder="Ex.: Sabre Wado, Log Pose, Den Den Mushi" oninput="syncAll()" />
+            </div>
+            <div class="field full">
+              <label for="charArcsLog">Histórico de Arcos e Melhorias (1d4)</label>
+              <textarea id="charArcsLog" placeholder="Ex.: Arco 1 (Ilha da Névoa) — rolou 1d4 = 3 pontos: +10 PV, Nova Técnica e +1 em Força (pendente 1 pt)." oninput="syncAll()"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 5: NAVIO -->
+      <section id="tab-ship" class="tab-panel">
+        <div class="grid-2">
+          <div class="card gold-border">
+            <h2>
+              <span>Ficha da Embarcação</span>
+              <button class="btn sm secondary" onclick="saveShipToCloud()">Salvar Navio</button>
+            </h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="shipName">Nome do Navio</label>
+                <input id="shipName" type="text" value="Thousand Aurora" oninput="syncShip()" />
+              </div>
+              <div class="field">
+                <label for="shipSea">Mar Atual</label>
+                <select id="shipSea" onchange="syncShip()">
+                  <option value="East/West/North/South Blue (CD 10)">Blue (CD 10)</option>
+                  <option value="Paraíso — Grand Line (CD 15)">Paraíso — Grand Line (CD 15)</option>
+                  <option value="Novo Mundo (CD 20)">Novo Mundo (CD 20)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="shipHullAttr">Casco (+2, +1, 0)</label>
+                <input type="number" id="shipHullAttr" min="0" max="5" value="2" oninput="syncShip()" />
+              </div>
+              <div class="field">
+                <label for="shipSailAttr">Velas</label>
+                <input type="number" id="shipSailAttr" min="0" max="5" value="1" oninput="syncShip()" />
+              </div>
+              <div class="field">
+                <label for="shipFireAttr">Poder de Fogo</label>
+                <input type="number" id="shipFireAttr" min="0" max="5" value="0" oninput="syncShip()" />
+              </div>
+              <div class="field">
+                <label for="shipTimoneiroBonus">Bônus do Timoneiro (CA)</label>
+                <input type="number" id="shipTimoneiroBonus" min="0" max="5" value="2" oninput="syncShip()" />
+              </div>
+            </div>
+
+            <div class="grid-3 mt-4">
+              <div class="stat-card">
+                <div class="stat-label">Pontos de Casco (PC)</div>
+                <div class="stat-value" id="shipMaxPc">150</div>
+                <div class="stat-formula">100 + (Casco × 25)</div>
+                <div class="mt-2" style="display:flex; gap:6px; justify-content:center; align-items:center;">
+                  <button class="btn sm secondary" onclick="adjustShipPc(-15)">-15</button>
+                  <input type="number" id="shipCurrentPc" value="150" style="width:74px; text-align:center; padding:5px;" oninput="syncShip()" />
+                  <button class="btn sm secondary" onclick="adjustShipPc(15)">+15</button>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-label">Defesa do Navio</div>
+                <div class="stat-value" id="shipDefense">13</div>
+                <div class="stat-formula">10 + Velas + Timoneiro</div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-label">Salva de Canhão</div>
+                <div class="stat-value" style="font-size:1.25rem;" id="shipCannonText">3d10+0</div>
+                <div class="stat-formula">Dano no Casco inimigo</div>
+                <button class="btn sm mt-2" onclick="rollShipCannon()">Disparar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card gold-border">
+            <h2>Recursos & Melhorias do Navio</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="shipSupplies">Suprimentos (Cargas)</label>
+                <input type="number" id="shipSupplies" min="0" value="10" oninput="syncShip()" />
+              </div>
+              <div class="field">
+                <label for="shipMaterials">Madeira p/ Reparo (Cargas)</label>
+                <input type="number" id="shipMaterials" min="0" value="5" oninput="syncShip()" />
+              </div>
+            </div>
+
+            <div class="mt-3" style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn sm secondary" onclick="consumeSupply()">Consumir 1 Suprimento</button>
+              <button class="btn sm secondary" onclick="carpenterRepair()">Reparo do Carpinteiro (+20 PC)</button>
+            </div>
+
+            <div class="field mt-4">
+              <label for="shipUpgrades">Melhorias Instaladas (Custo: 1 pt de Arco)</label>
+              <textarea id="shipUpgrades" placeholder="Ex.: Reforço de Casco (+25 PC), Velas Aperfeiçoadas (+1 Velas)" oninput="syncShip()"></textarea>
+            </div>
+
+            <div class="tech-card mt-3">
+              <h3>Perigo Naval (1 Rodada Coletiva)</h3>
+              <p class="muted">Navegador (<code class="inline">INT CD 15</code>), Timoneiro (<code class="inline">AGI/FOR CD 15</code>), Carpinteiro (<code class="inline">INT CD 15</code>) e linha de frente (<code class="inline">CD 15</code>). Se 2+ falharem, o navio sofre <code class="inline">2d12 + 10</code> de dano no Casco.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 6: PAINEL DO MESTRE -->
+      <section id="tab-gm" class="tab-panel">
+        <div class="card gold-border">
+          <h2>
+            <span>Painel do Mestre — Gestão da Mesa</span>
+            <span class="pill gold" id="gmAccessBadge">Tempo Real Ativo</span>
+          </h2>
+
+          <div class="form-grid mt-2">
+            <div class="field">
+              <label for="campaignCodeInput">ID da Campanha Ativa</label>
+              <input id="campaignCodeInput" type="text" value="GRANDLINE-01" onchange="assinarRosterTempoReal(); reloadCampaignRoster();" />
+            </div>
+            <div class="field">
+              <label for="gmPasscodeSetting">Senha Extra do Mestre (para campanhas locais)</label>
+              <div style="display:flex; gap:8px;">
+                <input id="gmPasscodeSetting" type="text" value="GRANDLINE" />
+                <button class="btn sm secondary" onclick="updateGmPasscode()">Salvar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4" style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn sm" onclick="gmPartyBanquet()">Banquete do Bando (+25 PV e +1 PD Todos)</button>
+            <button class="btn sm secondary" onclick="gmPartyFullReset()">Nova Sessão (Restaurar PV e PD Máx.)</button>
+            <button class="btn sm secondary" onclick="reloadCampaignRoster()">Atualizar Lista</button>
+          </div>
+        </div>
+
+        <div class="grid-3 mt-4" id="gmRosterGrid"></div>
+      </section>
+
+      <!-- ABA 7: ROLADOR & ARCOS -->
+      <section id="tab-roller" class="tab-panel">
+        <div class="grid-2">
+          <div class="card gold-border">
+            <h2>Rolador de d20, Dano & 1d4</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="rollAttrSelect">Atributo da Ficha</label>
+                <select id="rollAttrSelect"></select>
+              </div>
+              <div class="field">
+                <label for="rollSkillBonus">Bônus Extra (Perícia / Haki / Situacional)</label>
+                <input id="rollSkillBonus" type="number" value="0" />
+              </div>
+              <div class="field">
+                <label for="rollCdTarget">CD Alvo (Opcional)</label>
+                <input id="rollCdTarget" type="number" value="15" />
+              </div>
+              <div class="field">
+                <label for="rollAdvantage">Vantagem / Desvantagem</label>
+                <select id="rollAdvantage">
+                  <option value="normal">Normal (1d20)</option>
+                  <option value="adv">Vantagem (2d20 — maior)</option>
+                  <option value="dis">Desvantagem (2d20 — menor)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-4" style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn" onclick="rollD20Test()">Rolar Teste 1d20</button>
+              <button class="btn secondary" onclick="rollDamageDie(8, 'Golpe Comum')">Dano 1d8</button>
+              <button class="btn secondary" onclick="rollDamageDie(12, 'Golpe Pesado')">Dano 1d12</button>
+              <button class="btn secondary" onclick="rollSignatureDamage()">Técnica 2d10</button>
+              <button class="btn secondary" onclick="rollArcImprovement()">Fim de Arco (1d4)</button>
+            </div>
+
+            <div class="dice-result-box" id="diceResultBox">
+              <div class="muted" id="diceResultLabel">Pronto para rolar</div>
+              <div class="dice-big" id="diceResultValue">—</div>
+              <div class="mt-2" id="diceResultDetail" style="font-size:0.88rem;">Escolha um atributo ou rolagem acima.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>
+              <span>Histórico da Mesa</span>
+              <button class="btn sm secondary" onclick="clearRollLog()">Limpar</button>
+            </h2>
+            <div class="log-list" id="rollLogList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 8: CARTAZ WANTED -->
+      <section id="tab-wanted" class="tab-panel">
+        <div class="wanted-poster">
+          <div class="wanted-title">WANTED</div>
+          <div class="wanted-sub">DEAD OR ALIVE • MARINHA</div>
+          <div class="wanted-art">
+            <div style="font-size:2.4rem;">🏴‍☠️</div>
+            <div style="font-family:'Inter',sans-serif; font-size:0.78rem; color:#4a2e18; font-weight:600;" id="posterRoleBadge">
