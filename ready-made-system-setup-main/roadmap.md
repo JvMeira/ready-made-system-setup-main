@@ -1,0 +1,10 @@
+- [x] Integrar escutas em tempo real para ficha, navio e lista da campanha no Firebase existente.
+- [x] Validar a configuração e tratar falhas de salvamento sem anunciar sucesso.
+- [x] Aplicar a configuração completa enviada e verificar a inicialização do projeto na prévia.
+- [ ] Verificar login e salvamento reais — depende de uma conta do Firebase; não foram fornecidas credenciais de login.
+- [x] Reproduzir a falha de cadastro — Firebase retorna CONFIGURATION_NOT_FOUND.
+- [x] Exibir orientação clara e permanente nos erros de cadastro e login; verificada na prévia com o erro real do Firebase.
+- [ ] Liberar cadastro real — proprietário precisa iniciar Authentication e ativar E-mail/senha no console Firebase.
+- [x] Diagnosticar o salvamento — o Firestore retorna que o banco `(default)` não existe no projeto.
+- [x] Exibir progresso, sucesso e falha junto ao botão de salvar, com limite para espera sem resposta.
+- [ ] Criar o banco Firestore — proprietário precisa concluir essa etapa no console Firebase; depois validar as regras de acesso.
