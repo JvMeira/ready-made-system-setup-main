@@ -1,146 +1,145 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
   getFirestore,
-  collection,
-  addDoc,
-  updateDoc,
   doc,
+  setDoc,
+  getDoc,
+  collection,
   getDocs,
   query,
   where,
-  arrayUnion,
   serverTimestamp,
+  arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  projectConfig,
-  validateFirebaseConfig,
-  firebaseAuthErrorMessage,
-  firebaseSyncErrorMessage,
-} from "./firebase-sync.js";
 
-validateFirebaseConfig(projectConfig);
-const app = getApps().length ? getApps()[0] : initializeApp(projectConfig);
+// Substitua pelos dados reais do seu projeto no Firebase Console
+const firebaseConfig = {
+  apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
+  authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
+  projectId: "one-piece-rpg-8dbd2",
+  messagingSenderId: "867712919066",
+  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3"
+};
 
-export const db = getFirestore(app);
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+export const db = getFirestore(app);
 
 export function observarUsuario(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
 export async function entrarComEmail(email, senha) {
-  try {
-    const cred = await signInWithEmailAndPassword(auth, email.trim(), senha);
-    return cred.user;
-  } catch (err) {
-    throw new Error(firebaseAuthErrorMessage(err));
+  if (!email?.trim() || !senha) {
+    throw new Error("Preencha e-mail e senha.");
   }
+  const cred = await signInWithEmailAndPassword(auth, email.trim(), senha);
+  return cred.user;
 }
 
 export async function cadastrarComEmail(email, senha) {
-  try {
-    const cred = await createUserWithEmailAndPassword(auth, email.trim(), senha);
-    return cred.user;
-  } catch (err) {
-    throw new Error(firebaseAuthErrorMessage(err));
+  if (!email?.trim() || !senha || senha.length < 6) {
+    throw new Error("Informe um e-mail válido e senha com pelo menos 6 caracteres.");
   }
+  const cred = await createUserWithEmailAndPassword(auth, email.trim(), senha);
+  return cred.user;
 }
 
 export async function sairDaConta() {
-  try {
-    await signOut(auth);
-  } catch (err) {
-    throw new Error(firebaseAuthErrorMessage(err));
-  }
+  await signOut(auth);
 }
 
 function gerarCodigoConvite() {
-  const numero = Math.floor(1000 + Math.random() * 9000);
-  return `OP-${numero}`;
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "OP-";
+  for (let i = 0; i < 4; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
 }
 
 export async function criarNovaCampanha(nome, descricao = "") {
   const user = auth.currentUser;
-  if (!user) throw new Error("Faça login antes de criar uma campanha.");
-  if (!nome || !nome.trim()) throw new Error("Digite um nome para a campanha.");
+  if (!user) throw new Error("Você precisa estar logado para criar uma campanha.");
+  if (!nome?.trim()) throw new Error("Digite o nome da campanha.");
 
-  try {
-    const codigoConvite = gerarCodigoConvite();
-    const ref = await addDoc(collection(db, "campanhas"), {
-      nome: nome.trim(),
-      descricao: descricao.trim(),
-      codigoConvite,
-      mestreId: user.uid,
-      mestreEmail: user.email || "",
-      jogadoresIds: [],
-      criadoEm: serverTimestamp(),
-      atualizadoEm: serverTimestamp(),
-    });
+  const codigoConvite = gerarCodigoConvite();
+  const campanhaId = `camp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 
-    return { id: ref.id, codigoConvite, papel: "mestre" };
-  } catch (err) {
-    throw new Error(firebaseSyncErrorMessage(err));
-  }
+  const payload = {
+    id: campanhaId,
+    nome: nome.trim(),
+    descricao: (descricao || "").trim(),
+    codigoConvite,
+    mestreId: user.uid,
+    mestreEmail: user.email || "",
+    membrosIds: [user.uid],
+    criadaEm: serverTimestamp()
+  };
+
+  await setDoc(doc(db, "campanhas", campanhaId), payload);
+  return { id: campanhaId, ...payload };
 }
 
-export async function entrarNaCampanhaPorCodigo(codigo) {
+export async function entrarNaCampanhaPorCodigo(codigoDigitado) {
   const user = auth.currentUser;
-  if (!user) throw new Error("Faça login antes de entrar em uma campanha.");
+  if (!user) throw new Error("Você precisa estar logado para entrar em uma campanha.");
+  const codigo = (codigoDigitado || "").trim().toUpperCase();
+  if (!codigo) throw new Error("Digite o código de convite.");
 
-  const codigoLimpo = (codigo || "").trim().toUpperCase();
-  if (!codigoLimpo) throw new Error("Digite o código da campanha.");
+  const q = query(collection(db, "campanhas"), where("codigoConvite", "==", codigo));
+  const snap = await getDocs(q);
 
-  try {
-    const q = query(collection(db, "campanhas"), where("codigoConvite", "==", codigoLimpo));
-    const snap = await getDocs(q);
-
-    if (snap.empty) {
-      throw new Error("Nenhuma campanha encontrada com esse código.");
-    }
-
-    const docSnap = snap.docs[0];
-    const dados = docSnap.data();
-
-    if (dados.mestreId === user.uid) {
-      return { id: docSnap.id, nome: dados.nome, papel: "mestre" };
-    }
-
-    await updateDoc(doc(db, "campanhas", docSnap.id), {
-      jogadoresIds: arrayUnion(user.uid),
-      atualizadoEm: serverTimestamp(),
-    });
-
-    return { id: docSnap.id, nome: dados.nome, papel: "player" };
-  } catch (err) {
-    if (err.message.includes("Nenhuma campanha") || err.message.includes("Digite o código")) {
-      throw err;
-    }
-    throw new Error(firebaseSyncErrorMessage(err));
+  if (snap.empty) {
+    throw new Error("Nenhuma campanha encontrada com esse código.");
   }
+
+  const campDoc = snap.docs[0];
+  const data = campDoc.data();
+  const campanhaId = campDoc.id;
+
+  await setDoc(
+    doc(db, "campanhas", campanhaId),
+    { membrosIds: arrayUnion(user.uid) },
+    { merge: true }
+  );
+
+  const papel = data.mestreId === user.uid ? "mestre" : "player";
+  return {
+    id: campanhaId,
+    nome: data.nome,
+    codigoConvite: data.codigoConvite,
+    mestreId: data.mestreId,
+    papel
+  };
 }
 
 export async function listarMinhasCampanhas() {
   const user = auth.currentUser;
   if (!user) return { comoMestre: [], comoPlayer: [] };
 
-  try {
-    const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
-    const qPlayer = query(collection(db, "campanhas"), where("jogadoresIds", "array-contains", user.uid));
+  const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
+  const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
 
-    const [snapMestre, snapPlayer] = await Promise.all([getDocs(qMestre), getDocs(qPlayer)]);
+  const [snapMestre, snapMembro] = await Promise.all([getDocs(qMestre), getDocs(qMembro)]);
 
-    return {
-      comoMestre: snapMestre.docs.map((d) => ({ id: d.id, ...d.data() })),
-      comoPlayer: snapPlayer.docs.map((d) => ({ id: d.id, ...d.data() })),
-    };
-  } catch (err) {
-    throw new Error(firebaseSyncErrorMessage(err));
-  }
+  const comoMestre = [];
+  snapMestre.forEach((d) => comoMestre.push({ id: d.id, ...d.data() }));
+
+  const idsMestre = new Set(comoMestre.map((c) => c.id));
+  const comoPlayer = [];
+  snapMembro.forEach((d) => {
+    if (!idsMestre.has(d.id)) {
+      comoPlayer.push({ id: d.id, ...d.data() });
+    }
+  });
+
+  return { comoMestre, comoPlayer };
 }
