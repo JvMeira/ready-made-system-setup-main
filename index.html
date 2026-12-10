@@ -1480,3 +1480,1271 @@
           <div class="wanted-art">
             <div style="font-size:2.4rem;">🏴‍☠️</div>
             <div style="font-family:'Inter',sans-serif; font-size:0.78rem; color:#4a2e18; font-weight:600;" id="posterRoleBadge">
+              FUNÇÃO • ESTILO
+            </div>
+          </div>
+          <div class="wanted-epithet" id="posterEpithet">"CHAPÉU DE PALHA"</div>
+          <div class="wanted-name" id="posterName">MONKEY D. LUCAS</div>
+          <div class="wanted-crew" id="posterCrew">Piratas do Sol Nascente</div>
+          <div class="wanted-bounty-row">
+            <span class="berry-sign">฿</span>
+            <span class="wanted-bounty" id="posterBounty">30.000.000</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import {
+      db,
+      observarUsuario,
+      entrarComEmail,
+      cadastrarComEmail,
+      sairDaConta,
+      criarNovaCampanha,
+      entrarNaCampanhaPorCodigo,
+      listarMinhasCampanhas
+    } from "./campanhaService.js";
+    import {
+      doc,
+      setDoc,
+      getDoc,
+      collection,
+      getDocs,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ROLES = [
+      { id: "capitao", name: "Capitão", keySkill: "Liderança / Persuasão", attr: "pre", benefit: "Vontade que Arrasta: 1x/cena, gaste 1 PD para 1 aliado refazer 1d20 ou mover-se até você.", friction: "Assume decisões difíceis e é alvo prioritário de rivais e Marinha." },
+      { id: "navegador", name: "Navegador(a)", keySkill: "Navegação / Clima", attr: "int", benefit: "Leitura do Horizonte: nunca se perde em rotas guiadas e dá +2 na Iniciativa do bando em emboscadas/clima.", friction: "Precisa escolher entre rota segura e tempo/recursos em tempestades." },
+      { id: "combatente", name: "Combatente / Imediato", keySkill: "Atletismo", attr: "for", benefit: "Muralha do Bando: inimigos sofrem -2 para atacar aliados adjacentes enquanto você está consciente.", friction: "Encara provocações de frente e duelos pesados para abrir espaço." },
+      { id: "atirador", name: "Atirador(a)", keySkill: "Pontaria", attr: "agi", benefit: "Tiro Cirúrgico: à distância, pode desarmar, derrubar ou atingir alvos/mecanismos sem penalidade extra.", friction: "Fica pressionado quando inimigos colam no corpo a corpo." },
+      { id: "cozinheiro", name: "Cozinheiro(a)", keySkill: "Intuição", attr: "sab", benefit: "Banquete da Tripulação: refeição completa em segurança cura +25 PV e +1 PD para cada membro do bando.", friction: "Não tolera desperdício de comida nem quem passa fome." },
+      { id: "medico", name: "Médico(a)", keySkill: "Medicina", attr: "int", benefit: "Mãos que Seguram a Vida: trata fora de combate curando 2d10 + INT PV extra e vantagem contra venenos.", friction: "Prioriza salvar feridos mesmo quando o plano pede pressa." },
+      { id: "carpinteiro", name: "Carpinteiro(a) / Engenheiro(a)", keySkill: "Carpintaria / Engenharia", attr: "int", benefit: "Reparo Sob Fogo: reduz dano ao navio e faz reparos rápidos usando cargas de madeira.", friction: "Defende o navio como parte da família, nunca como sucata." },
+      { id: "arqueologo", name: "Arqueólogo(a)", keySkill: "História / Poneglyphs", attr: "int", benefit: "Segredo Ancestral: 1x/arco, revela fraqueza histórica, rota oculta ou segredo da ilha.", friction: "Atrai atenção perigosa do Governo Mundial e caçadores de relíquias." },
+      { id: "timoneiro", name: "Timoneiro(a)", keySkill: "Acrobacia", attr: "agi", benefit: "Leme Firme: concede +2 na Defesa (CA) do navio em manobras e ondas extremas.", friction: "Assiste ao choque direto das ondas quando a rota é forçada." },
+      { id: "musico", name: "Músico(a)", keySkill: "Liderança / Persuasão", attr: "pre", benefit: "Canção de Batalha: 1x/combate, dá +2 em ataques ou resistência ao medo para aliados que ouçam.", friction: "Chama atenção pelo ritmo e energia quando a furtividade seria útil." }
+    ];
+
+    const STYLES = [
+      { id: "espadachim", name: "Espadachim", attrs: "AGI ou FOR", mechanic: "Fio de Lâmina: ao acertar com espada, pode desarmar, causar 2 de sangramento no próximo turno ou aparar (reduz dano em 1d8 + atributo).", sigName: "Corte Rasgante", sigEffect: "Atinge até 2 inimigos próximos ou alinhados." },
+      { id: "artes_marciais", name: "Artes Marciais", attrs: "FOR ou AGI", mechanic: "Impacto Sem Guarda: ignora escudos simples e cobertura leve; 2 acertos seguidos ou crítico deixam o alvo Desequilibrado (-2 CA).", sigName: "Rajada Marcial", sigEffect: "Empurra até 6m e ignora redução de dano simples." },
+      { id: "atirador", name: "Atirador / Franco-Atirador", attrs: "AGI (+SAB)", mechanic: "Mira Calculada: sem mover ou mirando antes no turno, ganha +2 para acertar e +1d6 de dano no disparo.", sigName: "Disparo Cirúrgico", sigEffect: "Atinge ponto fraco/mecanismo ou até 3 alvos próximos." },
+      { id: "ciborgue", name: "Ciborgue / Artífice", attrs: "FOR ou INT", mechanic: "Módulos de Combate: 2 cargas por combate para Propulsor (movimento livre), Blindagem (+3 CA) ou Munição (+1d8 dano).", sigName: "Descarga Completa", sigEffect: "Ataque explosivo em pequena área ou contra barreiras." },
+      { id: "akuma", name: "Usuário de Akuma no Mi", attrs: "FOR, AGI ou PRE", mechanic: "Propriedade da Fruta: 1 vantagem constante do tipo da fruta e fraquezas (água do mar, Kairoseki e 1 limitação).", sigName: "Técnica da Fruta", sigEffect: "Aplica efeito temático (prender, queimar, esmagar ou onda de choque)." },
+      { id: "hibrido", name: "Híbrido / Armas Exóticas", attrs: "AGI, FOR ou INT", mechanic: "Versatilidade Imprevisível: 1x/turno, uso criativo da arma/ambiente dá +2 no próximo ataque do bando contra o alvo.", sigName: "Sequência Enganosa", sigEffect: "Se o alvo contra-atacar no próximo turno, sofre -2 na rolagem." }
+    ];
+
+    const SKILLS = [
+      { id: "atletismo", label: "Atletismo (FOR)", attr: "for" },
+      { id: "acrobacia", label: "Acrobacia (AGI)", attr: "agi" },
+      { id: "furtividade", label: "Furtividade (AGI)", attr: "agi" },
+      { id: "pontaria", label: "Pontaria (AGI)", attr: "agi" },
+      { id: "navegacao", label: "Navegação / Clima (INT)", attr: "int" },
+      { id: "medicina", label: "Medicina (INT)", attr: "int" },
+      { id: "carpintaria", label: "Carpintaria / Engenharia (INT)", attr: "int" },
+      { id: "historia", label: "História / Poneglyphs (INT)", attr: "int" },
+      { id: "percepcao", label: "Percepção (SAB)", attr: "sab" },
+      { id: "intuicao", label: "Intuição (SAB)", attr: "sab" },
+      { id: "intimidacao", label: "Intimidação (PRE)", attr: "pre" },
+      { id: "lideranca", label: "Liderança / Persuasão (PRE)", attr: "pre" }
+    ];
+
+    const DEFAULT_CHAR = () => ({
+      id: "char_" + Math.random().toString(36).slice(2, 9),
+      campaignCode: localStorage.getItem("campanhaAtivaId") || "GRANDLINE-01",
+      name: "Monkey D. Lucas",
+      epithet: "Chapéu de Palha",
+      crew: "Piratas do Sol Nascente",
+      bounty: 30000000,
+      roleId: "capitao",
+      styleId: "akuma",
+      dream: "Encontrar o All Blue / Tornar-se o Rei dos Piratas",
+      attrs: { for: 2, vig: 2, agi: 3, int: 1, sab: 0, pre: 1 },
+      currentHp: 70,
+      currentPd: 4,
+      skills: ["atletismo", "lideranca"],
+      dfName: "Gomu Gomu no Mi",
+      dfType: "Paramecia",
+      dfLevel: 1,
+      dfPassive: "Estica e amortece impactos comuns; fraqueza: cortes afiados e água do mar.",
+      haki: { obs: 0, arm: 0, king: 0 },
+      techniques: [
+        { name: "Gomu Gomu no Pistol", attr: "agi", effect: "Soco elástico de longo alcance; empurra o alvo 3m." },
+        { name: "Gomu Gomu no Gatling", attr: "for", effect: "Sequência rápida; pode atingir até 2 alvos próximos." }
+      ],
+      berries: 500000,
+      equipment: "Chapéu de Palha, Log Pose, Den Den Mushi",
+      arcsLog: "Arco 1 (Ilha da Aurora) — 1d4 = 2 pontos: +10 PV e Nova Técnica.",
+      updatedAt: Date.now()
+    });
+
+    const DEFAULT_SHIP = () => ({
+      name: "Thousand Aurora",
+      sea: "Paraíso — Grand Line (CD 15)",
+      hullAttr: 2,
+      sailAttr: 1,
+      fireAttr: 0,
+      timoneiroBonus: 2,
+      currentPc: 150,
+      supplies: 10,
+      materials: 5,
+      upgrades: "Reforço de Casco (+25 PC), Velas Aperfeiçoadas (+1 Velas)"
+    });
+
+    let charData = DEFAULT_CHAR();
+    let shipData = DEFAULT_SHIP();
+    let rollLogs = [];
+    let currentUser = null;
+    let isGmUnlocked = false;
+    let gmPasscode = localStorage.getItem("op_rpg_gm_pass") || "GRANDLINE";
+    let editingTarget = null;
+    let unsubscribeRoster = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString("pt-BR");
+    }
+
+    function fmtMod(n) {
+      const v = Number(n || 0);
+      return v >= 0 ? `+${v}` : `${v}`;
+    }
+
+    function escapeHtml(text = "") {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function safeNum(value, fallback = 0) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function getCampanhaAtivaId() {
+      return (
+        localStorage.getItem("campanhaAtivaId") ||
+        document.getElementById("campaignCodeInput")?.value.trim() ||
+        ""
+      );
+    }
+
+    function switchTab(tab) {
+      if (tab === "gm" && !isGmUnlocked) {
+        const code = prompt("Digite a senha do Mestre para acessar o Painel do Mestre:");
+        if (code === null) return;
+        if (code.trim() !== gmPasscode) {
+          showToast("Senha do Mestre incorreta.");
+          return;
+        }
+        isGmUnlocked = true;
+        updateAuthPill();
+      }
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelector(`.tab-btn[data-tab="${tab}"]`)?.classList.add("active");
+      document.getElementById("tab-" + tab)?.classList.add("active");
+      localStorage.setItem("op_rpg_aba", tab);
+      if (tab === "gm" && isGmUnlocked) {
+        assinarRosterTempoReal();
+        reloadCampaignRoster();
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function initSelectors() {
+      document.getElementById("charRole").innerHTML = ROLES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+      document.getElementById("charStyle").innerHTML = STYLES.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+      document.getElementById("rollAttrSelect").innerHTML = `
+        <option value="for">Força</option>
+        <option value="vig">Vigor</option>
+        <option value="agi" selected>Agilidade</option>
+        <option value="int">Inteligência</option>
+        <option value="sab">Sabedoria</option>
+        <option value="pre">Presença</option>
+      `;
+
+      document.getElementById("skillsContainer").innerHTML = SKILLS.map((sk) => `
+        <label class="skill-item" id="skill_wrap_${sk.id}">
+          <input type="checkbox" id="skill_chk_${sk.id}" onchange="syncAll()" />
+          <span>${sk.label}</span>
+        </label>
+      `).join("");
+
+      document.getElementById("rolesCompendium").innerHTML = ROLES.map((r) => `
+        <div class="compendium-card" id="comp_role_${r.id}">
+          <div>
+            <h3>${r.name} <span class="pill gold">+2 ${r.keySkill}</span></h3>
+            <p class="muted mt-2">${r.benefit}</p>
+            <p class="muted mt-2" style="font-size:0.8rem;"><strong>Atrito:</strong> ${r.friction}</p>
+          </div>
+          <button class="btn sm secondary" onclick="applyRoleFromCompendium('${r.id}')">Aplicar na Ficha</button>
+        </div>
+      `).join("");
+
+      document.getElementById("stylesCompendium").innerHTML = STYLES.map((s) => `
+        <div class="compendium-card" id="comp_style_${s.id}">
+          <div>
+            <h3>${s.name} <span class="pill">${s.attrs}</span></h3>
+            <p class="muted mt-2">${s.mechanic}</p>
+            <p class="muted mt-2" style="font-size:0.8rem;"><strong>Golpe (1 PD):</strong> ${s.sigName} — ${s.sigEffect}</p>
+          </div>
+          <button class="btn sm secondary" onclick="applyStyleFromCompendium('${s.id}')">Aplicar na Ficha</button>
+        </div>
+      `).join("");
+    }
+
+    function readFormToChar() {
+      charData.name = document.getElementById("charName").value.trim() || "Pirata Sem Nome";
+      charData.epithet = document.getElementById("charEpithet").value.trim();
+      charData.crew = document.getElementById("charCrew").value.trim();
+      charData.bounty = Math.max(0, Number(document.getElementById("charBounty").value) || 0);
+      charData.roleId = document.getElementById("charRole").value;
+      charData.styleId = document.getElementById("charStyle").value;
+      charData.dream = document.getElementById("charDream").value.trim();
+
+      const clampAttr = (id) => Math.max(-1, Math.min(5, Number(document.getElementById(id).value) || 0));
+      charData.attrs = {
+        for: clampAttr("attr_for"),
+        vig: clampAttr("attr_vig"),
+        agi: clampAttr("attr_agi"),
+        int: clampAttr("attr_int"),
+        sab: clampAttr("attr_sab"),
+        pre: clampAttr("attr_pre")
+      };
+
+      charData.currentHp = Number(document.getElementById("currentHp").value) || 0;
+      charData.currentPd = Math.max(0, Number(document.getElementById("currentPd").value) || 0);
+      charData.skills = SKILLS.filter((sk) => document.getElementById("skill_chk_" + sk.id).checked).map((sk) => sk.id);
+
+      charData.dfName = document.getElementById("dfName").value.trim();
+      charData.dfType = document.getElementById("dfType").value;
+      charData.dfLevel = Number(document.getElementById("dfLevel").value) || 0;
+      charData.dfPassive = document.getElementById("dfPassive").value.trim();
+
+      charData.haki = {
+        obs: Number(document.getElementById("hakiObs").value) || 0,
+        arm: Number(document.getElementById("hakiArm").value) || 0,
+        king: Number(document.getElementById("hakiKing").value) || 0
+      };
+
+      charData.berries = Math.max(0, Number(document.getElementById("charBerries").value) || 0);
+      charData.equipment = document.getElementById("charEquipment").value.trim();
+      charData.arcsLog = document.getElementById("charArcsLog").value.trim();
+      charData.updatedAt = Date.now();
+    }
+
+    function writeCharToForm() {
+      document.getElementById("charName").value = charData.name || "";
+      document.getElementById("charEpithet").value = charData.epithet || "";
+      document.getElementById("charCrew").value = charData.crew || "";
+      document.getElementById("charBounty").value = charData.bounty ?? 0;
+      document.getElementById("charRole").value = charData.roleId || "capitao";
+      document.getElementById("charStyle").value = charData.styleId || "akuma";
+      document.getElementById("charDream").value = charData.dream || "";
+
+      for (const k of ["for", "vig", "agi", "int", "sab", "pre"]) {
+        document.getElementById("attr_" + k).value = charData.attrs?.[k] ?? 0;
+      }
+
+      document.getElementById("currentHp").value = charData.currentHp ?? 50;
+      document.getElementById("currentPd").value = charData.currentPd ?? 2;
+
+      const activeSkills = new Set(charData.skills || []);
+      SKILLS.forEach((sk) => {
+        document.getElementById("skill_chk_" + sk.id).checked = activeSkills.has(sk.id);
+      });
+
+      document.getElementById("dfName").value = charData.dfName || "";
+      document.getElementById("dfType").value = charData.dfType || "Nenhuma";
+      document.getElementById("dfLevel").value = charData.dfLevel ?? 0;
+      document.getElementById("dfPassive").value = charData.dfPassive || "";
+
+      document.getElementById("hakiObs").value = charData.haki?.obs ?? 0;
+      document.getElementById("hakiArm").value = charData.haki?.arm ?? 0;
+      document.getElementById("hakiKing").value = charData.haki?.king ?? 0;
+
+      document.getElementById("charBerries").value = charData.berries ?? 0;
+      document.getElementById("charEquipment").value = charData.equipment || "";
+      document.getElementById("charArcsLog").value = charData.arcsLog || "";
+
+      renderTechniques();
+    }
+
+    function renderTechniques() {
+      const container = document.getElementById("techniquesContainer");
+      const techs = charData.techniques || [];
+      if (!techs.length) {
+        container.innerHTML = `<p class="muted">Nenhuma técnica cadastrada. Clique em "+ Nova Técnica" para adicionar.</p>`;
+        return;
+      }
+      container.innerHTML = techs.map((t, idx) => {
+        const mod = charData.attrs[t.attr] ?? 0;
+        return `
+          <div class="tech-card">
+            <div class="form-grid">
+              <div class="field">
+                <label>Nome da Técnica</label>
+                <input type="text" value="${escapeHtml(t.name || "")}" oninput="updateTech(${idx}, 'name', this.value)" />
+              </div>
+              <div class="field">
+                <label>Atributo (Dano: 2d10 ${fmtMod(mod)})</label>
+                <div style="display:flex; gap:8px;">
+                  <select onchange="updateTech(${idx}, 'attr', this.value)">
+                    <option value="for" ${t.attr === "for" ? "selected" : ""}>Força</option>
+                    <option value="vig" ${t.attr === "vig" ? "selected" : ""}>Vigor</option>
+                    <option value="agi" ${t.attr === "agi" ? "selected" : ""}>Agilidade</option>
+                    <option value="int" ${t.attr === "int" ? "selected" : ""}>Inteligência</option>
+                    <option value="sab" ${t.attr === "sab" ? "selected" : ""}>Sabedoria</option>
+                    <option value="pre" ${t.attr === "pre" ? "selected" : ""}>Presença</option>
+                  </select>
+                  <button class="btn sm danger" onclick="removeTech(${idx})">Remover</button>
+                </div>
+              </div>
+              <div class="field full">
+                <label>Efeito Especial</label>
+                <input type="text" value="${escapeHtml(t.effect || "")}" oninput="updateTech(${idx}, 'effect', this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addTechnique = () => {
+      charData.techniques.push({ name: "Nova Técnica", attr: "for", effect: "Empurra o alvo em 3m." });
+      renderTechniques();
+      syncAll();
+    };
+
+    window.removeTech = (idx) => {
+      charData.techniques.splice(idx, 1);
+      renderTechniques();
+      syncAll();
+    };
+
+    window.updateTech = (idx, field, val) => {
+      charData.techniques[idx][field] = val;
+      if (field === "attr") renderTechniques();
+      syncAll();
+    };
+
+    function syncAll() {
+      readFormToChar();
+
+      const maxHp = 50 + (charData.attrs.vig * 10);
+      const maxPd = Math.max(1, 2 + (charData.attrs.pre * 2));
+      const ca = 10 + charData.attrs.agi;
+      const obsBonus = charData.haki.obs >= 1 ? 2 : 0;
+      const initVal = charData.attrs.agi + obsBonus;
+
+      document.getElementById("statMaxHp").textContent = maxHp;
+      document.getElementById("statMaxPd").textContent = maxPd;
+      document.getElementById("statCa").textContent = ca;
+      document.getElementById("statInit").textContent = fmtMod(initVal);
+
+      const vals = Object.values(charData.attrs).map(Number).sort((a, b) => b - a);
+      const target = [3, 2, 1, 1, 0, -1];
+      const exactMatch = vals.every((v, i) => v === target[i]);
+      const attrBadge = document.getElementById("attrDistStatus");
+      attrBadge.textContent = exactMatch
+        ? "Padrão Inicial Válido (+3, +2, +1, +1, 0, -1)"
+        : `Atual: ${vals.map(fmtMod).join(", ")} (Padrão: +3, +2, +1, +1, 0, -1)`;
+      attrBadge.className = exactMatch ? "pill" : "pill gold";
+
+      const role = ROLES.find((r) => r.id === charData.roleId) || ROLES[0];
+      const style = STYLES.find((s) => s.id === charData.styleId) || STYLES[0];
+
+      document.getElementById("roleKeySkillLabel").textContent = `Perícia Chave: +2 em ${role.keySkill}`;
+      document.getElementById("roleBenefitText").textContent = role.benefit;
+      document.getElementById("roleFrictionText").textContent = `Atrito: ${role.friction}`;
+
+      document.getElementById("styleMechanicLabel").textContent = `${style.name} (${style.attrs})`;
+      document.getElementById("styleMechanicText").textContent = style.mechanic;
+
+      ROLES.forEach((r) => {
+        document.getElementById("comp_role_" + r.id)?.classList.toggle("selected", r.id === role.id);
+      });
+      STYLES.forEach((s) => {
+        document.getElementById("comp_style_" + s.id)?.classList.toggle("selected", s.id === style.id);
+      });
+
+      SKILLS.forEach((sk) => {
+        const wrap = document.getElementById("skill_wrap_" + sk.id);
+        const isRoleSk = role.keySkill.toLowerCase().includes(sk.label.split(" ")[0].toLowerCase());
+        wrap?.classList.toggle("role-bonus", isRoleSk);
+      });
+
+      const rollSel = document.getElementById("rollAttrSelect");
+      Array.from(rollSel.options).forEach((opt) => {
+        const k = opt.value;
+        const mapName = { for: "Força", vig: "Vigor", agi: "Agilidade", int: "Inteligência", sab: "Sabedoria", pre: "Presença" };
+        opt.textContent = `${mapName[k]} (${fmtMod(charData.attrs[k])})`;
+      });
+
+      document.getElementById("posterRoleBadge").textContent = `${role.name.toUpperCase()} • ${style.name.toUpperCase()}`;
+      document.getElementById("posterEpithet").textContent = charData.epithet ? `"${charData.epithet.toUpperCase()}"` : '"PROCURADO"';
+      document.getElementById("posterName").textContent = charData.name.toUpperCase();
+      document.getElementById("posterCrew").textContent = charData.crew || "Tripulação Independente";
+      document.getElementById("posterBounty").textContent = fmtNum(charData.bounty);
+
+      localStorage.setItem("op_rpg_char_local", JSON.stringify(charData));
+    }
+
+    window.syncAll = syncAll;
+
+    window.adjustHp = (delta) => {
+      const el = document.getElementById("currentHp");
+      el.value = Number(el.value || 0) + delta;
+      syncAll();
+    };
+
+    window.adjustPd = (delta) => {
+      const el = document.getElementById("currentPd");
+      el.value = Math.max(0, Number(el.value || 0) + delta);
+      syncAll();
+    };
+
+    window.onRoleChange = () => {
+      const role = ROLES.find((r) => r.id === document.getElementById("charRole").value);
+      if (role) {
+        const match = SKILLS.find((sk) => role.keySkill.toLowerCase().includes(sk.label.split(" ")[0].toLowerCase()));
+        if (match) document.getElementById("skill_chk_" + match.id).checked = true;
+      }
+      syncAll();
+    };
+
+    window.onStyleChange = () => {
+      const style = STYLES.find((s) => s.id === document.getElementById("charStyle").value);
+      if (style && charData.techniques.length) {
+        charData.techniques[0].name = style.sigName;
+        charData.techniques[0].effect = style.sigEffect;
+        renderTechniques();
+      }
+      syncAll();
+    };
+
+    window.applyRoleFromCompendium = (id) => {
+      document.getElementById("charRole").value = id;
+      onRoleChange();
+      switchTab("sheet");
+      showToast("Função aplicada na ficha!");
+    };
+
+    window.applyStyleFromCompendium = (id) => {
+      document.getElementById("charStyle").value = id;
+      onStyleChange();
+      switchTab("sheet");
+      showToast("Estilo aplicado na ficha!");
+    };
+
+    window.quickBoostHaki = (type) => {
+      const map = { obs: "hakiObs", arm: "hakiArm", king: "hakiKing" };
+      const sel = document.getElementById(map[type]);
+      const next = Math.min(3, (Number(sel.value) || 0) + 1);
+      sel.value = String(next);
+      syncAll();
+      showToast(`Haki atualizado para Nível ${next}!`);
+    };
+
+    window.createNewCharacterSlot = () => {
+      editingTarget = null;
+      document.getElementById("gmEditingBanner").style.display = "none";
+      charData = DEFAULT_CHAR();
+      charData.id = "char_" + Math.random().toString(36).slice(2, 9);
+      charData.name = "Novo Pirata";
+      charData.epithet = "";
+      charData.bounty = 0;
+      charData.currentHp = 50 + charData.attrs.vig * 10;
+      charData.currentPd = Math.max(1, 2 + charData.attrs.pre * 2);
+      writeCharToForm();
+      syncAll();
+      showToast("Nova ficha iniciada!");
+    };
+
+    window.copySheetText = () => {
+      readFormToChar();
+      const role = ROLES.find((r) => r.id === charData.roleId)?.name || "";
+      const style = STYLES.find((s) => s.id === charData.styleId)?.name || "";
+      const maxHp = 50 + charData.attrs.vig * 10;
+      const maxPd = Math.max(1, 2 + charData.attrs.pre * 2);
+      const txt = [
+        `=== ${charData.name.toUpperCase()} ${charData.epithet ? `"${charData.epithet}"` : ""} ===`,
+        `Bando: ${charData.crew || "-"} | Função: ${role} | Estilo: ${style}`,
+        `Recompensa: ฿ ${fmtNum(charData.bounty)} | Berries: ฿ ${fmtNum(charData.berries)}`,
+        `PV: ${charData.currentHp}/${maxHp} | PD: ${charData.currentPd}/${maxPd} | CA: ${10 + charData.attrs.agi}`,
+        `Atributos: FOR ${fmtMod(charData.attrs.for)}, VIG ${fmtMod(charData.attrs.vig)}, AGI ${fmtMod(charData.attrs.agi)}, INT ${fmtMod(charData.attrs.int)}, SAB ${fmtMod(charData.attrs.sab)}, PRE ${fmtMod(charData.attrs.pre)}`,
+        `Akuma no Mi: ${charData.dfName || "Nenhuma"} (${charData.dfType}, Nv.${charData.dfLevel})`,
+        `Haki: Obs Nv.${charData.haki.obs} | Arm Nv.${charData.haki.arm} | Rei Nv.${charData.haki.king}`
+      ].join("\n");
+      navigator.clipboard?.writeText(txt);
+      showToast("Ficha copiada para a área de transferência!");
+    };
+
+    // Navio
+    function syncShip() {
+      shipData.name = document.getElementById("shipName").value.trim() || "Navio";
+      shipData.sea = document.getElementById("shipSea").value;
+      shipData.hullAttr = Math.max(0, Number(document.getElementById("shipHullAttr").value) || 0);
+      shipData.sailAttr = Math.max(0, Number(document.getElementById("shipSailAttr").value) || 0);
+      shipData.fireAttr = Math.max(0, Number(document.getElementById("shipFireAttr").value) || 0);
+      shipData.timoneiroBonus = Math.max(0, Number(document.getElementById("shipTimoneiroBonus").value) || 0);
+      shipData.currentPc = Number(document.getElementById("shipCurrentPc").value) || 0;
+      shipData.supplies = Math.max(0, Number(document.getElementById("shipSupplies").value) || 0);
+      shipData.materials = Math.max(0, Number(document.getElementById("shipMaterials").value) || 0);
+      shipData.upgrades = document.getElementById("shipUpgrades").value.trim();
+
+      const maxPc = 100 + shipData.hullAttr * 25;
+      const def = 10 + shipData.sailAttr + shipData.timoneiroBonus;
+      document.getElementById("shipMaxPc").textContent = maxPc;
+      document.getElementById("shipDefense").textContent = def;
+      document.getElementById("shipCannonText").textContent = `3d10${fmtMod(shipData.fireAttr)}`;
+      localStorage.setItem("op_rpg_ship_local", JSON.stringify(shipData));
+    }
+
+    window.syncShip = syncShip;
+
+    window.adjustShipPc = (d) => {
+      const el = document.getElementById("shipCurrentPc");
+      el.value = Number(el.value || 0) + d;
+      syncShip();
+    };
+
+    window.consumeSupply = () => {
+      if (shipData.supplies <= 0) return showToast("Sem suprimentos!");
+      shipData.supplies -= 1;
+      document.getElementById("shipSupplies").value = shipData.supplies;
+      syncShip();
+      showToast("1 carga de suprimento consumida.");
+    };
+
+    window.carpenterRepair = () => {
+      if (shipData.materials <= 0) return showToast("Sem madeira para reparo!");
+      shipData.materials -= 1;
+      const maxPc = 100 + shipData.hullAttr * 25;
+      shipData.currentPc = Math.min(maxPc, shipData.currentPc + 20);
+      document.getElementById("shipMaterials").value = shipData.materials;
+      document.getElementById("shipCurrentPc").value = shipData.currentPc;
+      syncShip();
+      showToast("Carpinteiro restaurou +20 PC!");
+    };
+
+    window.rollShipCannon = () => {
+      let sum = 0;
+      const rolls = [];
+      for (let i = 0; i < 3; i++) {
+        const r = Math.floor(Math.random() * 10) + 1;
+        rolls.push(r);
+        sum += r;
+      }
+      const total = sum + shipData.fireAttr;
+      pushLog(`Salva de Canhão (${shipData.name}): 3d10 [${rolls.join(", ")}] ${fmtMod(shipData.fireAttr)} = ${total} de dano no Casco`, false, false);
+      switchTab("roller");
+      document.getElementById("diceResultLabel").textContent = `Salva de Canhão • ${shipData.name}`;
+      document.getElementById("diceResultValue").textContent = `${total} DANO`;
+      document.getElementById("diceResultDetail").textContent = `Dados: [${rolls.join(", ")}] + Poder de Fogo (${fmtMod(shipData.fireAttr)})`;
+    };
+
+    // Rolador
+    function pushLog(text, isCrit = false, isFumble = false) {
+      rollLogs.unshift({ text, isCrit, isFumble, time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
+      rollLogs = rollLogs.slice(0, 30);
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const el = document.getElementById("rollLogList");
+      el.innerHTML = rollLogs.length
+        ? rollLogs.map((l) => `<div class="log-entry ${l.isCrit ? "crit" : ""} ${l.isFumble ? "fumble" : ""}"><span class="muted" style="font-size:0.75rem;">[${l.time}]</span> ${l.text}</div>`).join("")
+        : `<p class="muted">Nenhuma rolagem registrada ainda.</p>`;
+    }
+
+    window.clearRollLog = () => {
+      rollLogs = [];
+      renderLogs();
+    };
+
+    window.rollD20Test = () => {
+      readFormToChar();
+      const attrKey = document.getElementById("rollAttrSelect").value;
+      const attrVal = charData.attrs[attrKey] ?? 0;
+      const bonus = Number(document.getElementById("rollSkillBonus").value) || 0;
+      const cd = Number(document.getElementById("rollCdTarget").value) || 0;
+      const mode = document.getElementById("rollAdvantage").value;
+
+      const r1 = Math.floor(Math.random() * 20) + 1;
+      const r2 = Math.floor(Math.random() * 20) + 1;
+      let d20 = r1;
+      if (mode === "adv") d20 = Math.max(r1, r2);
+      if (mode === "dis") d20 = Math.min(r1, r2);
+
+      const total = d20 + attrVal + bonus;
+      const isCrit = d20 === 20;
+      const isFumble = d20 === 1;
+
+      let statusText = "";
+      if (isCrit) statusText = " • 20 NATURAL (CRÍTICO)!";
+      else if (isFumble) statusText = " • 1 NATURAL (FALHA CRÍTICA)!";
+      else if (cd > 0) statusText = total >= cd ? ` • SUCESSO (vs CD ${cd})` : ` • FALHA (vs CD ${cd})`;
+
+      document.getElementById("diceResultLabel").textContent = `${charData.name} • Teste 1d20`;
+      document.getElementById("diceResultValue").textContent = total;
+      document.getElementById("diceResultDetail").textContent = `d20: ${d20}${mode !== "normal" ? ` [${r1}, ${r2}]` : ""} + Atrib (${fmtMod(attrVal)}) + Bônus (${fmtMod(bonus)})${statusText}`;
+      pushLog(`${charData.name}: 1d20(${d20}) ${fmtMod(attrVal)} ${fmtMod(bonus)} = <strong>${total}</strong>${statusText}`, isCrit, isFumble);
+    };
+
+    window.rollDamageDie = (sides, label) => {
+      readFormToChar();
+      const attrKey = document.getElementById("rollAttrSelect").value;
+      const attrVal = charData.attrs[attrKey] ?? 0;
+      const bonus = Number(document.getElementById("rollSkillBonus").value) || 0;
+      const die = Math.floor(Math.random() * sides) + 1;
+      const total = die + attrVal + bonus;
+
+      document.getElementById("diceResultLabel").textContent = `${charData.name} • ${label}`;
+      document.getElementById("diceResultValue").textContent = `${total} DANO`;
+      document.getElementById("diceResultDetail").textContent = `1d${sides} (${die}) + Atributo (${fmtMod(attrVal)}) + Extra (${fmtMod(bonus)})`;
+      pushLog(`${charData.name} (${label}): 1d${sides}(${die}) ${fmtMod(attrVal)} ${fmtMod(bonus)} = <strong>${total} dano</strong>`);
+    };
+
+    window.rollSignatureDamage = () => {
+      readFormToChar();
+      const attrKey = document.getElementById("rollAttrSelect").value;
+      const attrVal = charData.attrs[attrKey] ?? 0;
+      const bonus = Number(document.getElementById("rollSkillBonus").value) || 0;
+      const d1 = Math.floor(Math.random() * 10) + 1;
+      const d2 = Math.floor(Math.random() * 10) + 1;
+      const total = d1 + d2 + attrVal + bonus;
+
+      document.getElementById("diceResultLabel").textContent = `${charData.name} • Técnica Assinatura`;
+      document.getElementById("diceResultValue").textContent = `${total} DANO`;
+      document.getElementById("diceResultDetail").textContent = `2d10 [${d1}, ${d2}] + Atributo (${fmtMod(attrVal)}) + Extra (${fmtMod(bonus)})`;
+      pushLog(`${charData.name} (Técnica 2d10): [${d1}+${d2}] ${fmtMod(attrVal)} ${fmtMod(bonus)} = <strong>${total} dano</strong>`, true, false);
+    };
+
+    window.rollArcImprovement = () => {
+      readFormToChar();
+      const pts = Math.floor(Math.random() * 4) + 1;
+      document.getElementById("diceResultLabel").textContent = `${charData.name} • Fim de Arco (1d4)`;
+      document.getElementById("diceResultValue").textContent = `${pts} ${pts === 1 ? "PONTO" : "PONTOS"}`;
+      document.getElementById("diceResultDetail").textContent = `Rolou 1d4 = ${pts} melhoria(s) para distribuir no arco.`;
+      pushLog(`${charData.name} encerrou o arco e rolou 1d4 = <strong>${pts} ponto(s) de melhoria</strong>!`, true, false);
+    };
+
+    // Sincronização de Campanha & Auth
+    function updateAuthPill() {
+      const pill = document.getElementById("authStatusPill");
+      const txt = document.getElementById("authStatusText");
+      const campNome = localStorage.getItem("campanhaAtivaNome");
+      const papel = localStorage.getItem("papelAtivo");
+      const email = currentUser?.email || "Conectado";
+
+      if (campNome && papel) {
+        const rotulo = papel === "mestre" ? "MESTRE" : "PLAYER";
+        txt.textContent = `${rotulo} • ${campNome}`;
+        document.getElementById("headerCampaignSubtitle").textContent = `Campanha: ${campNome} (${rotulo}) • ${email}`;
+      } else {
+        txt.textContent = email;
+        document.getElementById("headerCampaignSubtitle").textContent = `Selecione ou crie uma campanha • ${email}`;
+      }
+      pill.classList.toggle("gm", isGmUnlocked || papel === "mestre");
+    }
+
+    // --- Lembrar a campanha entre reinícios de tela ---
+    // A campanha em si fica no Firestore (não some ao sair ou recarregar).
+    // Aqui guardamos só "qual mesa estava aberta", por usuário.
+    function chaveUltimaCampanha(uid) {
+      return "op_rpg_ultima_campanha_" + uid;
+    }
+
+    function guardarCampanhaAtiva(uid, id, nome, papel) {
+      localStorage.setItem("campanhaAtivaId", id);
+      localStorage.setItem("campanhaAtivaNome", nome);
+      localStorage.setItem("papelAtivo", papel);
+      if (uid) {
+        localStorage.setItem(chaveUltimaCampanha(uid), JSON.stringify({ id, nome, papel }));
+      }
+    }
+
+    function limparCampanhaAtiva() {
+      localStorage.removeItem("campanhaAtivaId");
+      localStorage.removeItem("campanhaAtivaNome");
+      localStorage.removeItem("papelAtivo");
+      isGmUnlocked = false;
+    }
+
+    async function restaurarSessaoDaCampanha(user, listas) {
+      // Se a listagem falhou (ex.: sem internet), não mexe no que está salvo.
+      if (!listas) return;
+
+      const todas = [
+        ...listas.comoMestre.map((c) => ({ ...c, papel: "mestre" })),
+        ...listas.comoPlayer.map((c) => ({ ...c, papel: "player" }))
+      ];
+
+      let ultima = null;
+      try { ultima = JSON.parse(localStorage.getItem(chaveUltimaCampanha(user.uid)) || "null"); } catch {}
+
+      const idAlvo = localStorage.getItem("campanhaAtivaId") || ultima?.id || "";
+      const alvo = todas.find((c) => c.id === idAlvo);
+
+      if (!alvo) {
+        // Nada para reabrir (ou você não faz mais parte dessa campanha).
+        if (idAlvo) limparCampanhaAtiva();
+        updateAuthPill();
+        return;
+      }
+
+      // O papel vem do servidor, não do que está no navegador.
+      guardarCampanhaAtiva(user.uid, alvo.id, alvo.nome, alvo.papel);
+      isGmUnlocked = alvo.papel === "mestre";
+      document.getElementById("campaignCodeInput").value = alvo.id;
+      updateAuthPill();
+
+      // Cada leitura é independente: se uma falhar, o resto continua.
+      try { await loadUserCharacterFromCloud(); } catch (err) { console.error("Ficha:", err); showToast("Não foi possível carregar sua ficha da nuvem."); }
+      try { await loadSharedShipFromCloud(); } catch (err) { console.error("Navio:", err); }
+      if (isGmUnlocked) assinarRosterTempoReal();
+
+      const aba = localStorage.getItem("op_rpg_aba");
+      if (aba && document.getElementById("tab-" + aba) && (aba !== "gm" || isGmUnlocked)) {
+        switchTab(aba);
+      }
+    }
+
+    async function abrirMesaDaCampanha(campanhaId, campanhaNome, papel) {
+      guardarCampanhaAtiva(currentUser?.uid, campanhaId, campanhaNome, papel);
+      document.getElementById("campaignCodeInput").value = campanhaId;
+      editingTarget = null;
+      document.getElementById("gmEditingBanner").style.display = "none";
+
+      if (papel === "mestre") {
+        isGmUnlocked = true;
+      }
+
+      updateAuthPill();
+      await loadUserCharacterFromCloud();
+      await loadSharedShipFromCloud();
+      if (papel === "mestre") {
+        assinarRosterTempoReal();
+      }
+      switchTab("sheet");
+      showToast(`Entrou em "${campanhaNome}" como ${papel === "mestre" ? "Mestre" : "Player"}!`);
+    }
+
+    async function renderizarCampanhas() {
+      const listaMestreEl = document.getElementById("listaCampanhasMestre");
+      const listaPlayerEl = document.getElementById("listaCampanhasPlayer");
+      listaMestreEl.innerHTML = `<p class="muted">Carregando...</p>`;
+      listaPlayerEl.innerHTML = `<p class="muted">Carregando...</p>`;
+
+      try {
+        const { comoMestre, comoPlayer } = await listarMinhasCampanhas();
+
+        listaMestreEl.innerHTML = comoMestre.length
+          ? comoMestre.map((c) => `
+              <div class="campaign-item">
+                <div>
+                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill gold">Mestre</span></div>
+                  <div class="muted" style="font-size:0.82rem;">Código de convite: <code class="inline">${escapeHtml(c.codigoConvite || "")}</code></div>
+                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+                </div>
+                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
+              </div>
+            `).join("")
+          : `<p class="muted">Você ainda não criou nenhuma campanha para mestrar.</p>`;
+
+        listaPlayerEl.innerHTML = comoPlayer.length
+          ? comoPlayer.map((c) => `
+              <div class="campaign-item">
+                <div>
+                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill">Player</span></div>
+                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+                </div>
+                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="player">Jogar</button>
+              </div>
+            `).join("")
+          : `<p class="muted">Você ainda não entrou em nenhuma campanha como jogador.</p>`;
+
+        document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
+          });
+        });
+        return { comoMestre, comoPlayer };
+      } catch (err) {
+        listaMestreEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
+        listaPlayerEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
+        return null;
+      }
+    }
+
+    async function loadUserCharacterFromCloud() {
+      if (!db || !currentUser) return;
+      const campId = getCampanhaAtivaId() || "default";
+
+      // 1. Busca primeiro na coleção da campanha (campanhas/{campId}/fichas/{uid})
+      const fichaCampSnap = await getDoc(doc(db, "campanhas", campId, "fichas", currentUser.uid));
+      if (fichaCampSnap.exists()) {
+        charData = { ...DEFAULT_CHAR(), ...fichaCampSnap.data(), campaignCode: campId };
+        writeCharToForm();
+        syncAll();
+        return;
+      }
+
+      // 2. Fallback para formato anterior (users/{uid}/characters/{campId})
+      const ref = doc(db, "users", currentUser.uid, "characters", campId);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        charData = { ...DEFAULT_CHAR(), ...snap.data(), campaignCode: campId };
+      } else {
+        const fallbackSnap = await getDoc(doc(db, "users", currentUser.uid, "characters", "active_sheet"));
+        if (fallbackSnap.exists()) {
+          charData = { ...DEFAULT_CHAR(), ...fallbackSnap.data(), campaignCode: campId };
+        }
+      }
+      writeCharToForm();
+      syncAll();
+    }
+
+    async function loadSharedShipFromCloud() {
+      if (!db) return;
+      const camp = getCampanhaAtivaId() || "GRANDLINE-01";
+      const snap = await getDoc(doc(db, "campanhas", camp, "meta", "ship"));
+      if (snap.exists()) {
+        shipData = { ...DEFAULT_SHIP(), ...snap.data() };
+        writeShipToForm();
+        syncShip();
+        return;
+      }
+      const legacySnap = await getDoc(doc(db, "campaigns", camp, "meta", "ship"));
+      if (legacySnap.exists()) {
+        shipData = { ...DEFAULT_SHIP(), ...legacySnap.data() };
+        writeShipToForm();
+        syncShip();
+      }
+    }
+
+    function writeShipToForm() {
+      document.getElementById("shipName").value = shipData.name || "Thousand Aurora";
+      document.getElementById("shipSea").value = shipData.sea || "Paraíso — Grand Line (CD 15)";
+      document.getElementById("shipHullAttr").value = shipData.hullAttr ?? 2;
+      document.getElementById("shipSailAttr").value = shipData.sailAttr ?? 1;
+      document.getElementById("shipFireAttr").value = shipData.fireAttr ?? 0;
+      document.getElementById("shipTimoneiroBonus").value = shipData.timoneiroBonus ?? 2;
+      document.getElementById("shipCurrentPc").value = shipData.currentPc ?? 150;
+      document.getElementById("shipSupplies").value = shipData.supplies ?? 10;
+      document.getElementById("shipMaterials").value = shipData.materials ?? 5;
+      document.getElementById("shipUpgrades").value = shipData.upgrades || "";
+    }
+
+    window.saveCharacterToCloud = async () => {
+      syncAll();
+      const camp = getCampanhaAtivaId();
+      if (!camp) {
+        showToast("Selecione ou entre em uma campanha na aba Campanhas primeiro!");
+        switchTab("campaigns");
+        return;
+      }
+      charData.campaignCode = camp;
+      if (!db || !currentUser) {
+        showToast("Ficha salva localmente.");
+        return;
+      }
+
+      const alvoUid = editingTarget?.uid || currentUser.uid;
+      const payload = {
+        ...charData,
+        playerId: alvoUid,
+        ownerUid: alvoUid,
+        ownerEmail: editingTarget ? (charData.ownerEmail || "") : (currentUser.email || ""),
+        updatedAt: Date.now()
+      };
+
+      await setDoc(doc(db, "campanhas", camp, "fichas", alvoUid), payload, { merge: true });
+      await setDoc(doc(db, "users", alvoUid, "characters", camp), payload, { merge: true });
+
+      showToast(editingTarget ? `Ficha de ${charData.name} salva pelo Mestre!` : "Ficha salva na campanha!");
+    };
+
+    window.saveShipToCloud = async () => {
+      syncShip();
+      if (!db) return showToast("Navio salvo localmente.");
+      const camp = getCampanhaAtivaId() || "GRANDLINE-01";
+      await setDoc(doc(db, "campanhas", camp, "meta", "ship"), shipData, { merge: true });
+      showToast("Navio sincronizado na campanha!");
+    };
+
+    window.updateGmPasscode = () => {
+      const v = document.getElementById("gmPasscodeSetting").value.trim();
+      if (!v) return;
+      gmPasscode = v;
+      localStorage.setItem("op_rpg_gm_pass", gmPasscode);
+      showToast("Senha do Mestre atualizada!");
+    };
+
+    function renderRosterCards(items) {
+      const grid = document.getElementById("gmRosterGrid");
+      window._gmRosterCache = items;
+
+      if (!items.length) {
+        grid.innerHTML = `
+          <div class="card">
+            <p class="muted">Nenhuma ficha encontrada em <code class="inline">campanhas/${escapeHtml(getCampanhaAtivaId() || "...")}/fichas</code>.</p>
+            <p class="muted mt-2" style="font-size:0.82rem;">Peça para o player entrar na campanha e clicar em <strong>Salvar Ficha na Campanha</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map((p) => {
+        const docId = String(p.playerId || p.ownerUid || p.id || "");
+        const safeId = escapeHtml(docId);
+        const vig = safeNum(p.attrs?.vig);
+        const pre = safeNum(p.attrs?.pre);
+        const maxHp = 50 + (vig * 10);
+        const maxPd = Math.max(1, 2 + (pre * 2));
+        const hpAtual = safeNum(p.currentHp, maxHp);
+        const pdAtual = safeNum(p.currentPd, maxPd);
+        const hpPct = Math.max(0, Math.min(100, (hpAtual / Math.max(1, maxHp)) * 100));
+        const pdPct = Math.max(0, Math.min(100, (pdAtual / Math.max(1, maxPd)) * 100));
+        const roleName = ROLES.find((r) => r.id === p.roleId)?.name || "Pirata";
+
+        return `
+          <div class="card gold-border" data-id="${safeId}">
+            <h3>${escapeHtml(p.name || "Pirata")} <span class="pill gold">฿ ${fmtNum(safeNum(p.bounty))}</span></h3>
+            <p class="muted" style="font-size:0.82rem;">
+              ${p.epithet ? `"${escapeHtml(p.epithet)}" • ` : ""}${escapeHtml(roleName)}
+              ${p.ownerEmail ? `<br><span style="font-size:0.75rem;">Player: ${escapeHtml(p.ownerEmail)}</span>` : ""}
+            </p>
+
+            <div class="mt-3">
+              <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+                <span>PV</span>
+                <span class="mono">${hpAtual} / ${maxHp}</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${hpPct}%"></div></div>
+            </div>
+
+            <div class="mt-2">
+              <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+                <span>Determinação (PD)</span>
+                <span class="mono">${pdAtual} / ${maxPd}</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill pd" style="width:${pdPct}%"></div></div>
+            </div>
+
+            <p class="muted mt-2" style="font-size:0.78rem;">
+              Fruta: <strong>${escapeHtml(p.dfName || "Nenhuma")}</strong> (Nv.${safeNum(p.dfLevel)}) • Haki: O${safeNum(p.haki?.obs)}/A${safeNum(p.haki?.arm)}/R${safeNum(p.haki?.king)}
+            </p>
+
+            <div class="mt-3" style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, -10, 0)">-10 PV</button>
+              <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, 10, 0)">+10 PV</button>
+              <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, 0, -1)">-1 PD</button>
+              <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, 0, 1)">+1 PD</button>
+              <button class="btn sm" onclick="gmOpenSheet(this.closest('[data-id]').dataset.id)">Abrir & Editar</button>
+              <button class="btn sm secondary" style="color:#ff6b6b; border-color:#ff6b6b;" onclick="gmDeleteSheet(this.closest('[data-id]').dataset.id)">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function assinarRosterTempoReal() {
+      if (unsubscribeRoster) {
+        unsubscribeRoster();
+        unsubscribeRoster = null;
+      }
+
+      const campId = getCampanhaAtivaId();
+      const grid = document.getElementById("gmRosterGrid");
+      if (!db || !campId) {
+        if (grid) grid.innerHTML = `<div class="card"><p class="muted">Selecione ou crie uma campanha na aba <strong>Campanhas</strong> primeiro.</p></div>`;
+        return;
+      }
+
+      unsubscribeRoster = onSnapshot(
+        collection(db, "campanhas", campId, "fichas"),
+        (snap) => {
+          const items = [];
+          snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
+          renderRosterCards(items);
+        },
+        (err) => {
+          console.error("Erro ao escutar fichas:", err);
+          if (grid) {
+            grid.innerHTML = `<div class="card"><p style="color:#fda4af;">Erro ao carregar fichas: ${escapeHtml(err.message)}</p></div>`;
+          }
+        }
+      );
+    }
+
+    window.assinarRosterTempoReal = assinarRosterTempoReal;
+
+    window.reloadCampaignRoster = async () => {
+      const campId = getCampanhaAtivaId();
+      if (!campId) {
+        showToast("Nenhuma campanha ativa selecionada.");
+        return;
+      }
+      if (!db) {
+        readFormToChar();
+        renderRosterCards([{ playerId: "local", ownerUid: "local", ...charData }]);
+        return;
+      }
+      try {
+        const snap = await getDocs(collection(db, "campanhas", campId, "fichas"));
+        const items = [];
+        snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
+        renderRosterCards(items);
+        showToast("Lista de fichas atualizada!");
+      } catch (err) {
+        showToast("Erro ao atualizar: " + err.message);
+      }
+    };
+
+    window.gmQuickAdjust = async (playerId, dHp, dPd) => {
+      const campId = getCampanhaAtivaId();
+      const p = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === playerId);
+      if (!p || !campId) return;
+
+      const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10);
+      const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2));
+      const nextHp = Math.max(0, Math.min(maxHp, (p.currentHp ?? maxHp) + dHp));
+      const nextPd = Math.max(0, Math.min(maxPd, (p.currentPd ?? maxPd) + dPd));
+
+      if (db && playerId !== "local") {
+        await setDoc(
+          doc(db, "campanhas", campId, "fichas", playerId),
+          { currentHp: nextHp, currentPd: nextPd, updatedAt: Date.now() },
+          { merge: true }
+        );
+        await setDoc(
+          doc(db, "users", playerId, "characters", campId),
+          { currentHp: nextHp, currentPd: nextPd, updatedAt: Date.now() },
+          { merge: true }
+        );
+      } else {
+        charData.currentHp = nextHp;
+        charData.currentPd = nextPd;
+        writeCharToForm();
+        syncAll();
+        reloadCampaignRoster();
+      }
+    };
+
+    window.gmOpenSheet = (playerId) => {
+      const p = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === playerId);
+      if (!p) return;
+      charData = { ...DEFAULT_CHAR(), ...p };
+      editingTarget = playerId !== "local" ? { uid: playerId, label: p.name } : null;
+      if (editingTarget) {
+        document.getElementById("gmEditingBanner").style.display = "flex";
+        document.getElementById("gmEditingLabel").textContent = `Editando ficha de ${p.name} (salva direto no jogador)`;
+      }
+      writeCharToForm();
+      syncAll();
+      switchTab("sheet");
+      showToast(`Ficha de ${p.name} carregada!`);
+    };
+
+    window.gmDeleteSheet = async (playerId) => {
+      if (!isGmUnlocked) {
+        showToast("Apenas o Mestre pode excluir fichas.");
+        return;
+      }
+      const campId = getCampanhaAtivaId();
+      const p = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === playerId);
+      if (!p || !campId || playerId === "local") return;
+
+      const nome = p.name || "este pirata";
+      const ok = window.confirm(
+        `Excluir a ficha de "${nome}" da campanha?\n\nIsso apaga a ficha do bando e a cópia do jogador nesta campanha. Não dá para desfazer.`
+      );
+      if (!ok) return;
+
+      try {
+        await deleteDoc(doc(db, "campanhas", campId, "fichas", playerId));
+        await deleteDoc(doc(db, "users", playerId, "characters", campId));
+
+        if (editingTarget?.uid === playerId) {
+          editingTarget = null;
+          document.getElementById("gmEditingBanner").style.display = "none";
+        }
+
+        renderRosterCards((window._gmRosterCache || []).filter((x) => (x.playerId || x.ownerUid || x.id) !== playerId));
+        showToast(`Ficha de ${nome} excluída.`);
+      } catch (err) {
+        showToast("Erro ao excluir ficha: " + (err.code === "permission-denied" ? "sem permissão (confira as regras do Firestore)." : err.message));
+      }
+    };
+
+    window.exitGmEditMode = () => {
+      editingTarget = null;
+      document.getElementById("gmEditingBanner").style.display = "none";
+      if (db && currentUser) loadUserCharacterFromCloud();
+      else {
+        const raw = localStorage.getItem("op_rpg_char_local");
+        if (raw) charData = { ...DEFAULT_CHAR(), ...JSON.parse(raw) };
+        writeCharToForm();
+        syncAll();
+      }
+    };
+
+    window.gmPartyBanquet = async () => {
+      const campId = getCampanhaAtivaId();
+      if (!campId) return;
+      for (const p of (window._gmRosterCache || [])) {
+        const docId = p.playerId || p.ownerUid || p.id;
+        const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10);
+        const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2));
+        const nextHp = Math.min(maxHp, (p.currentHp ?? maxHp) + 25);
+        const nextPd = Math.min(maxPd, (p.currentPd ?? maxPd) + 1);
+        if (db && docId && docId !== "local") {
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: nextHp, currentPd: nextPd, updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: nextHp, currentPd: nextPd, updatedAt: Date.now() }, { merge: true });
+        }
+      }
+      showToast("Banquete aplicado: +25 PV e +1 PD para o bando!");
+    };
+
+    window.gmPartyFullReset = async () => {
+      const campId = getCampanhaAtivaId();
+      if (!campId) return;
+      for (const p of (window._gmRosterCache || [])) {
+        const docId = p.playerId || p.ownerUid || p.id;
+        const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10);
+        const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2));
+        if (db && docId && docId !== "local") {
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: maxHp, currentPd: maxPd, updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: maxHp, currentPd: maxPd, updatedAt: Date.now() }, { merge: true });
+        }
+      }
+      showToast("PV e PD máximos restaurados para a nova sessão!");
+    };
+
+    // Eventos de Login e Campanhas
+    document.getElementById("btnLoginEntrar")?.addEventListener("click", async () => {
+      const errEl = document.getElementById("loginErrorMsg");
+      errEl.textContent = "";
+      try {
+        await entrarComEmail(
+          document.getElementById("loginEmailInput").value,
+          document.getElementById("loginPasswordInput").value
+        );
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("btnLoginCadastrar")?.addEventListener("click", async () => {
+      const errEl = document.getElementById("loginErrorMsg");
+      errEl.textContent = "";
+      try {
+        await cadastrarComEmail(
+          document.getElementById("loginEmailInput").value,
+          document.getElementById("loginPasswordInput").value
+        );
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("btnLogout")?.addEventListener("click", async () => {
+      if (unsubscribeRoster) {
+        unsubscribeRoster();
+        unsubscribeRoster = null;
+      }
+      limparCampanhaAtiva();
+      await sairDaConta();
+    });
+
+    document.getElementById("btnCriarCampanha")?.addEventListener("click", async () => {
+      const msgEl = document.getElementById("msgCriarCampanha");
+      const nome = document.getElementById("inputNomeCampanha").value;
+      const desc = document.getElementById("inputDescCampanha").value;
+      msgEl.style.color = "var(--sea)";
+      msgEl.textContent = "Criando campanha...";
+      try {
+        const res = await criarNovaCampanha(nome, desc);
+        msgEl.textContent = `Campanha criada! Código de convite: ${res.codigoConvite}`;
+        document.getElementById("inputNomeCampanha").value = "";
+        document.getElementById("inputDescCampanha").value = "";
+        await renderizarCampanhas();
+      } catch (err) {
+        msgEl.style.color = "#fda4af";
+        msgEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("btnEntrarCampanha")?.addEventListener("click", async () => {
+      const msgEl = document.getElementById("msgEntrarCampanha");
+      const cod = document.getElementById("inputCodigoCampanha").value;
+      msgEl.style.color = "var(--sea)";
+      msgEl.textContent = "Entrando na campanha...";
+      try {
+        const res = await entrarNaCampanhaPorCodigo(cod);
+        msgEl.textContent = `Você entrou em "${res.nome}" como ${res.papel === "mestre" ? "Mestre" : "Player"}!`;
+        document.getElementById("inputCodigoCampanha").value = "";
+        await renderizarCampanhas();
+      } catch (err) {
+        msgEl.style.color = "#fda4af";
+        msgEl.textContent = err.message;
+      }
+    });
+
+    // Boot
+    initSelectors();
+    const localCharRaw = localStorage.getItem("op_rpg_char_local");
+    if (localCharRaw) {
+      try { charData = { ...DEFAULT_CHAR(), ...JSON.parse(localCharRaw) }; } catch {}
+    }
+    const localShipRaw = localStorage.getItem("op_rpg_ship_local");
+    if (localShipRaw) {
+      try { shipData = { ...DEFAULT_SHIP(), ...JSON.parse(localShipRaw) }; } catch {}
+    }
+    writeCharToForm();
+    writeShipToForm();
+    syncAll();
+    syncShip();
+    renderLogs();
+
+    observarUsuario(async (user) => {
+      currentUser = user;
+      if (user) {
+        document.getElementById("tela-login").style.display = "none";
+        document.getElementById("app-autenticado").style.display = "block";
+        updateAuthPill();
+        const listas = await renderizarCampanhas();
+        await restaurarSessaoDaCampanha(user, listas);
+      } else {
+        if (unsubscribeRoster) {
+          unsubscribeRoster();
+          unsubscribeRoster = null;
+        }
+        document.getElementById("tela-login").style.display = "flex";
+        document.getElementById("app-autenticado").style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
