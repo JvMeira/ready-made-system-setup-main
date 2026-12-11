@@ -839,10 +839,10 @@
 
           <div class="card gold-border">
             <h2>Entrar em Campanha (Modo Player)</h2>
-            <p class="muted mb-2">Insira o código compartilhado pelo Mestre (ex.: <code class="inline">OP-4829</code>) para entrar na tripulação.</p>
+            <p class="muted mb-2">Insira o código compartilhado pelo Mestre (ex.: <code class="inline">OP-K7M2X9QD</code>) para entrar na tripulação.</p>
             <div class="field mb-2">
               <label for="inputCodigoCampanha">Código de Convite</label>
-              <input id="inputCodigoCampanha" type="text" placeholder="Ex.: OP-4829" style="text-transform: uppercase;" />
+              <input id="inputCodigoCampanha" type="text" placeholder="Ex.: OP-K7M2X9QD" style="text-transform: uppercase;" />
             </div>
             <button id="btnEntrarCampanha" type="button" class="btn">Entrar na Campanha</button>
             <p id="msgEntrarCampanha" class="muted mt-2"></p>
@@ -860,6 +860,7 @@
             <div id="listaCampanhasPlayer"><p class="muted">Carregando...</p></div>
           </div>
         </div>
+        <p class="muted mt-3" style="font-size:0.72rem; text-align:center;">Versão: convites-v3 • tempo real • banco: oprpg</p>
       </section>
 
       <!-- ABA 1: SISTEMA GERAL -->
@@ -1498,25 +1499,306 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
+    // ===== Firebase + serviço de campanhas (embutido: este arquivo não depende de campanhaService.js) =====
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      db,
-      observarUsuario,
-      entrarComEmail,
-      cadastrarComEmail,
-      sairDaConta,
-      criarNovaCampanha,
-      entrarNaCampanhaPorCodigo,
-      listarMinhasCampanhas
-    } from "./campanhaService.js";
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
+      getFirestore,
       doc,
-      setDoc,
       getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      writeBatch,
       collection,
       getDocs,
-      deleteDoc,
-      onSnapshot
+      onSnapshot,
+      query,
+      where,
+      serverTimestamp,
+      arrayUnion
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Substitua pelos dados reais do seu projeto no Firebase Console
+    const firebaseConfig = {
+      apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
+      authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
+      projectId: "one-piece-rpg-8dbd2",
+      messagingSenderId: "867712919066",
+      appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    // ID do banco no Firestore (Console > Firestore Database > seletor de banco, no topo).
+    // Seu Playground mostrava "oprpg". Se os dados estiverem no banco padrão, use "(default)".
+    const FIRESTORE_DATABASE_ID = "oprpg";
+    const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+
+    function observarUsuario(callback) {
+      return onAuthStateChanged(auth, callback);
+    }
+
+    function traduzirErroAuth(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/invalid-email":
+          return "E-mail inválido.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "E-mail ou senha incorretos.";
+        case "auth/email-already-in-use":
+          return "Este e-mail já está cadastrado.";
+        case "auth/weak-password":
+          return "A senha deve ter pelo menos 6 caracteres.";
+        case "auth/network-request-failed":
+          return "Falha de rede. Verifique sua conexão e tente novamente.";
+        case "auth/too-many-requests":
+          return "Muitas tentativas seguidas. Aguarde um pouco e tente novamente.";
+        case "auth/unauthorized-domain":
+          return "Este endereço não está autorizado no Firebase. Adicione o domínio em Authentication > Configurações > Domínios autorizados.";
+        case "auth/operation-not-allowed":
+        case "auth/configuration-not-found":
+          return "O login por e-mail e senha não está ativado. Ative em Firebase > Authentication > Método de login.";
+        case "auth/invalid-api-key":
+          return "A chave de API do Firebase está incorreta. Confira a apiKey no arquivo campanhaService.js.";
+        default:
+          if (code.startsWith("auth/api-key-not-valid")) {
+            return "A chave de API do Firebase não é válida. Confira a apiKey no campanhaService.js e as restrições da chave no Google Cloud (APIs e serviços > Credenciais).";
+          }
+          if (code.startsWith("auth/requests-from-referer")) {
+            return "A chave de API bloqueou este endereço. Adicione este site nas restrições da chave em Google Cloud > Credenciais.";
+          }
+          return err?.message || "Erro ao autenticar.";
+      }
+    }
+
+    async function entrarComEmail(email, senha) {
+      if (!email?.trim() || !senha) {
+        throw new Error("Preencha e-mail e senha.");
+      }
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), senha);
+        return cred.user;
+      } catch (err) {
+        throw new Error(traduzirErroAuth(err));
+      }
+    }
+
+    async function cadastrarComEmail(email, senha) {
+      if (!email?.trim() || !senha || senha.length < 6) {
+        throw new Error("Informe um e-mail válido e senha com pelo menos 6 caracteres.");
+      }
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), senha);
+        return cred.user;
+      } catch (err) {
+        throw new Error(traduzirErroAuth(err));
+      }
+    }
+
+    async function sairDaConta() {
+      await signOut(auth);
+    }
+
+    // ---------------------------------------------------------------------
+    // Sorteio seguro (crypto em vez de Math.random).
+    // Os alfabetos têm 16 ou 32 símbolos, que dividem 256, então não há viés.
+    // ---------------------------------------------------------------------
+    const ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 símbolos
+    const ALFABETO_HEX = "0123456789abcdef"; // 16 símbolos
+
+    function sortear(tamanho, alfabeto) {
+      const bytes = new Uint8Array(tamanho);
+      crypto.getRandomValues(bytes);
+      let out = "";
+      for (const b of bytes) out += alfabeto[b % alfabeto.length];
+      return out;
+    }
+
+    function gerarCodigoConvite() {
+      return "OP-" + sortear(8, ALFABETO_CODIGO);
+    }
+
+    // ID difícil de adivinhar: ele também funciona como "prova" de que
+    // a pessoa recebeu o convite (só quem abre o convite descobre o ID).
+    function gerarIdCampanha() {
+      return "camp_" + sortear(24, ALFABETO_HEX);
+    }
+
+    const MAX_TENTATIVAS_CODIGO = 5;
+
+    async function criarNovaCampanha(nome, descricao = "") {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado para criar uma campanha.");
+      if (!nome?.trim()) throw new Error("Digite o nome da campanha.");
+
+      const campanhaId = gerarIdCampanha();
+      let ultimoErro = null;
+
+      for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
+        const codigoConvite = gerarCodigoConvite();
+
+        const payload = {
+          id: campanhaId,
+          nome: nome.trim(),
+          descricao: (descricao || "").trim(),
+          codigoConvite,
+          mestreId: user.uid,
+          mestreEmail: user.email || "",
+          membrosIds: [user.uid],
+          criadaEm: serverTimestamp()
+        };
+
+        // Campanha + convite em uma gravação só: se o código já existir,
+        // as duas falham juntas e tentamos outro código.
+        const batch = writeBatch(db);
+        batch.set(doc(db, "campanhas", campanhaId), payload);
+        batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
+
+        try {
+          await batch.commit();
+          return { id: campanhaId, ...payload };
+        } catch (err) {
+          ultimoErro = err;
+          // Código repetido aparece como permission-denied. Outros erros não adianta repetir.
+          if (err?.code !== "permission-denied") throw err;
+        }
+      }
+      throw ultimoErro || new Error("Não foi possível criar a campanha. Tente novamente.");
+    }
+
+    async function entrarNaCampanhaPorCodigo(codigoDigitado) {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado para entrar em uma campanha.");
+      const codigo = (codigoDigitado || "").trim().toUpperCase();
+      if (!codigo) throw new Error("Digite o código de convite.");
+
+      // 1) Abre o convite (só funciona com o código exato)
+      const conviteSnap = await getDoc(doc(db, "convites", codigo));
+      if (!conviteSnap.exists()) {
+        throw new Error("Nenhuma campanha encontrada com esse código.");
+      }
+      const campanhaId = conviteSnap.data().campId;
+
+      // 2) Entra na campanha (as regras só deixam adicionar o próprio uid)
+      try {
+        await updateDoc(doc(db, "campanhas", campanhaId), { membrosIds: arrayUnion(user.uid) });
+      } catch (err) {
+        if (err?.code === "permission-denied" || err?.code === "not-found") {
+          throw new Error("Esse convite não está mais disponível.");
+        }
+        throw err;
+      }
+
+      // 3) Agora que é membro, já pode ler os dados da campanha
+      const campSnap = await getDoc(doc(db, "campanhas", campanhaId));
+      const data = campSnap.data();
+
+      const papel = data.mestreId === user.uid ? "mestre" : "player";
+      return {
+        id: campanhaId,
+        nome: data.nome,
+        codigoConvite: data.codigoConvite,
+        mestreId: data.mestreId,
+        papel
+      };
+    }
+
+    // Para campanhas criadas antes das novas regras (sem documento em /convites)
+    // e também para trocar um código que vazou. Só o Mestre consegue.
+    async function publicarConvite(campanhaId) {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado.");
+
+      const campRef = doc(db, "campanhas", campanhaId);
+      const campSnap = await getDoc(campRef);
+      if (!campSnap.exists() || campSnap.data().mestreId !== user.uid) {
+        throw new Error("Só o Mestre da campanha pode gerar um novo convite.");
+      }
+
+      const codigoAntigo = campSnap.data().codigoConvite;
+      const conviteAntigoExiste = codigoAntigo
+        ? (await getDoc(doc(db, "convites", codigoAntigo))).exists()
+        : false;
+
+      let ultimoErro = null;
+      for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
+        const codigoConvite = gerarCodigoConvite();
+
+        const batch = writeBatch(db);
+        batch.update(campRef, { codigoConvite });
+        batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
+        if (conviteAntigoExiste) batch.delete(doc(db, "convites", codigoAntigo));
+
+        try {
+          await batch.commit();
+          return codigoConvite;
+        } catch (err) {
+          ultimoErro = err;
+          if (err?.code !== "permission-denied") throw err;
+        }
+      }
+      throw ultimoErro || new Error("Não foi possível gerar o convite. Tente novamente.");
+    }
+
+    async function listarMinhasCampanhas() {
+      const user = auth.currentUser;
+      if (!user) return { comoMestre: [], comoPlayer: [] };
+
+      const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
+      const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
+
+      const [snapMestre, snapMembro] = await Promise.all([getDocs(qMestre), getDocs(qMembro)]);
+
+      const comoMestre = [];
+      snapMestre.forEach((d) => comoMestre.push({ id: d.id, ...d.data() }));
+
+      const idsMestre = new Set(comoMestre.map((c) => c.id));
+      const comoPlayer = [];
+      snapMembro.forEach((d) => {
+        if (!idsMestre.has(d.id)) {
+          comoPlayer.push({ id: d.id, ...d.data() });
+        }
+      });
+
+      return { comoMestre, comoPlayer };
+    }
+
+    // Igual a listarMinhasCampanhas, mas avisa na hora quando algo muda (ex.: um amigo entrou).
+    function observarMinhasCampanhas(callback, onError) {
+      const user = auth.currentUser;
+      if (!user) return () => {};
+
+      let docsMestre = null;
+      let docsMembro = null;
+
+      const emitir = () => {
+        if (!docsMestre || !docsMembro) return;
+        const comoMestre = docsMestre.map((d) => ({ id: d.id, ...d.data() }));
+        const idsMestre = new Set(comoMestre.map((c) => c.id));
+        const comoPlayer = docsMembro
+          .filter((d) => !idsMestre.has(d.id))
+          .map((d) => ({ id: d.id, ...d.data() }));
+        callback({ comoMestre, comoPlayer });
+      };
+
+      const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
+      const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
+
+      const un1 = onSnapshot(qMestre, (snap) => { docsMestre = snap.docs; emitir(); }, onError);
+      const un2 = onSnapshot(qMembro, (snap) => { docsMembro = snap.docs; emitir(); }, onError);
+      return () => { un1(); un2(); };
+    }
+
+    // ===== fim do serviço =====
 
     const ROLES = [
       { id: "capitao", name: "Capitão", keySkill: "Liderança / Persuasão", attr: "pre", benefit: "Vontade que Arrasta: 1x/cena, gaste 1 PD para 1 aliado refazer 1d20 ou mover-se até você.", friction: "Assume decisões difíceis e é alvo prioritário de rivais e Marinha." },
@@ -1605,6 +1887,9 @@
     let gmPasscode = localStorage.getItem("op_rpg_gm_pass") || "GRANDLINE";
     let editingTarget = null;
     let unsubscribeRoster = null;
+    let unsubFicha = null;
+    let unsubNavio = null;
+    let unsubCampanhas = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -2223,11 +2508,80 @@
       try { await loadUserCharacterFromCloud(); } catch (err) { console.error("Ficha:", err); showToast("Não foi possível carregar sua ficha da nuvem."); }
       try { await loadSharedShipFromCloud(); } catch (err) { console.error("Navio:", err); }
       if (isGmUnlocked) assinarRosterTempoReal();
+      assinarMesaTempoReal();
 
       const aba = localStorage.getItem("op_rpg_aba");
       if (aba && document.getElementById("tab-" + aba) && (aba !== "gm" || isGmUnlocked)) {
         switchTab(aba);
       }
+    }
+
+    // --- Tempo real: a ficha e o navio da mesa ativa atualizam sozinhos ---
+    function pararMesaTempoReal() {
+      if (unsubFicha) { unsubFicha(); unsubFicha = null; }
+      if (unsubNavio) { unsubNavio(); unsubNavio = null; }
+    }
+
+    function pararTudoTempoReal() {
+      pararMesaTempoReal();
+      if (unsubCampanhas) { unsubCampanhas(); unsubCampanhas = null; }
+      if (unsubscribeRoster) { unsubscribeRoster(); unsubscribeRoster = null; }
+    }
+
+    function assinarMesaTempoReal() {
+      pararMesaTempoReal();
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId) return;
+      const uid = currentUser.uid;
+
+      // Minha ficha: quando o Mestre ajusta PV/PD ou edita a ficha, aparece na hora.
+      let primeiraFicha = true;
+      let vistoFicha = null;
+      unsubFicha = onSnapshot(
+        doc(db, "campanhas", campId, "fichas", uid),
+        (snap) => {
+          const d = snap.exists() ? snap.data() : null;
+          if (primeiraFicha) {
+            primeiraFicha = false;
+            vistoFicha = d?.updatedAt ?? null;
+            return;
+          }
+          if (!d || snap.metadata.hasPendingWrites) return;
+          if ((d.updatedAt ?? null) === vistoFicha) return;
+          vistoFicha = d.updatedAt ?? null;
+          if (d.updatedBy === uid) return;   // fui eu que salvei
+          if (editingTarget) return;         // Mestre editando a ficha de outra pessoa
+          charData = { ...DEFAULT_CHAR(), ...d, campaignCode: campId };
+          writeCharToForm();
+          syncAll();
+          showToast("Sua ficha foi atualizada.");
+        },
+        (err) => console.error("Ficha ao vivo:", err)
+      );
+
+      // Navio compartilhado
+      let primeiroNavio = true;
+      let vistoNavio = null;
+      unsubNavio = onSnapshot(
+        doc(db, "campanhas", campId, "meta", "ship"),
+        (snap) => {
+          const d = snap.exists() ? snap.data() : null;
+          if (primeiroNavio) {
+            primeiroNavio = false;
+            vistoNavio = d?.updatedAt ?? null;
+            return;
+          }
+          if (!d || snap.metadata.hasPendingWrites) return;
+          if ((d.updatedAt ?? null) === vistoNavio) return;
+          vistoNavio = d.updatedAt ?? null;
+          if (d.updatedBy === uid) return;
+          shipData = { ...DEFAULT_SHIP(), ...d };
+          writeShipToForm();
+          syncShip();
+          showToast("O navio foi atualizado pela tripulação.");
+        },
+        (err) => console.error("Navio ao vivo:", err)
+      );
     }
 
     async function abrirMesaDaCampanha(campanhaId, campanhaNome, papel) {
@@ -2246,8 +2600,49 @@
       if (papel === "mestre") {
         assinarRosterTempoReal();
       }
+      assinarMesaTempoReal();
       switchTab("sheet");
       showToast(`Entrou em "${campanhaNome}" como ${papel === "mestre" ? "Mestre" : "Player"}!`);
+    }
+
+    function desenharListasCampanhas(comoMestre, comoPlayer) {
+      const listaMestreEl = document.getElementById("listaCampanhasMestre");
+      const listaPlayerEl = document.getElementById("listaCampanhasPlayer");
+
+      listaMestreEl.innerHTML = comoMestre.length
+        ? comoMestre.map((c) => {
+            const jogadores = Math.max(0, (Array.isArray(c.membrosIds) ? c.membrosIds.length : 1) - 1);
+            return `
+              <div class="campaign-item">
+                <div>
+                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill gold">Mestre</span></div>
+                  <div class="muted" style="font-size:0.82rem;">Código de convite: <code class="inline">${escapeHtml(c.codigoConvite || "")}</code></div>
+                  <div class="muted" style="font-size:0.8rem;">Jogadores na mesa: <strong>${jogadores}</strong></div>
+                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+                </div>
+                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
+              </div>
+            `;
+          }).join("")
+        : `<p class="muted">Você ainda não criou nenhuma campanha para mestrar.</p>`;
+
+      listaPlayerEl.innerHTML = comoPlayer.length
+        ? comoPlayer.map((c) => `
+            <div class="campaign-item">
+              <div>
+                <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill">Player</span></div>
+                ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+              </div>
+              <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="player">Jogar</button>
+            </div>
+          `).join("")
+        : `<p class="muted">Você ainda não entrou em nenhuma campanha como jogador.</p>`;
+
+      document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
+        });
+      });
     }
 
     async function renderizarCampanhas() {
@@ -2258,37 +2653,7 @@
 
       try {
         const { comoMestre, comoPlayer } = await listarMinhasCampanhas();
-
-        listaMestreEl.innerHTML = comoMestre.length
-          ? comoMestre.map((c) => `
-              <div class="campaign-item">
-                <div>
-                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill gold">Mestre</span></div>
-                  <div class="muted" style="font-size:0.82rem;">Código de convite: <code class="inline">${escapeHtml(c.codigoConvite || "")}</code></div>
-                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
-                </div>
-                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
-              </div>
-            `).join("")
-          : `<p class="muted">Você ainda não criou nenhuma campanha para mestrar.</p>`;
-
-        listaPlayerEl.innerHTML = comoPlayer.length
-          ? comoPlayer.map((c) => `
-              <div class="campaign-item">
-                <div>
-                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill">Player</span></div>
-                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
-                </div>
-                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="player">Jogar</button>
-              </div>
-            `).join("")
-          : `<p class="muted">Você ainda não entrou em nenhuma campanha como jogador.</p>`;
-
-        document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
-          });
-        });
+        desenharListasCampanhas(comoMestre, comoPlayer);
         return { comoMestre, comoPlayer };
       } catch (err) {
         listaMestreEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
@@ -2376,6 +2741,7 @@
         playerId: alvoUid,
         ownerUid: alvoUid,
         ownerEmail: editingTarget ? (charData.ownerEmail || "") : (currentUser.email || ""),
+        updatedBy: currentUser.uid,
         updatedAt: Date.now()
       };
 
@@ -2389,7 +2755,8 @@
       syncShip();
       if (!db) return showToast("Navio salvo localmente.");
       const camp = getCampanhaAtivaId() || "GRANDLINE-01";
-      await setDoc(doc(db, "campanhas", camp, "meta", "ship"), shipData, { merge: true });
+      const payloadNavio = { ...shipData, updatedBy: currentUser?.uid || "", updatedAt: Date.now() };
+      await setDoc(doc(db, "campanhas", camp, "meta", "ship"), payloadNavio, { merge: true });
       showToast("Navio sincronizado na campanha!");
     };
 
@@ -2535,12 +2902,12 @@
       if (db && playerId !== "local") {
         await setDoc(
           doc(db, "campanhas", campId, "fichas", playerId),
-          { currentHp: nextHp, currentPd: nextPd, updatedAt: Date.now() },
+          { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() },
           { merge: true }
         );
         await setDoc(
           doc(db, "users", playerId, "characters", campId),
-          { currentHp: nextHp, currentPd: nextPd, updatedAt: Date.now() },
+          { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() },
           { merge: true }
         );
       } else {
@@ -2620,8 +2987,8 @@
         const nextHp = Math.min(maxHp, (p.currentHp ?? maxHp) + 25);
         const nextPd = Math.min(maxPd, (p.currentPd ?? maxPd) + 1);
         if (db && docId && docId !== "local") {
-          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: nextHp, currentPd: nextPd, updatedAt: Date.now() }, { merge: true });
-          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: nextHp, currentPd: nextPd, updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
         }
       }
       showToast("Banquete aplicado: +25 PV e +1 PD para o bando!");
@@ -2635,8 +3002,8 @@
         const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10);
         const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2));
         if (db && docId && docId !== "local") {
-          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: maxHp, currentPd: maxPd, updatedAt: Date.now() }, { merge: true });
-          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: maxHp, currentPd: maxPd, updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: maxHp, currentPd: maxPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: maxHp, currentPd: maxPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
         }
       }
       showToast("PV e PD máximos restaurados para a nova sessão!");
@@ -2670,10 +3037,7 @@
     });
 
     document.getElementById("btnLogout")?.addEventListener("click", async () => {
-      if (unsubscribeRoster) {
-        unsubscribeRoster();
-        unsubscribeRoster = null;
-      }
+      pararTudoTempoReal();
       limparCampanhaAtiva();
       await sairDaConta();
     });
@@ -2735,12 +3099,15 @@
         document.getElementById("app-autenticado").style.display = "block";
         updateAuthPill();
         const listas = await renderizarCampanhas();
+        // Lista de campanhas ao vivo (ex.: o Mestre vê na hora quando um amigo entra)
+        if (unsubCampanhas) unsubCampanhas();
+        unsubCampanhas = observarMinhasCampanhas(
+          ({ comoMestre, comoPlayer }) => desenharListasCampanhas(comoMestre, comoPlayer),
+          (err) => console.error("Campanhas ao vivo:", err)
+        );
         await restaurarSessaoDaCampanha(user, listas);
       } else {
-        if (unsubscribeRoster) {
-          unsubscribeRoster();
-          unsubscribeRoster = null;
-        }
+        pararTudoTempoReal();
         document.getElementById("tela-login").style.display = "flex";
         document.getElementById("app-autenticado").style.display = "none";
       }
