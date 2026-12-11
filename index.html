@@ -346,6 +346,36 @@
       flex-wrap: wrap;
     }
 
+    .combatant-row {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .combatant-row.active-turn {
+      border-color: var(--gold);
+      background: rgba(245, 194, 66, 0.11);
+      box-shadow: 0 0 18px rgba(245, 194, 66, 0.14);
+    }
+
+    .monster-preset-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -1328,7 +1358,6 @@
           <button class="btn sm secondary" onclick="exitGmEditMode()">Voltar para Minha Ficha</button>
         </div>
 
-        <!-- MENU DE SELEÇÃO DE FICHAS DO PLAYER -->
         <div class="card gold-border mb-2" id="playerSheetsManagerCard">
           <h2>
             <span>Menu de Fichas do Jogador</span>
@@ -1419,7 +1448,7 @@
         <div class="card gold-border mt-4">
           <h2>
             <span>2. Os 6 Atributos</span>
-            <span class="pill" id="attrDistStatus">Inicial: +3, +2, +1, +1, 0, -1</span>
+            <span class="pill" id="attrDistStatus">Inicial: +1, 0, 0, 0, 0, -1</span>
           </h2>
           <div class="grid-6">
             <div class="attr-box">
@@ -1722,6 +1751,58 @@
           </div>
         </div>
 
+        <!-- RASTREADOR DE INICIATIVA, TURNOS & BESTIÁRIO RÁPIDO -->
+        <div class="grid-2 mt-4">
+          <div class="card gold-border">
+            <h2>
+              <span>Rastreador de Iniciativa & Turnos</span>
+              <span class="pill gold" id="combatRoundBadge">Rodada 1 • Sem Combate</span>
+            </h2>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="combatEnemyName">Nome do Inimigo / NPC</label>
+                <input id="combatEnemyName" type="text" placeholder="Ex.: Capitão Morgan ou Caçador" />
+              </div>
+              <div class="field">
+                <label for="combatEnemyInit">Iniciativa (ou 1d20+AGI)</label>
+                <input id="combatEnemyInit" type="number" value="12" />
+              </div>
+              <div class="field">
+                <label for="combatEnemyHp">PV Máximos / Iniciais</label>
+                <input id="combatEnemyHp" type="number" min="1" value="45" />
+              </div>
+              <div class="field">
+                <label for="combatEnemyCa">Defesa (CA)</label>
+                <input id="combatEnemyCa" type="number" min="1" value="13" />
+              </div>
+              <div class="field full">
+                <label for="combatEnemyAttack">Ataque / Habilidade Rápida</label>
+                <input id="combatEnemyAttack" type="text" placeholder="Ex.: Machado de Ferro (1d8+2) • Recompensa: 5M ฿" />
+              </div>
+            </div>
+
+            <div class="mt-3" style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn sm" onclick="addEnemyToCombat()">+ Add Inimigo</button>
+              <button type="button" class="btn sm secondary" onclick="pullPartyToCombat()">Puxar Bando (1d20+AGI)</button>
+              <button type="button" class="btn sm secondary" onclick="sortCombatByInit()">Ordenar Iniciativa</button>
+              <button type="button" class="btn sm" onclick="nextCombatTurn()">Próximo Turno →</button>
+              <button type="button" class="btn sm danger" onclick="clearCombatTracker()">Limpar Combate</button>
+            </div>
+
+            <div id="combatTrackerList" class="mt-3" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <div class="card gold-border">
+            <h2>
+              <span>Bestiário Rápido (1-Clique)</span>
+              <span class="pill">Modelos Prontos</span>
+            </h2>
+            <p class="muted mb-2">Adicione inimigos padrão direto na iniciativa e ajuste PV/CA conforme a cena.</p>
+            <div id="monsterPresetsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+
         <!-- CARD DE BACKUP & SNAPSHOTS DA CAMPANHA -->
         <div class="card gold-border mt-4">
           <h2>
@@ -1909,6 +1990,23 @@
       { id: "lideranca", label: "Liderança / Persuasão (PRE)", attr: "pre" }
     ];
 
+    const MONSTER_PRESETS = [
+      { name: "Marinheiro Recruta", init: 10, hp: 35, ca: 11, side: "enemy", attack: "Sabre da Marinha (1d8+0) • Recompensa: 0 ฿" },
+      { name: "Oficial / Capitão da Marinha", init: 13, hp: 65, ca: 14, side: "enemy", attack: "Golpe de Justiça (1d12+2) • Recompensa: 15M ฿" },
+      { name: "Caçador de Recompensas", init: 15, hp: 55, ca: 14, side: "enemy", attack: "Rifle / Lâmina (1d8+3) • Recompensa: 10M ฿" },
+      { name: "Chefe Pirata Local", init: 14, hp: 90, ca: 15, side: "enemy", attack: "Golpe Pesado (1d12+3) • Recompensa: 35M ฿" },
+      { name: "Rei dos Mares / Fera", init: 9, hp: 130, ca: 13, side: "enemy", attack: "Mordida / Cauda (2d10+4) • Recompensa: 50M ฿" }
+    ];
+
+    const COMBAT_CONDITIONS = [
+      "Normal",
+      "Sangrando",
+      "Desequilibrado (-2 CA)",
+      "Nocauteado",
+      "Submerso",
+      "Exausto"
+    ];
+
     function gerarFichaId() {
       return "ficha_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
     }
@@ -1957,8 +2055,15 @@
       upgrades: "Reforço de Casco (+25 PC), Velas Aperfeiçoadas (+1 Velas)"
     });
 
+    const DEFAULT_COMBAT = () => ({
+      round: 1,
+      activeId: null,
+      participants: []
+    });
+
     let charData = DEFAULT_CHAR();
     let shipData = DEFAULT_SHIP();
+    let combatState = DEFAULT_COMBAT();
     let rollLogs = [];
     let currentUser = null;
     let isGmUnlocked = false;
@@ -2047,6 +2152,7 @@
         assinarRosterTempoReal();
         reloadCampaignRoster();
         reloadBackupSnapshots();
+        renderCombatTracker();
       } else if (tab === "sheet" && currentUser && !editingTarget) {
         reloadPlayerSheetsList();
       }
@@ -2121,7 +2227,224 @@
           <button class="btn sm secondary" onclick="applyLineageFromCompendium('${ln.id}')">Aplicar na Ficha</button>
         </div>
       `).join("");
+
+      document.getElementById("monsterPresetsList").innerHTML = MONSTER_PRESETS.map((m, idx) => `
+        <div class="monster-preset-card">
+          <div>
+            <div><strong>${escapeHtml(m.name)}</strong> <span class="pill">PV ${m.hp} • CA ${m.ca} • Inic. ${fmtNum(m.init)}</span></div>
+            <div class="muted" style="font-size:0.78rem;">${escapeHtml(m.attack)}</div>
+          </div>
+          <button type="button" class="btn sm secondary" onclick="addPresetEnemy(${idx})">+ Inserir</button>
+        </div>
+      `).join("");
     }
+
+    // --- RASTREADOR DE INICIATIVA & TURNOS ---
+    function saveCombatLocal() {
+      localStorage.setItem("op_rpg_combat_local", JSON.stringify(combatState));
+    }
+
+    function renderCombatTracker() {
+      const listEl = document.getElementById("combatTrackerList");
+      const badgeEl = document.getElementById("combatRoundBadge");
+      if (!listEl || !badgeEl) return;
+
+      const list = combatState.participants || [];
+      badgeEl.textContent = list.length
+        ? `Rodada ${combatState.round || 1} • ${list.length} combatente(s)`
+        : `Rodada ${combatState.round || 1} • Sem Combate`;
+
+      if (!list.length) {
+        listEl.innerHTML = `<p class="muted" style="font-size:0.84rem;">Nenhum combatente na iniciativa. Puxe o bando ou adicione inimigos pelo formulário/bestiário.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = list.map((c) => {
+        const isTurn = c.id === combatState.activeId;
+        const hpPct = Math.max(0, Math.min(100, (safeNum(c.hp) / Math.max(1, safeNum(c.maxHp, 1))) * 100));
+        const condOptions = COMBAT_CONDITIONS.map(
+          (cond) => `<option value="${escapeHtml(cond)}" ${c.condition === cond ? "selected" : ""}>${escapeHtml(cond)}</option>`
+        ).join("");
+
+        return `
+          <div class="combatant-row ${isTurn ? "active-turn" : ""}">
+            <div style="flex:1; min-width:210px;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="pill gold mono">INIC ${safeNum(c.init)}</span>
+                <strong>${escapeHtml(c.name)}</strong>
+                <span class="pill ${c.side === "enemy" ? "crimson" : ""}">${c.side === "enemy" ? "Inimigo" : "Aliado"}</span>
+                ${isTurn ? `<span class="pill gold">TURNO ATUAL</span>` : ""}
+              </div>
+              <div class="muted" style="font-size:0.78rem; margin-top:4px;">
+                CA <strong>${safeNum(c.ca)}</strong> • PV <strong class="mono">${safeNum(c.hp)}/${safeNum(c.maxHp)}</strong>
+                ${c.attack ? ` • ${escapeHtml(c.attack)}` : ""}
+              </div>
+              <div class="progress-bar" style="height:6px;"><div class="progress-fill" style="width:${hpPct}%"></div></div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn sm secondary" onclick="adjustCombatHp('${escapeHtml(c.id)}', -10)">-10</button>
+              <button type="button" class="btn sm secondary" onclick="adjustCombatHp('${escapeHtml(c.id)}', 10)">+10</button>
+              <select style="width:auto; padding:5px 8px; font-size:0.78rem;" onchange="updateCombatCondition('${escapeHtml(c.id)}', this.value)">
+                ${condOptions}
+              </select>
+              <button type="button" class="btn sm danger" onclick="removeCombatant('${escapeHtml(c.id)}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addEnemyToCombat = () => {
+      const name = document.getElementById("combatEnemyName").value.trim() || "Inimigo";
+      const init = safeNum(document.getElementById("combatEnemyInit").value, 10);
+      const maxHp = Math.max(1, safeNum(document.getElementById("combatEnemyHp").value, 40));
+      const ca = Math.max(1, safeNum(document.getElementById("combatEnemyCa").value, 12));
+      const attack = document.getElementById("combatEnemyAttack").value.trim();
+
+      const item = {
+        id: "cmb_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        init,
+        hp: maxHp,
+        maxHp,
+        ca,
+        side: "enemy",
+        condition: "Normal",
+        attack
+      };
+
+      combatState.participants.push(item);
+      if (!combatState.activeId) combatState.activeId = item.id;
+      document.getElementById("combatEnemyName").value = "";
+      document.getElementById("combatEnemyAttack").value = "";
+      saveCombatLocal();
+      renderCombatTracker();
+      showToast(`${name} entrou na iniciativa!`);
+    };
+
+    window.addPresetEnemy = (idx) => {
+      const preset = MONSTER_PRESETS[idx];
+      if (!preset) return;
+      const item = {
+        id: "cmb_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+        name: preset.name,
+        init: preset.init,
+        hp: preset.hp,
+        maxHp: preset.hp,
+        ca: preset.ca,
+        side: preset.side,
+        condition: "Normal",
+        attack: preset.attack
+      };
+      combatState.participants.push(item);
+      if (!combatState.activeId) combatState.activeId = item.id;
+      saveCombatLocal();
+      renderCombatTracker();
+      showToast(`${preset.name} adicionado ao combate!`);
+    };
+
+    window.pullPartyToCombat = () => {
+      const roster = window._gmRosterCache && window._gmRosterCache.length
+        ? window._gmRosterCache
+        : [{ ...charData, id: charData.id || "local" }];
+
+      let added = 0;
+      roster.forEach((p) => {
+        const agi = safeNum(p.attrs?.agi);
+        const obsBonus = safeNum(p.haki?.obs) >= 1 ? 2 : 0;
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const init = d20 + agi + obsBonus;
+        const maxHp = 50 + (safeNum(p.attrs?.vig) * 10);
+        const hp = safeNum(p.currentHp, maxHp);
+        const ca = 10 + agi;
+        const playerName = p.name || "Pirata";
+
+        const existingIdx = combatState.participants.findIndex((x) => x.name === playerName && x.side === "ally");
+        const entry = {
+          id: existingIdx >= 0 ? combatState.participants[existingIdx].id : ("ally_" + (p.playerId || p.id || Math.random().toString(36).slice(2, 6))),
+          name: playerName,
+          init,
+          hp,
+          maxHp,
+          ca,
+          side: "ally",
+          condition: "Normal",
+          attack: `1d20${fmtMod(agi)} • PD ${safeNum(p.currentPd, 1)}`
+        };
+
+        if (existingIdx >= 0) combatState.participants[existingIdx] = entry;
+        else combatState.participants.push(entry);
+        added += 1;
+      });
+
+      combatState.participants.sort((a, b) => safeNum(b.init) - safeNum(a.init));
+      if (!combatState.activeId && combatState.participants.length) {
+        combatState.activeId = combatState.participants[0].id;
+      }
+      saveCombatLocal();
+      renderCombatTracker();
+      showToast(`${added} combatente(s) do bando puxados para a iniciativa!`);
+    };
+
+    window.sortCombatByInit = () => {
+      combatState.participants.sort((a, b) => safeNum(b.init) - safeNum(a.init));
+      if (!combatState.activeId && combatState.participants.length) {
+        combatState.activeId = combatState.participants[0].id;
+      }
+      saveCombatLocal();
+      renderCombatTracker();
+      showToast("Iniciativa ordenada do maior para o menor!");
+    };
+
+    window.nextCombatTurn = () => {
+      const list = combatState.participants || [];
+      if (!list.length) return;
+      const idx = list.findIndex((x) => x.id === combatState.activeId);
+      const nextIdx = (idx + 1) % list.length;
+      if (nextIdx === 0) {
+        combatState.round = (combatState.round || 1) + 1;
+      }
+      combatState.activeId = list[nextIdx].id;
+      saveCombatLocal();
+      renderCombatTracker();
+      showToast(`Turno de ${list[nextIdx].name} (Rodada ${combatState.round})`);
+    };
+
+    window.adjustCombatHp = (id, delta) => {
+      const target = combatState.participants.find((x) => x.id === id);
+      if (!target) return;
+      target.hp = Math.max(0, Math.min(safeNum(target.maxHp, 999), safeNum(target.hp) + delta));
+      if (target.hp === 0 && target.condition === "Normal") {
+        target.condition = "Nocauteado";
+      }
+      saveCombatLocal();
+      renderCombatTracker();
+    };
+
+    window.updateCombatCondition = (id, condition) => {
+      const target = combatState.participants.find((x) => x.id === id);
+      if (!target) return;
+      target.condition = condition;
+      saveCombatLocal();
+      renderCombatTracker();
+    };
+
+    window.removeCombatant = (id) => {
+      combatState.participants = combatState.participants.filter((x) => x.id !== id);
+      if (combatState.activeId === id) {
+        combatState.activeId = combatState.participants[0]?.id || null;
+      }
+      saveCombatLocal();
+      renderCombatTracker();
+    };
+
+    window.clearCombatTracker = () => {
+      combatState = DEFAULT_COMBAT();
+      saveCombatLocal();
+      renderCombatTracker();
+      showToast("Rastreador de combate limpo.");
+    };
 
     function readFormToChar() {
       if (!charData.id) charData.id = gerarFichaId();
@@ -3546,10 +3869,15 @@
     if (localShipRaw) {
       try { shipData = { ...DEFAULT_SHIP(), ...JSON.parse(localShipRaw) }; } catch {}
     }
+    const localCombatRaw = localStorage.getItem("op_rpg_combat_local");
+    if (localCombatRaw) {
+      try { combatState = { ...DEFAULT_COMBAT(), ...JSON.parse(localCombatRaw) }; } catch {}
+    }
     writeCharToForm();
     writeShipToForm();
     syncAll();
     syncShip();
+    renderCombatTracker();
     renderLogs();
     renderBackupSnapshots();
 
