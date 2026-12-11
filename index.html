@@ -824,6 +824,8 @@
             <button class="tab-btn" data-tab="sheet">Ficha Pirata</button>
             <button class="tab-btn" data-tab="overview">Sistema Geral</button>
             <button class="tab-btn" data-tab="roles">Funções & Estilos</button>
+            <button class="tab-btn" data-tab="races">Raças & Linhagens</button>
+            <button class="tab-btn" data-tab="economy">Economia & Meito</button>
             <button class="tab-btn" data-tab="powers">Akuma & Haki</button>
             <button class="tab-btn" data-tab="ship">Navio</button>
             <button class="tab-btn" data-tab="gm">Painel do Mestre</button>
@@ -942,7 +944,7 @@
 
         <div class="grid-2 mt-4">
           <div class="card">
-            <h2>Os 6 Atributos (+3, +2, +1, +1, 0, -1)</h2>
+            <h2>Os 6 Atributos (+1, 0, 0, 0, 0, -1)</h2>
             <p class="muted mb-2">Distribuição inicial nos 6 atributos (limite máximo: <code class="inline">+5</code>):</p>
             <ul class="clean-list">
               <li><strong>Força:</strong> Potência física, golpes pesados, erguer peso e quebrar barreiras.</li>
@@ -1004,6 +1006,236 @@
           <p class="muted">Define como o personagem luta, qual atributo costuma puxar seus ataques, sua mecânica assinatura e seu golpe de estilo (<code class="inline">1 PD</code>).</p>
         </div>
         <div class="grid-2" id="stylesCompendium"></div>
+      </section>
+
+      <!-- ABA 2B: RAÇAS & LINHAGENS -->
+      <section id="tab-races" class="tab-panel">
+        <div class="card gold-border mb-2">
+          <h2>Raças Jogáveis (7 Raças)</h2>
+          <p class="muted">Cada personagem escolhe <code class="inline">1 Raça</code> na criação, definindo biologia, passiva, habilidade ativa e atrito de mundo sem quebrar o teto de atributos.</p>
+        </div>
+        <div class="grid-2" id="racesCompendium"></div>
+
+        <div class="card gold-border mt-4 mb-2">
+          <h2>Origens & Linhagens (6 Escolhas)</h2>
+          <p class="muted">Define o passado e o sangue do personagem — incluindo <code class="inline">Filho do Mar</code> para quem quer começar sem vínculo nobre ou familiar famoso.</p>
+        </div>
+        <div class="grid-2" id="lineagesCompendium"></div>
+      </section>
+
+      <!-- ABA 2C: ECONOMIA, RECOMPENSAS & MEITO -->
+      <section id="tab-economy" class="tab-panel">
+        <div class="grid-2">
+          <div class="card gold-border">
+            <h2>Faixas de Recompensa & Reação do Mundo</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Faixa</th>
+                  <th>Patente</th>
+                  <th>Efeito na Mesa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">0 ฿</td>
+                  <td>Desconhecido</td>
+                  <td>Sem fama; infiltração simples, zero intimidação.</td>
+                </tr>
+                <tr>
+                  <td class="mono">1M – 29M ฿</td>
+                  <td>Novato dos Blues</td>
+                  <td>Caçadores locais surgem; tavernas comentam feitos.</td>
+                </tr>
+                <tr>
+                  <td class="mono">30M – 99M ฿</td>
+                  <td>Supernova</td>
+                  <td>Capitães da Marinha perseguem; <code class="inline">+1</code> Presença para intimidar.</td>
+                </tr>
+                <tr>
+                  <td class="mono">100M – 299M ฿</td>
+                  <td>Pirata Notório</td>
+                  <td>Vice-Almirantes entram na rota; aliados ocultos ajudam.</td>
+                </tr>
+                <tr>
+                  <td class="mono">300M – 999M ฿</td>
+                  <td>Comandante</td>
+                  <td>Almirantes podem ser enviados; <code class="inline">+2</code> Presença para intimidar.</td>
+                </tr>
+                <tr>
+                  <td class="mono">1B+ ฿</td>
+                  <td>Imperador / Lenda</td>
+                  <td>Buster Call ou CP0 em alerta máximo; peso político global.</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="muted mt-3" style="font-size:0.82rem;"><strong>Vivo ou Morto:</strong> Padrão <em>Dead or Alive</em>. Alvos estratégicos ou nobres podem receber <em>Only Alive</em> (golpes não-letais).</p>
+          </div>
+
+          <div class="card gold-border">
+            <h2>Calculadora de Recompensa Pós-Arco</h2>
+            <p class="muted mb-2">Some os feitos do arco e envie o novo valor direto para a Ficha Pirata.</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="bountyBaseCheck">Sobreviveu ao Arco / Marinha</label>
+                <select id="bountyBaseCheck" onchange="calcPostArcBounty()">
+                  <option value="5000000" selected>Sim (+5.000.000 ฿)</option>
+                  <option value="0">Não (0 ฿)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bountyBossSelect">Chefe / Oficial Derrotado</label>
+                <select id="bountyBossSelect" onchange="calcPostArcBounty()">
+                  <option value="0">Nenhum (0 ฿)</option>
+                  <option value="15000000">Chefe Local / Pirata Menor (+15.000.000 ฿)</option>
+                  <option value="35000000" selected>Chefe de Arco / Capitão (+35.000.000 ฿)</option>
+                  <option value="50000000">Chefe de Arco Pesado (+50.000.000 ฿)</option>
+                  <option value="150000000">Vice-Almirante / Shichibukai (+150.000.000 ฿)</option>
+                  <option value="300000000">Comandante de Yonkou / Elite (+300.000.000 ฿)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bountyCrimeSelect">Afronta ao Governo Mundial</label>
+                <select id="bountyCrimeSelect" onchange="calcPostArcBounty()">
+                  <option value="0" selected>Nenhuma (0 ฿)</option>
+                  <option value="20000000">Destruir Base / Libertar Presos (+20.000.000 ฿)</option>
+                  <option value="100000000">Agredir Tenryuubito / Ler Poneglyph (+100.000.000 ฿)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bountyWitnessSelect">Divulgação / Testemunhas</label>
+                <select id="bountyWitnessSelect" onchange="calcPostArcBounty()">
+                  <option value="1" selected>Público / Marinha / Morgans (100%)</option>
+                  <option value="0.5">Poucos Rumores (Metade / 50%)</option>
+                  <option value="0">Sem Testemunhas / Oculto (0%)</option>
+                </select>
+              </div>
+            </div>
+            <label class="skill-item mt-3" style="display:flex;">
+              <input type="checkbox" id="bountyCaptainBonus" onchange="calcPostArcBounty()" />
+              <span>É o Capitão do Bando (+20% no ganho do arco)</span>
+            </label>
+            <div class="dice-result-box mt-3">
+              <div class="muted">Aumento Calculado para Este Arco</div>
+              <div class="dice-big" style="font-size:1.85rem;" id="postArcGainText">+40.000.000 ฿</div>
+              <div class="muted mt-2" id="postArcNewTotalText">Nova Recompensa Estimada: 70.000.000 ฿</div>
+              <button type="button" class="btn sm mt-3" onclick="applyPostArcBountyToSheet()">Aplicar na Ficha Pirata</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-4">
+          <div class="card">
+            <h2>Suprimentos & Ferramentas da Grand Line</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Custo</th>
+                  <th>Efeito</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Ração & Água (1 sem.)</td>
+                  <td class="mono">50k ฿</td>
+                  <td>Evita <code class="inline">-2</code> em testes por fome/sede.</td>
+                </tr>
+                <tr>
+                  <td>Banquete do Cozinheiro</td>
+                  <td class="mono">150k ฿</td>
+                  <td><code class="inline">+15 PV</code> temp. ou <code class="inline">+1 PD</code> (1x/arco).</td>
+                </tr>
+                <tr>
+                  <td>Kit Médico Avançado (5x)</td>
+                  <td class="mono">200k ฿</td>
+                  <td>Cura <code class="inline">2d10 + INT</code> PV fora de combate.</td>
+                </tr>
+                <tr>
+                  <td>Munição & Pólvora (10x)</td>
+                  <td class="mono">300k ฿</td>
+                  <td>Necessária p/ Salva de Canhão (<code class="inline">3d10 + Fogo</code>).</td>
+                </tr>
+                <tr>
+                  <td>Madeira Adam / Reforço</td>
+                  <td class="mono">2M ฿</td>
+                  <td><code class="inline">+50 PC</code> ou <code class="inline">+1</code> Casco (c/ Carpinteiro).</td>
+                </tr>
+                <tr>
+                  <td>Log Pose / Eternal Pose</td>
+                  <td class="mono">500k–1.5M ฿</td>
+                  <td>Sem Log Pose, Navegação tem Desvantagem.</td>
+                </tr>
+                <tr>
+                  <td>Den Den Mushi / Vivre Card</td>
+                  <td class="mono">100k–500k ฿</td>
+                  <td>Comunicação à distância / rastreio vital.</td>
+                </tr>
+                <tr>
+                  <td>Dials (Impact / Jet)</td>
+                  <td class="mono">1.2M ฿</td>
+                  <td>Impact devolve <code class="inline">2d10</code>; Jet dá <code class="inline">+3</code> mov./esquiva.</td>
+                </tr>
+                <tr>
+                  <td>Algema / Rede Kairoseki</td>
+                  <td class="mono">4M ฿</td>
+                  <td>Anula Akuma no Mi e impõe <code class="inline">-3</code> em testes físicos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Armas & Espadas Graduadas (Meito)</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Grau / Arma</th>
+                  <th>Valor</th>
+                  <th>Bônus & Propriedade</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Arma Reforçada</td>
+                  <td class="mono">1M ฿</td>
+                  <td><code class="inline">+1</code> ataque/dano; resiste a quebras normais.</td>
+                </tr>
+                <tr>
+                  <td>Wazamono</td>
+                  <td class="mono">5M ฿</td>
+                  <td><code class="inline">+1</code> ataque/dano; crítico natural em <code class="inline">19–20</code>.</td>
+                </tr>
+                <tr>
+                  <td>Ryo Wazamono (50)</td>
+                  <td class="mono">15M ฿</td>
+                  <td><code class="inline">+2</code> ataque/dano; corte à distância (até 9m).</td>
+                </tr>
+                <tr>
+                  <td>O Wazamono (21)</td>
+                  <td class="mono">50M ฿</td>
+                  <td><code class="inline">+3</code> ataque/dano; <code class="inline">+1d8</code> em Técnica Assinatura.</td>
+                </tr>
+                <tr>
+                  <td>Saijo O Wazamono (12)</td>
+                  <td class="mono">Lendária</td>
+                  <td><code class="inline">+4</code> ataque/dano; exige <code class="inline">PRE CD 20</code> p/ domar.</td>
+                </tr>
+                <tr>
+                  <td>Rifle / Pistola Custom</td>
+                  <td class="mono">2.5M ฿</td>
+                  <td><code class="inline">+2</code> ataque; suporta munição elemental/Kairoseki.</td>
+                </tr>
+                <tr>
+                  <td>Manoplas / Botas Jet</td>
+                  <td class="mono">2M ฿</td>
+                  <td><code class="inline">+2</code> dano; bloqueia cortes sem perder defesa.</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="muted mt-3" style="font-size:0.82rem;"><strong>Lâmina Negra (Kokuto):</strong> Haki do Armamento Nv.3 + 3 vitórias épicas com a mesma espada graduada sobem seu grau permanentemente.</p>
+          </div>
+        </div>
       </section>
 
       <!-- ABA 3: AKUMA NO MI & HAKI -->
@@ -1144,6 +1376,24 @@
             <div class="field">
               <label for="charStyle">Estilo de Luta</label>
               <select id="charStyle" onchange="onStyleChange()"></select>
+            </div>
+            <div class="field">
+              <label for="charRace">Raça</label>
+              <select id="charRace" onchange="onRaceChange()"></select>
+            </div>
+            <div class="field">
+              <label for="charLineage">Origem / Linhagem</label>
+              <select id="charLineage" onchange="onLineageChange()"></select>
+            </div>
+            <div class="field full">
+              <div class="tech-card" style="margin-bottom:0;">
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;" class="mb-2">
+                  <span class="pill gold" id="raceBonusBadge">Raça</span>
+                  <span class="pill" id="lineageBonusBadge">Origem</span>
+                </div>
+                <p class="muted" id="raceSummaryText" style="font-size:0.84rem;"></p>
+                <p class="muted mt-2" id="lineageSummaryText" style="font-size:0.84rem;"></p>
+              </div>
             </div>
             <div class="field full">
               <label for="charDream">Sonho / Ambição</label>
@@ -1582,6 +1832,25 @@
       { id: "hibrido", name: "Híbrido / Armas Exóticas", attrs: "AGI, FOR ou INT", mechanic: "Versatilidade Imprevisível: 1x/turno, uso criativo da arma/ambiente dá +2 no próximo ataque do bando contra o alvo.", sigName: "Sequência Enganosa", sigEffect: "Se o alvo contra-atacar no próximo turno, sofre -2 na rolagem." }
     ];
 
+    const RACES = [
+      { id: "humano", name: "Humano", bonusLabel: "+1 Atributo & +1 PD", passive: "Adaptação Pirata: +2 em uma perícia extra à escolha.", active: "Determinação Pura: 1x/combate, refaz teste falho sem gastar PD.", friction: "Sem atrito racial." },
+      { id: "homem-peixe", name: "Homem-Peixe / Sereiano", bonusLabel: "+1 FOR ou VIG", passive: "Filho dos Mares: respira na água, nado em dobro e vantagem submerso.", active: "Golpe das Profundezas: +1d6 de dano desarmado ou com água.", friction: "Preconceito severo em ilhas ligadas ao Governo Mundial." },
+      { id: "mink", name: "Mink", bonusLabel: "+1 AGI", passive: "Electro Natural: +1d4 de dano elétrico corpo a corpo (+1d6 p/ artes marciais).", active: "Forma Sulong (Lua Cheia): dobra bônus de FOR, VIG e AGI por 3 rodadas; depois SAB CD 15 ou Exausto.", friction: "Depende da lua visível no céu." },
+      { id: "tribo-ceu", name: "Tribo do Céu", bonusLabel: "+1 SAB ou INT", passive: "Afinidade Celestial: +2 com Dials/engenharia aérea e metade do dano de queda.", active: "Eco do Mantra: desperta Haki da Observação Nv.1 pela metade do custo (ou +2 Iniciativa).", friction: "Desconhecimento cultural do Mar Azul." },
+      { id: "membros-longos", name: "Braços-Longos / Pernas-Longas", bonusLabel: "+1 FOR ou AGI", passive: "Membros Estendidos: alcance corpo a corpo +1,5m e +2 em agarre ou acrobacia.", active: "Chicote de Articulações: 1x/turno, golpe comum pode empurrar ou derrubar.", friction: "Destaca-se facilmente em multidões." },
+      { id: "meio-gigante", name: "Meio-Gigante / Bucaneiro", bonusLabel: "+25 PV Iniciais", passive: "Corpo Colossal: vantagem p/ erguer/quebrar estruturas e resistir a empurrões.", active: "Impacto Titânico: 1x/combate, Golpe Comum atinge até 2 inimigos adjacentes.", friction: "Alvo grande (-1 CA à distância) e dobro de rações." },
+      { id: "ciborgue", name: "Ciborgue / Modificado", bonusLabel: "+2 CA Natural", passive: "Chassi Blindado: imune a venenos comuns e 1 compartimento oculto integrado.", active: "Descarga de Combustível: gasta 1 carga p/ +2d6 dano ou +3 CA por 1 turno.", friction: "Cura via reparo de Carpinteiro/Engenheiro (não medicina comum)." }
+    ];
+
+    const LINEAGES = [
+      { id: "filho-do-mar", name: "Filho do Mar (Sem Linhagem)", benefitLabel: "+1 Ponto Livre", ability: "Forjado na Prática: começa com 1 Técnica Assinatura extra.", risk: "Sem peso político inicial; constrói seu nome do zero." },
+      { id: "vontade-d", name: 'Vontade dos "D."', benefitLabel: "+1 PD Máximo", ability: "Sorriso Diante da Morte: ao gastar 1 PD p/ evitar 0 PV, volta com 20 PV e vantagem.", risk: "Alvo prioritário de Gorosei, CP0 e Almirantes se o nome for revelado." },
+      { id: "nobre", name: "Nobre / Ex-Tenryuubito", benefitLabel: "+2 PRE & +2M ฿", ability: "Autoridade & Contatos: conhece leis secretas e acessa áreas restritas.", risk: "Desertores podem ser caçados por assassinos da CP0." },
+      { id: "ferreiros", name: "Clã de Ferreiros / Artesãos", benefitLabel: "+2 Forja / Reparo", ability: "Alma da Lâmina: começa com arma reforçada (+1) ou leitura de Poneglyphs (c/ Mestre).", risk: "Visado por colecionadores ou agentes atrás de segredos proibidos." },
+      { id: "submundo", name: "Família do Submundo", benefitLabel: "+2 Intimidação / Furtividade", ability: "Mercado Negro: acha informantes e itens ilegais na metade do tempo.", risk: "Dívidas antigas ou rivais de sindicatos criminosos." },
+      { id: "marinha-rev", name: "Linhagem Marinha / Revolucionário", benefitLabel: "+2 Tática / Investigação", ability: "Código de Campo: conhece protocolos, patrulhas e sinais secretos.", risk: "Encarado como traidor ou infiltrado conforme a situação." }
+    ];
+
     const SKILLS = [
       { id: "atletismo", label: "Atletismo (FOR)", attr: "for" },
       { id: "acrobacia", label: "Acrobacia (AGI)", attr: "agi" },
@@ -1610,6 +1879,8 @@
       bounty: 30000000,
       roleId: "capitao",
       styleId: "akuma",
+      raceId: "humano",
+      lineageId: "filho-do-mar",
       dream: "Encontrar o All Blue / Tornar-se o Rei dos Piratas",
       attrs: { for: 2, vig: 2, agi: 3, int: 1, sab: 0, pre: 1 },
       currentHp: 70,
@@ -1742,6 +2013,8 @@
     function initSelectors() {
       document.getElementById("charRole").innerHTML = ROLES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
       document.getElementById("charStyle").innerHTML = STYLES.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+      document.getElementById("charRace").innerHTML = RACES.map((rc) => `<option value="${rc.id}">${rc.name}</option>`).join("");
+      document.getElementById("charLineage").innerHTML = LINEAGES.map((ln) => `<option value="${ln.id}">${ln.name}</option>`).join("");
       document.getElementById("rollAttrSelect").innerHTML = `
         <option value="for">Força</option>
         <option value="vig">Vigor</option>
@@ -1779,6 +2052,29 @@
           <button class="btn sm secondary" onclick="applyStyleFromCompendium('${s.id}')">Aplicar na Ficha</button>
         </div>
       `).join("");
+
+      document.getElementById("racesCompendium").innerHTML = RACES.map((rc) => `
+        <div class="compendium-card" id="comp_race_${rc.id}">
+          <div>
+            <h3>${rc.name} <span class="pill gold">${rc.bonusLabel}</span></h3>
+            <p class="muted mt-2"><strong>Passiva:</strong> ${rc.passive}</p>
+            <p class="muted mt-2"><strong>Ativa:</strong> ${rc.active}</p>
+            <p class="muted mt-2" style="font-size:0.8rem;"><strong>Atrito:</strong> ${rc.friction}</p>
+          </div>
+          <button class="btn sm secondary" onclick="applyRaceFromCompendium('${rc.id}')">Aplicar na Ficha</button>
+        </div>
+      `).join("");
+
+      document.getElementById("lineagesCompendium").innerHTML = LINEAGES.map((ln) => `
+        <div class="compendium-card" id="comp_lineage_${ln.id}">
+          <div>
+            <h3>${ln.name} <span class="pill">${ln.benefitLabel}</span></h3>
+            <p class="muted mt-2"><strong>Habilidade:</strong> ${ln.ability}</p>
+            <p class="muted mt-2" style="font-size:0.8rem;"><strong>Risco:</strong> ${ln.risk}</p>
+          </div>
+          <button class="btn sm secondary" onclick="applyLineageFromCompendium('${ln.id}')">Aplicar na Ficha</button>
+        </div>
+      `).join("");
     }
 
     function readFormToChar() {
@@ -1789,6 +2085,8 @@
       charData.bounty = Math.max(0, Number(document.getElementById("charBounty").value) || 0);
       charData.roleId = document.getElementById("charRole").value;
       charData.styleId = document.getElementById("charStyle").value;
+      charData.raceId = document.getElementById("charRace").value;
+      charData.lineageId = document.getElementById("charLineage").value;
       charData.dream = document.getElementById("charDream").value.trim();
 
       const clampAttr = (id) => Math.max(-1, Math.min(5, Number(document.getElementById(id).value) || 0));
@@ -1829,6 +2127,8 @@
       document.getElementById("charBounty").value = charData.bounty ?? 0;
       document.getElementById("charRole").value = charData.roleId || "capitao";
       document.getElementById("charStyle").value = charData.styleId || "akuma";
+      document.getElementById("charRace").value = charData.raceId || "humano";
+      document.getElementById("charLineage").value = charData.lineageId || "filho-do-mar";
       document.getElementById("charDream").value = charData.dream || "";
 
       for (const k of ["for", "vig", "agi", "int", "sab", "pre"]) {
@@ -1942,6 +2242,21 @@
 
       const role = ROLES.find((r) => r.id === charData.roleId) || ROLES[0];
       const style = STYLES.find((s) => s.id === charData.styleId) || STYLES[0];
+      const race = RACES.find((rc) => rc.id === charData.raceId) || RACES[0];
+      const lineage = LINEAGES.find((ln) => ln.id === charData.lineageId) || LINEAGES[0];
+
+      document.getElementById("raceBonusBadge").textContent = `${race.name} • ${race.bonusLabel}`;
+      document.getElementById("lineageBonusBadge").textContent = `${lineage.name} • ${lineage.benefitLabel}`;
+      document.getElementById("raceSummaryText").textContent = `Raça: ${race.passive} ${race.active}`;
+      document.getElementById("lineageSummaryText").textContent = `Origem: ${lineage.ability} (Risco: ${lineage.risk})`;
+
+      RACES.forEach((rc) => {
+        document.getElementById("comp_race_" + rc.id)?.classList.toggle("selected", rc.id === race.id);
+      });
+      LINEAGES.forEach((ln) => {
+        document.getElementById("comp_lineage_" + ln.id)?.classList.toggle("selected", ln.id === lineage.id);
+      });
+      calcPostArcBounty();
 
       document.getElementById("roleKeySkillLabel").textContent = `Perícia Chave: +2 em ${role.keySkill}`;
       document.getElementById("roleBenefitText").textContent = role.benefit;
@@ -2026,6 +2341,60 @@
       showToast("Estilo aplicado na ficha!");
     };
 
+    window.onRaceChange = () => {
+      syncAll();
+    };
+
+    window.onLineageChange = () => {
+      syncAll();
+    };
+
+    window.applyRaceFromCompendium = (id) => {
+      document.getElementById("charRace").value = id;
+      syncAll();
+      switchTab("sheet");
+      showToast("Raça aplicada na ficha!");
+    };
+
+    window.applyLineageFromCompendium = (id) => {
+      document.getElementById("charLineage").value = id;
+      syncAll();
+      switchTab("sheet");
+      showToast("Origem/Linhagem aplicada na ficha!");
+    };
+
+    let lastCalculatedPostArcBounty = 0;
+
+    function calcPostArcBounty() {
+      const base = Number(document.getElementById("bountyBaseCheck")?.value || 0);
+      const boss = Number(document.getElementById("bountyBossSelect")?.value || 0);
+      const crime = Number(document.getElementById("bountyCrimeSelect")?.value || 0);
+      const mult = Number(document.getElementById("bountyWitnessSelect")?.value ?? 1);
+      const isCap = Boolean(document.getElementById("bountyCaptainBonus")?.checked);
+
+      let gain = (base + boss + crime) * mult;
+      if (isCap) gain = Math.round(gain * 1.2);
+      gain = Math.round(gain);
+      lastCalculatedPostArcBounty = gain;
+
+      const currentB = Number(charData?.bounty || 0);
+      const gainEl = document.getElementById("postArcGainText");
+      const totalEl = document.getElementById("postArcNewTotalText");
+      if (gainEl) gainEl.textContent = `+${fmtNum(gain)} ฿`;
+      if (totalEl) totalEl.textContent = `Nova Recompensa Estimada: ${fmtNum(currentB + gain)} ฿`;
+    }
+
+    window.calcPostArcBounty = calcPostArcBounty;
+
+    window.applyPostArcBountyToSheet = () => {
+      readFormToChar();
+      charData.bounty = (Number(charData.bounty) || 0) + lastCalculatedPostArcBounty;
+      document.getElementById("charBounty").value = charData.bounty;
+      syncAll();
+      switchTab("sheet");
+      showToast(`Recompensa atualizada para ฿ ${fmtNum(charData.bounty)}!`);
+    };
+
     window.quickBoostHaki = (type) => {
       const map = { obs: "hakiObs", arm: "hakiArm", king: "hakiKing" };
       const sel = document.getElementById(map[type]);
@@ -2100,7 +2469,6 @@
         const lista = [];
         snap.forEach((d) => {
           const data = d.data();
-          // Ignora documentos legados de campanha se não forem fichas individuais
           lista.push({ ...DEFAULT_CHAR(), ...data, id: data.id || d.id, _docId: d.id });
         });
         lista.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -2136,7 +2504,6 @@
       syncAll();
       renderPlayerSheetsMenu();
 
-      // Se houver campanha ativa, sincroniza essa ficha escolhida na campanha
       const camp = getCampanhaAtivaId();
       if (db && currentUser && camp) {
         const payload = {
@@ -2209,11 +2576,14 @@
       readFormToChar();
       const role = ROLES.find((r) => r.id === charData.roleId)?.name || "";
       const style = STYLES.find((s) => s.id === charData.styleId)?.name || "";
+      const race = RACES.find((rc) => rc.id === charData.raceId)?.name || "";
+      const lineage = LINEAGES.find((ln) => ln.id === charData.lineageId)?.name || "";
       const maxHp = 50 + charData.attrs.vig * 10;
       const maxPd = Math.max(1, 2 + charData.attrs.pre * 2);
       const txt = [
         `=== ${charData.name.toUpperCase()} ${charData.epithet ? `"${charData.epithet}"` : ""} ===`,
         `Bando: ${charData.crew || "-"} | Função: ${role} | Estilo: ${style}`,
+        `Raça: ${race} | Origem: ${lineage}`,
         `Recompensa: ฿ ${fmtNum(charData.bounty)} | Berries: ฿ ${fmtNum(charData.berries)}`,
         `PV: ${charData.currentHp}/${maxHp} | PD: ${charData.currentPd}/${maxPd} | CA: ${10 + charData.attrs.agi}`,
         `Atributos: FOR ${fmtMod(charData.attrs.for)}, VIG ${fmtMod(charData.attrs.vig)}, AGI ${fmtMod(charData.attrs.agi)}, INT ${fmtMod(charData.attrs.int)}, SAB ${fmtMod(charData.attrs.sab)}, PRE ${fmtMod(charData.attrs.pre)}`,
@@ -2569,10 +2939,8 @@
         updatedAt: Date.now()
       };
 
-      // Salva no acervo pessoal de fichas do jogador (permite ter várias fichas)
       await setDoc(doc(db, "users", alvoUid, "characters", charData.id), payload, { merge: true });
 
-      // Se houver campanha ativa, sincroniza a ficha ativa na mesa
       if (camp) {
         await setDoc(doc(db, "campanhas", camp, "fichas", alvoUid), payload, { merge: true });
       }
@@ -2633,12 +3001,13 @@
         const hpPct = Math.max(0, Math.min(100, (hpAtual / Math.max(1, maxHp)) * 100));
         const pdPct = Math.max(0, Math.min(100, (pdAtual / Math.max(1, maxPd)) * 100));
         const roleName = ROLES.find((r) => r.id === p.roleId)?.name || "Pirata";
+        const raceName = RACES.find((rc) => rc.id === p.raceId)?.name || "Humano";
 
         return `
           <div class="card gold-border" data-id="${safeId}">
             <h3>${escapeHtml(p.name || "Pirata")} <span class="pill gold">฿ ${fmtNum(safeNum(p.bounty))}</span></h3>
             <p class="muted" style="font-size:0.82rem;">
-              ${p.epithet ? `"${escapeHtml(p.epithet)}" • ` : ""}${escapeHtml(roleName)}
+              ${p.epithet ? `"${escapeHtml(p.epithet)}" • ` : ""}${escapeHtml(roleName)} • ${escapeHtml(raceName)}
               ${p.ownerEmail ? `<br><span style="font-size:0.75rem;">Player: ${escapeHtml(p.ownerEmail)}</span>` : ""}
             </p>
 
