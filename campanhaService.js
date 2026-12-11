@@ -20,12 +20,12 @@ import {
 
 // Substitua pelos dados do seu projeto no Console do Firebase caso ainda não estejam configurados
 const firebaseConfig = {
-  apiKey: "SUA_API_KEY",
-  authDomain: "SEU_PROJETO.firebaseapp.com",
-  projectId: "SEU_PROJETO",
-  storageBucket: "SEU_PROJETO.appspot.com",
-  messagingSenderId: "SEU_SENDER_ID",
-  appId: "SEU_APP_ID"
+  apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
+  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3",
+  authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
+  projectId: "one-piece-rpg-8dbd2",
+  storageBucket: "one-piece-rpg-8dbd2.appspot.com",
+  messagingSenderId: "867712919066",
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
