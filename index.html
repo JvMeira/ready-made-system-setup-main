@@ -2232,12 +2232,12 @@
       document.getElementById("statInit").textContent = fmtMod(initVal);
 
       const vals = Object.values(charData.attrs).map(Number).sort((a, b) => b - a);
-      const target = [3, 2, 1, 1, 0, -1];
+      const target = [1, 0, 0, 0, 0, -1];
       const exactMatch = vals.every((v, i) => v === target[i]);
       const attrBadge = document.getElementById("attrDistStatus");
       attrBadge.textContent = exactMatch
-        ? "Padrão Inicial Válido (+3, +2, +1, +1, 0, -1)"
-        : `Atual: ${vals.map(fmtMod).join(", ")} (Padrão: +3, +2, +1, +1, 0, -1)`;
+        ? "Padrão Inicial Válido (+1, 0, 0, 0, 0, -1)"
+        : `Atual: ${vals.map(fmtMod).join(", ")} (Padrão: +1, 0, 0, 0, 0, -1)`;
       attrBadge.className = exactMatch ? "pill" : "pill gold";
 
       const role = ROLES.find((r) => r.id === charData.roleId) || ROLES[0];
