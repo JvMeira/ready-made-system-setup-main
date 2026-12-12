@@ -415,6 +415,61 @@
       resize: vertical;
     }
 
+    /* PREVIEW & UPLOAD DE AVATAR DO PERSONAGEM */
+    .char-avatar-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      flex-wrap: wrap;
+    }
+
+    .char-avatar-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 2rem;
+    }
+
+    .char-avatar-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .roster-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-input);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.3rem;
+    }
+
+    .roster-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
     .attr-box {
       background: var(--bg-card-alt);
       border: 1px solid var(--border-subtle);
@@ -626,14 +681,48 @@
 
     .wanted-art {
       margin: 14px auto;
-      height: 185px;
+      height: 245px;
       background: #d8bc8a;
       border: 2px solid #3b2312;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wanted-art.has-photo {
+      padding: 0;
+      background: #2b1a0e;
+    }
+
+    .wanted-art img.wanted-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      filter: sepia(0.22) contrast(1.06);
+    }
+
+    .wanted-art-caption {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.74rem;
+      color: #4a2e18;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .wanted-art.has-photo .wanted-art-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 4px 8px;
+      background: rgba(243, 226, 190, 0.9);
+      border-top: 1px solid #3b2312;
+      color: #241409;
     }
 
     .wanted-epithet {
@@ -801,7 +890,7 @@
     }
 
     @media print {
-      header, .tabs, .btn, #fichasMenuCard, #gmEditingBanner, .toast {
+      header, .tabs, .btn, #fichasMenuCard, #gmEditingBanner, .toast, .no-print {
         display: none !important;
       }
       body {
@@ -925,7 +1014,7 @@
             <div id="listaCampanhasPlayer"><p class="muted">Carregando...</p></div>
           </div>
         </div>
-        <p class="muted mt-3" style="font-size:0.74rem; text-align:center;">Versão: convites-v8 • histórico compartilhado • excluir campanha • economia • bestiário & combate • banco: oprpg</p>
+        <p class="muted mt-3" style="font-size:0.74rem; text-align:center;">Versão: convites-v9 • foto no cartaz wanted • histórico compartilhado • excluir campanha • economia • bestiário & combate • banco: oprpg</p>
       </section>
 
       <!-- ABA 1: SISTEMA GERAL -->
@@ -1234,6 +1323,23 @@
           </h2>
 
           <div class="form-grid">
+            <div class="field full">
+              <label>Imagem do Personagem (Aparece no Cartaz Wanted e no Painel do Mestre)</label>
+              <div class="char-avatar-box">
+                <div class="char-avatar-thumb" id="charAvatarPreview">🏴‍☠️</div>
+                <div style="flex:1; min-width:210px; display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn sm" onclick="document.getElementById('charAvatarFileInput').click()">Enviar Foto (JPG/PNG/WebP)</button>
+                    <button type="button" class="btn sm secondary" onclick="switchTab('wanted')">Ver no Cartaz Wanted</button>
+                    <button type="button" class="btn sm danger" id="btnRemoveAvatar" style="display:none;" onclick="removeCharacterAvatar()">Remover Foto</button>
+                    <input type="file" id="charAvatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileUpload(event)" />
+                  </div>
+                  <input id="charAvatarUrl" type="url" placeholder="Ou cole o link direto da imagem (https://...)" oninput="onAvatarUrlInput(this.value)" />
+                  <span class="muted" style="font-size:0.76rem;">Imagens enviadas do aparelho são otimizadas automaticamente para sincronizar na campanha.</span>
+                </div>
+              </div>
+            </div>
+
             <div class="field">
               <label for="charName">Nome do Pirata</label>
               <input id="charName" type="text" placeholder="Ex.: Monkey D. Lucas" oninput="syncAll()" />
@@ -1881,9 +1987,9 @@
         <div class="wanted-poster">
           <div class="wanted-title">WANTED</div>
           <div class="wanted-sub">DEAD OR ALIVE • MARINHA</div>
-          <div class="wanted-art">
+          <div class="wanted-art" id="posterArtBox">
             <div style="font-size:2.4rem;">🏴‍☠️</div>
-            <div style="font-family:'Inter',sans-serif; font-size:0.78rem; color:#4a2e18; font-weight:600;" id="posterRoleBadge">
+            <div class="wanted-art-caption" id="posterRoleBadge">
               FUNÇÃO • ESTILO
             </div>
           </div>
@@ -1895,7 +2001,8 @@
             <span class="wanted-bounty" id="posterBounty">30.000.000</span>
           </div>
         </div>
-        <div class="mt-3" style="text-align:center;">
+        <div class="mt-3 no-print" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn sm" onclick="document.getElementById('charAvatarFileInput').click()">Alterar Foto do Personagem</button>
           <button type="button" class="btn sm secondary" onclick="window.print()">Imprimir / Salvar Cartaz em PDF</button>
         </div>
       </section>
@@ -2143,8 +2250,6 @@
       return () => { un1(); un2(); };
     }
 
-    // Só o Mestre. Apaga fichas, navio/economia/bestiário (meta), backups, membros e rolagens da campanha,
-    // o convite e a campanha. As fichas guardadas em cada jogador (users/{uid}/characters) são privadas e continuam com eles.
     async function excluirCampanha(campanhaId) {
       const user = auth.currentUser;
       if (!user) throw new Error("É necessário estar logado para excluir uma campanha.");
@@ -2161,7 +2266,6 @@
         throw new Error("Apenas o Mestre da campanha pode excluí-la.");
       }
 
-      // As subcoleções vão primeiro: as regras só liberam enquanto a campanha ainda existe.
       for (const sub of ["fichas", "meta", "backups", "membros", "rolagens"]) {
         const snap = await getDocs(collection(db, "campanhas", id, sub));
         for (let i = 0; i < snap.docs.length; i += 400) {
@@ -2245,6 +2349,7 @@
       epithet: "Chapéu de Palha",
       crew: "Piratas do Sol Nascente",
       bounty: 30000000,
+      avatar: "",
       raceId: "humano",
       familyId: "vontade_d",
       roleId: "capitao",
@@ -2284,8 +2389,8 @@
 
     let charData = DEFAULT_CHAR();
     let shipData = DEFAULT_SHIP();
-    let rollLogs = [];          // histórico local (quando não há campanha ativa)
-    let rollLogsNuvem = [];     // histórico compartilhado da campanha ativa
+    let rollLogs = [];
+    let rollLogsNuvem = [];
     let unsubRolagens = null;
     let currentUser = null;
     let isGmUnlocked = false;
@@ -2330,6 +2435,125 @@
       const n = Number(value);
       return Number.isFinite(n) ? n : fallback;
     }
+
+    function sanitizeAvatarSrc(src) {
+      const s = String(src || "").trim();
+      if (!s) return "";
+      if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return s;
+      if (/^https?:\/\//i.test(s)) return s;
+      return "";
+    }
+
+    function renderAvatarUI(roleName, styleName) {
+      const src = sanitizeAvatarSrc(charData.avatar);
+      const previewEl = document.getElementById("charAvatarPreview");
+      const removeBtn = document.getElementById("btnRemoveAvatar");
+      const posterArt = document.getElementById("posterArtBox");
+      const badgeText = `${roleName.toUpperCase()} • ${styleName.toUpperCase()}`;
+
+      if (previewEl) {
+        previewEl.innerHTML = src
+          ? `<img src="${escapeHtml(src)}" alt="Retrato de ${escapeHtml(charData.name || "Pirata")}" />`
+          : "🏴‍☠️";
+      }
+      if (removeBtn) {
+        removeBtn.style.display = src ? "inline-flex" : "none";
+      }
+      if (posterArt) {
+        if (src) {
+          posterArt.classList.add("has-photo");
+          posterArt.innerHTML = `
+            <img class="wanted-photo" src="${escapeHtml(src)}" alt="Cartaz de ${escapeHtml(charData.name || "Pirata")}" onerror="handlePosterImageError()" />
+            <div class="wanted-art-caption" id="posterRoleBadge">${escapeHtml(badgeText)}</div>
+          `;
+        } else {
+          posterArt.classList.remove("has-photo");
+          posterArt.innerHTML = `
+            <div style="font-size:2.4rem;">🏴‍☠️</div>
+            <div class="wanted-art-caption" id="posterRoleBadge">${escapeHtml(badgeText)}</div>
+          `;
+        }
+      }
+    }
+
+    window.handlePosterImageError = () => {
+      const posterArt = document.getElementById("posterArtBox");
+      const role = ROLES.find((r) => r.id === charData.roleId) || ROLES[0];
+      const style = STYLES.find((s) => s.id === charData.styleId) || STYLES[0];
+      if (!posterArt) return;
+      posterArt.classList.remove("has-photo");
+      posterArt.innerHTML = `
+        <div style="font-size:2.4rem;">🏴‍☠️</div>
+        <div class="wanted-art-caption" id="posterRoleBadge">${escapeHtml(`${role.name.toUpperCase()} • ${style.name.toUpperCase()}`)}</div>
+      `;
+    };
+
+    function compressImageFileToDataUrl(file, maxSide = 440, quality = 0.84) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Não foi possível ler o arquivo de imagem."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Formato de imagem inválido."));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleAvatarFileUpload = async (event) => {
+      const file = event.target?.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Selecione um arquivo de imagem (JPG, PNG ou WebP).");
+        return;
+      }
+      try {
+        const compressed = await compressImageFileToDataUrl(file, 460, 0.84);
+        charData.avatar = compressed;
+        const urlInput = document.getElementById("charAvatarUrl");
+        if (urlInput) urlInput.value = "";
+        syncAll();
+        showToast("Imagem do personagem aplicada no Cartaz Wanted!");
+      } catch (err) {
+        showToast(err.message || "Erro ao processar a imagem.");
+      }
+    };
+
+    window.onAvatarUrlInput = (val) => {
+      const clean = sanitizeAvatarSrc(val);
+      charData.avatar = clean;
+      syncAll();
+    };
+
+    window.removeCharacterAvatar = () => {
+      charData.avatar = "";
+      const urlInput = document.getElementById("charAvatarUrl");
+      if (urlInput) urlInput.value = "";
+      syncAll();
+      showToast("Imagem do personagem removida.");
+    };
 
     function traduzirErroFirestore(err) {
       const code = err?.code || "";
@@ -2456,6 +2680,12 @@
       charData.epithet = document.getElementById("charEpithet").value.trim();
       charData.crew = document.getElementById("charCrew").value.trim();
       charData.bounty = Math.max(0, Number(document.getElementById("charBounty").value) || 0);
+      const urlVal = sanitizeAvatarSrc(document.getElementById("charAvatarUrl")?.value || "");
+      if (urlVal) {
+        charData.avatar = urlVal;
+      } else {
+        charData.avatar = sanitizeAvatarSrc(charData.avatar || "");
+      }
       charData.raceId = document.getElementById("charRace").value;
       charData.familyId = document.getElementById("charFamily").value;
       charData.roleId = document.getElementById("charRole").value;
@@ -2498,6 +2728,12 @@
       document.getElementById("charEpithet").value = charData.epithet || "";
       document.getElementById("charCrew").value = charData.crew || "";
       document.getElementById("charBounty").value = charData.bounty ?? 0;
+      const savedAvatar = sanitizeAvatarSrc(charData.avatar || "");
+      charData.avatar = savedAvatar;
+      const urlInput = document.getElementById("charAvatarUrl");
+      if (urlInput) {
+        urlInput.value = savedAvatar.startsWith("http") ? savedAvatar : "";
+      }
       document.getElementById("charRace").value = charData.raceId || "humano";
       document.getElementById("charFamily").value = charData.familyId || "nenhuma";
       document.getElementById("charRole").value = charData.roleId || "capitao";
@@ -2702,7 +2938,7 @@
         opt.textContent = `${mapName[k]} (${fmtMod(charData.attrs[k])})`;
       });
 
-      document.getElementById("posterRoleBadge").textContent = `${role.name.toUpperCase()} • ${style.name.toUpperCase()}`;
+      renderAvatarUI(role.name, style.name);
       document.getElementById("posterEpithet").textContent = charData.epithet ? `"${charData.epithet.toUpperCase()}"` : '"PROCURADO"';
       document.getElementById("posterName").textContent = charData.name.toUpperCase();
       document.getElementById("posterCrew").textContent = charData.crew || "Tripulação Independente";
@@ -3316,7 +3552,6 @@
       return !!(db && currentUser && getCampanhaAtivaId() && unsubRolagens);
     }
 
-    // Registra uma rolagem: na campanha (todos veem, ao vivo) ou só neste aparelho se não há campanha ativa.
     function registrarRolagem({ tipo, resumo, total = 0, critico = false, falha = false }) {
       const autor = String(charData.name || "Pirata").slice(0, 80);
       if (historicoEmNuvem()) {
@@ -3355,13 +3590,11 @@
               : "Só neste aparelho. Entre numa campanha para compartilhar com a mesa.");
       }
 
-      // Tudo que vem da nuvem passa por escapeHtml: o nome do personagem é digitado por cada jogador.
       el.innerHTML = lista.length
         ? lista.map((l) => `<div class="log-entry ${l.critico ? "crit" : ""} ${l.falha ? "fumble" : ""}"><span class="muted" style="font-size:0.75rem;">[${escapeHtml(l.hora)}]</span> <strong>${escapeHtml(l.autor)}</strong>${l.meu ? ` <span class="muted" style="font-size:0.72rem;">(você)</span>` : ""} • ${escapeHtml(l.tipo)}: ${escapeHtml(l.resumo)}</div>`).join("")
         : `<p class="muted">Nenhuma rolagem registrada ainda.</p>`;
     }
 
-    // Só o Mestre apaga o histórico compartilhado; sem campanha, limpa só a lista local.
     window.clearRollLog = async () => {
       if (!historicoEmNuvem()) {
         rollLogs = [];
@@ -3605,7 +3838,6 @@
         (err) => console.error("Navio ao vivo:", err)
       );
 
-      // Histórico de rolagens da campanha (todos os membros veem, ao vivo)
       unsubRolagens = onSnapshot(
         query(collection(db, "campanhas", campId, "rolagens"), orderBy("criadoEm", "desc"), limit(50)),
         (snap) => {
@@ -3626,7 +3858,7 @@
         },
         (err) => {
           console.error("Histórico ao vivo:", err);
-          unsubRolagens = null;      // cai para o histórico local
+          unsubRolagens = null;
           rollLogsNuvem = [];
           renderLogs();
         }
@@ -3764,6 +3996,7 @@
       nova.name = "Novo Pirata";
       nova.epithet = "";
       nova.bounty = 0;
+      nova.avatar = "";
       nova.currentHp = 50 + nova.attrs.vig * 10;
       nova.currentPd = Math.max(1, 2 + nova.attrs.pre * 2);
       return nova;
@@ -3920,7 +4153,6 @@
       });
     }
 
-    // Exclusão com confirmação digitada: o Mestre precisa escrever o nome da campanha.
     async function excluirCampanhaComConfirmacao(id, nome) {
       const digitado = window.prompt(
         `Excluir a campanha "${nome}" para TODOS?\n\nIsso apaga as fichas do bando, o navio, a economia, o bestiário, o histórico de rolagens e o convite. As fichas guardadas por cada jogador continuam com eles. Não dá para desfazer.\n\nPara confirmar, digite o nome da campanha:`
@@ -3935,7 +4167,6 @@
       try {
         showToast("Excluindo campanha...");
         if (eraAtiva) {
-          // para os ouvintes antes de apagar, para não aparecerem erros de permissão
           pararMesaTempoReal();
           if (unsubscribeRoster) { unsubscribeRoster(); unsubscribeRoster = null; }
         }
@@ -3960,7 +4191,6 @@
       }
     }
 
-    // Se a campanha aberta deixou de existir (o Mestre excluiu), limpa a mesa neste aparelho.
     function verificarCampanhaAtivaAindaExiste(comoMestre, comoPlayer) {
       const ativa = localStorage.getItem("campanhaAtivaId");
       if (!ativa) return;
@@ -4168,14 +4398,22 @@
         const pdPct = Math.max(0, Math.min(100, (pdAtual / Math.max(1, maxPd)) * 100));
         const roleName = ROLES.find((r) => r.id === p.roleId)?.name || "Pirata";
         const raceName = RACES.find((r) => r.id === p.raceId)?.name || "Humano";
+        const avatarSrc = sanitizeAvatarSrc(p.avatar);
 
         return `
           <div class="card gold-border" data-id="${safeId}">
-            <h3>${escapeHtml(p.name || "Pirata")} <span class="pill gold">฿ ${fmtNum(safeNum(p.bounty))}</span></h3>
-            <p class="muted" style="font-size:0.82rem;">
-              ${p.epithet ? `"${escapeHtml(p.epithet)}" • ` : ""}${escapeHtml(roleName)} • ${escapeHtml(raceName)}
-              ${p.ownerEmail ? `<br><span style="font-size:0.75rem;">Player: ${escapeHtml(p.ownerEmail)}</span>` : ""}
-            </p>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+              <div class="roster-avatar">
+                ${avatarSrc ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(p.name || "Pirata")}" />` : "🏴‍☠️"}
+              </div>
+              <div style="min-width:0; flex:1;">
+                <h3 style="margin-bottom:2px;">${escapeHtml(p.name || "Pirata")} <span class="pill gold">฿ ${fmtNum(safeNum(p.bounty))}</span></h3>
+                <p class="muted" style="font-size:0.8rem;">
+                  ${p.epithet ? `"${escapeHtml(p.epithet)}" • ` : ""}${escapeHtml(roleName)} • ${escapeHtml(raceName)}
+                  ${p.ownerEmail ? `<br><span style="font-size:0.74rem;">Player: ${escapeHtml(p.ownerEmail)}</span>` : ""}
+                </p>
+              </div>
+            </div>
 
             <div class="mt-3">
               <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
@@ -4702,83 +4940,47 @@
         combatants,
         activeTurnIndex,
         combatRound,
-        combatLogs,
-        updatedBy: currentUser?.uid || "",
-        updatedAt: Date.now()
+        combatLogs: combatLogs.slice(0, 40)
       };
-      localStorage.setItem("op_rpg_combat_local", JSON.stringify(state));
-      const campId = getCampanhaAtivaId();
-      if (db && currentUser && campId && isGmUnlocked) {
-        setDoc(doc(db, "campanhas", campId, "meta", "combat"), state, { merge: true }).catch((err) => {
-          console.error("Erro ao sincronizar combate:", err);
-        });
-      }
+      localStorage.setItem("op_rpg_combat_state", JSON.stringify(state));
     }
 
     function loadCombatLocal() {
-      const raw = localStorage.getItem("op_rpg_combat_local");
-      if (!raw) {
-        readFormToChar();
-        const maxHp = 50 + (charData.attrs.vig * 10);
-        combatants = [
-          {
-            id: "cmb_player_main",
-            name: charData.name || "Pirata",
-            side: "ally",
-            hp: charData.currentHp ?? maxHp,
-            maxHp,
-            ca: 10 + charData.attrs.agi,
-            initMod: charData.attrs.agi + (charData.haki?.obs >= 1 ? 2 : 0),
-            initRoll: 10 + charData.attrs.agi,
-            atkBonus: Math.max(charData.attrs.for, charData.attrs.agi),
-            dmgExpr: `1d8${fmtMod(Math.max(charData.attrs.for, charData.attrs.agi))}`
-          },
-          {
-            id: "cmb_marine_01",
-            name: "Oficial da Marinha",
-            side: "enemy",
-            hp: 45,
-            maxHp: 45,
-            ca: 13,
-            initMod: 1,
-            initRoll: 11,
-            atkBonus: 3,
-            dmgExpr: "1d8+2"
-          }
-        ];
-        activeTurnIndex = 0;
-        combatRound = 1;
-        combatLogs = [];
-        return;
-      }
       try {
+        const raw = localStorage.getItem("op_rpg_combat_state");
+        if (!raw) return;
         const parsed = JSON.parse(raw);
         combatants = Array.isArray(parsed.combatants) ? parsed.combatants : [];
-        activeTurnIndex = safeNum(parsed.activeTurnIndex, 0);
-        combatRound = Math.max(1, safeNum(parsed.combatRound, 1));
+        activeTurnIndex = Number(parsed.activeTurnIndex) || 0;
+        combatRound = Math.max(1, Number(parsed.combatRound) || 1);
         combatLogs = Array.isArray(parsed.combatLogs) ? parsed.combatLogs : [];
       } catch {
         combatants = [];
       }
     }
 
-    function pushCombatLog(text, isCrit = false, isFumble = false) {
+    function pushCombatLog(htmlText, isCrit = false, isFumble = false) {
       combatLogs.unshift({
-        text,
+        htmlText,
         isCrit,
         isFumble,
         time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
       });
       combatLogs = combatLogs.slice(0, 40);
       saveCombatLocal();
-      renderCombatLogs();
+      renderCombatLog();
     }
 
-    function renderCombatLogs() {
+    function renderCombatLog() {
       const el = document.getElementById("combatLogList");
       if (!el) return;
       el.innerHTML = combatLogs.length
-        ? combatLogs.map((l) => `<div class="log-entry ${l.isCrit ? "crit" : ""} ${l.isFumble ? "fumble" : ""}"><span class="muted" style="font-size:0.75rem;">[${l.time}]</span> ${l.text}</div>`).join("")
+        ? combatLogs
+            .map(
+              (l) =>
+                `<div class="log-entry ${l.isCrit ? "crit" : ""} ${l.isFumble ? "fumble" : ""}"><span class="muted" style="font-size:0.75rem;">[R${combatRound} • ${l.time}]</span> ${l.htmlText}</div>`
+            )
+            .join("")
         : `<p class="muted">Nenhuma ação de combate registrada ainda.</p>`;
     }
 
@@ -4786,19 +4988,20 @@
       if (!ensureGmCombatAccess()) return;
       combatLogs = [];
       saveCombatLocal();
-      renderCombatLogs();
+      renderCombatLog();
     };
 
-    function parseAndRollDiceExpr(expr = "1d8+2") {
-      const clean = String(expr).replace(/\s+/g, "").toLowerCase();
+    function parseDiceExpression(expr, isCrit = false) {
+      const clean = String(expr || "1d8").replace(/\s+/g, "").toLowerCase();
       const match = clean.match(/^(\d+)d(\d+)([+-]\d+)?$/);
       if (!match) {
-        const flat = Number(clean);
-        return { total: Number.isFinite(flat) ? flat : 4, rolls: [], mod: 0, label: expr };
+        const flat = Number(clean) || 5;
+        return { total: flat, detail: `${flat}` };
       }
-      const count = Math.max(1, Math.min(20, Number(match[1])));
+      const baseCount = Math.max(1, Math.min(20, Number(match[1])));
       const sides = Math.max(2, Math.min(100, Number(match[2])));
       const mod = Number(match[3] || 0);
+      const count = isCrit ? baseCount * 2 : baseCount;
       const rolls = [];
       let sum = 0;
       for (let i = 0; i < count; i++) {
@@ -4806,83 +5009,99 @@
         rolls.push(r);
         sum += r;
       }
-      return { total: Math.max(1, sum + mod), rolls, mod, label: `${count}d${sides}${fmtMod(mod)}` };
+      const total = Math.max(0, sum + mod);
+      const modStr = mod !== 0 ? (mod > 0 ? `+${mod}` : `${mod}`) : "";
+      return {
+        total,
+        detail: `${count}d${sides}[${rolls.join("+")}]${modStr}`
+      };
     }
 
     function renderCombatTracker() {
       const listEl = document.getElementById("combatTrackerList");
       const roundEl = document.getElementById("combatRoundNum");
-      if (roundEl) roundEl.textContent = String(combatRound);
       if (!listEl) return;
+      if (roundEl) roundEl.textContent = combatRound;
 
       if (!combatants.length) {
-        listEl.innerHTML = `<p class="muted">Nenhum combatente na cena. Adicione inimigos ou puxe o bando da campanha.</p>`;
+        listEl.innerHTML = `<p class="muted">Nenhum combatente na cena. Adicione inimigos acima ou clique em <strong>Puxar Bando da Campanha</strong>.</p>`;
+        renderCombatLog();
         return;
       }
 
       if (activeTurnIndex >= combatants.length) activeTurnIndex = 0;
 
-      listEl.innerHTML = combatants.map((c, idx) => {
-        const isTurn = idx === activeTurnIndex;
-        const pct = Math.max(0, Math.min(100, (c.hp / Math.max(1, c.maxHp)) * 100));
-        const targets = combatants.filter((_, j) => j !== idx);
+      listEl.innerHTML = combatants
+        .map((c, idx) => {
+          const isCurrent = idx === activeTurnIndex;
+          const hpPct = Math.max(0, Math.min(100, (c.hp / Math.max(1, c.maxHp)) * 100));
+          const otherTargets = combatants.filter((t) => t.id !== c.id);
+          const targetOptions = otherTargets.length
+            ? otherTargets
+                .map(
+                  (t) =>
+                    `<option value="${escapeHtml(t.id)}" ${t.side !== c.side ? "selected" : ""}>${escapeHtml(t.name)} (CA ${t.ca} • ${t.hp} PV)</option>`
+                )
+                .join("")
+            : `<option value="">Sem outro alvo</option>`;
 
-        return `
-          <div class="combatant-card ${c.side === "enemy" ? "enemy" : "ally"} ${isTurn ? "active-turn" : ""}">
-            <div class="combatant-top">
+          return `
+            <div class="combatant-card ${c.side === "enemy" ? "enemy" : "ally"} ${isCurrent ? "active-turn" : ""}">
+              <div class="combatant-top">
+                <div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    ${isCurrent ? `<span class="pill gold">TURNO ATUAL</span>` : ""}
+                    <span class="pill ${c.side === "enemy" ? "crimson" : ""}">${c.side === "enemy" ? "Inimigo" : "Aliado"}</span>
+                    <strong>${escapeHtml(c.name)}</strong>
+                  </div>
+                  <div class="muted" style="font-size:0.78rem; margin-top:4px;">
+                    CA: <strong>${c.ca}</strong> • Ataque: <code class="inline">1d20${fmtMod(c.atkBonus)}</code> • Dano: <code class="inline">${escapeHtml(c.dmgExpr)}</code>
+                  </div>
+                </div>
+                <div class="init-badge" title="Iniciativa total (Mod ${fmtMod(c.initMod)})">
+                  INIT ${c.initRoll}
+                </div>
+              </div>
+
               <div>
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <strong>${escapeHtml(c.name)}</strong>
-                  <span class="pill ${c.side === "enemy" ? "crimson" : ""}">${c.side === "enemy" ? "Inimigo" : "Aliado"}</span>
-                  ${c.hp <= 0 ? `<span class="pill crimson">Nocauteado</span>` : ""}
-                  ${isTurn ? `<span class="pill gold">Turno Atual</span>` : ""}
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                  <span>PV: <strong>${c.hp} / ${c.maxHp}</strong> ${c.hp <= 0 ? "• NOCAUTEADO" : ""}</span>
+                  <div style="display:flex; gap:4px;">
+                    <button class="btn sm secondary" onclick="adjustCombatantHp('${escapeHtml(c.id)}', -10)">-10</button>
+                    <button class="btn sm secondary" onclick="adjustCombatantHp('${escapeHtml(c.id)}', -5)">-5</button>
+                    <button class="btn sm secondary" onclick="adjustCombatantHp('${escapeHtml(c.id)}', 5)">+5</button>
+                    <button class="btn sm secondary" onclick="adjustCombatantHp('${escapeHtml(c.id)}', 10)">+10</button>
+                  </div>
                 </div>
-                <div class="muted mt-2" style="font-size:0.8rem;">
-                  CA: <strong class="mono">${c.ca}</strong> • Ataque: <strong class="mono">1d20${fmtMod(c.atkBonus)}</strong> • Dano: <strong class="mono">${escapeHtml(c.dmgExpr)}</strong>
-                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${hpPct}%"></div></div>
               </div>
-              <div class="init-badge">Init ${c.initRoll}</div>
-            </div>
 
-            <div>
-              <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
-                <span>PV</span>
-                <span class="mono">${c.hp} / ${c.maxHp}</span>
-              </div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-            </div>
-
-            ${targets.length ? `
-              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <select id="atk_target_${escapeHtml(c.id)}" style="flex:1; min-width:160px; padding:7px 10px; font-size:0.82rem;">
-                  ${targets.map((t) => `<option value="${escapeHtml(t.id)}">Alvo: ${escapeHtml(t.name)} (CA ${t.ca})</option>`).join("")}
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <select id="target_sel_${escapeHtml(c.id)}" style="flex:1; min-width:160px; padding:6px 8px; font-size:0.8rem;">
+                  ${targetOptions}
                 </select>
-                <button class="btn sm" onclick="combatAttackTarget('${escapeHtml(c.id)}')">Atacar Alvo</button>
+                <button class="btn sm" onclick="executeCombatAttack('${escapeHtml(c.id)}')">Atacar Alvo</button>
+                <button class="btn sm danger" onclick="removeCombatant('${escapeHtml(c.id)}')">Remover</button>
               </div>
-            ` : ""}
-
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <button class="btn sm secondary" onclick="combatAdjustHp('${escapeHtml(c.id)}', -10)">-10 PV</button>
-              <button class="btn sm secondary" onclick="combatAdjustHp('${escapeHtml(c.id)}', -5)">-5 PV</button>
-              <button class="btn sm secondary" onclick="combatAdjustHp('${escapeHtml(c.id)}', 10)">+10 PV</button>
-              <button class="btn sm secondary" onclick="combatRollSingleInit('${escapeHtml(c.id)}')">Rolar Init</button>
-              <button class="btn sm danger" onclick="removeCombatant('${escapeHtml(c.id)}')">Remover</button>
             </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        })
+        .join("");
+
+      renderCombatLog();
     }
 
     window.addCombatantFromForm = () => {
       if (!ensureGmCombatAccess()) return;
-      const name = document.getElementById("enemyNameInput").value.trim() || "Combatente Sem Nome";
+      const name = document.getElementById("enemyNameInput").value.trim() || "Inimigo";
       const side = document.getElementById("enemySideSelect").value || "enemy";
       const maxHp = Math.max(1, Number(document.getElementById("enemyHpInput").value) || 50);
       const ca = Math.max(1, Number(document.getElementById("enemyCaInput").value) || 12);
       const initMod = Number(document.getElementById("enemyInitModInput").value) || 0;
       const atkBonus = Number(document.getElementById("enemyAtkBonusInput").value) || 0;
       const dmgExpr = document.getElementById("enemyDmgExprInput").value.trim() || "1d8+2";
-      const initRoll = Math.floor(Math.random() * 20) + 1 + initMod;
+      const d20 = Math.floor(Math.random() * 20) + 1;
+      const initRoll = d20 + initMod;
 
       combatants.push({
         id: "cmb_" + Math.random().toString(36).slice(2, 9),
@@ -4905,32 +5124,67 @@
       showToast(`${name} adicionado ao combate!`);
     };
 
+    window.importPartyToCombat = () => {
+      if (!ensureGmCombatAccess()) return;
+      const roster = window._gmRosterCache || [];
+      if (!roster.length) {
+        showToast("Nenhuma ficha carregada na campanha para importar.");
+        return;
+      }
+
+      let addedCount = 0;
+      for (const p of roster) {
+        const pid = p.playerId || p.ownerUid || p.id || p.name;
+        if (combatants.some((c) => c.sourcePlayerId === pid)) continue;
+
+        const agi = safeNum(p.attrs?.agi);
+        const vig = safeNum(p.attrs?.vig);
+        const forAttr = safeNum(p.attrs?.for);
+        const bestAtk = Math.max(agi, forAttr);
+        const obsBonus = safeNum(p.haki?.obs) >= 1 ? 2 : 0;
+        const initMod = agi + obsBonus;
+        const raceHpBonus = p.raceId === "gigante" ? 25 : 0;
+        const maxHp = 50 + vig * 10 + raceHpBonus;
+        const curHp = safeNum(p.currentHp, maxHp);
+        const ca = 10 + agi;
+        const d20 = Math.floor(Math.random() * 20) + 1;
+
+        combatants.push({
+          id: "cmb_pc_" + Math.random().toString(36).slice(2, 9),
+          sourcePlayerId: pid,
+          name: p.name || "Pirata",
+          side: "ally",
+          hp: curHp,
+          maxHp,
+          ca,
+          initMod,
+          initRoll: d20 + initMod,
+          atkBonus: bestAtk + 2,
+          dmgExpr: `1d8${fmtMod(bestAtk)}`
+        });
+        addedCount++;
+      }
+
+      combatants.sort((a, b) => b.initRoll - a.initRoll);
+      saveCombatLocal();
+      renderCombatTracker();
+      showToast(addedCount > 0 ? `${addedCount} membro(s) do bando importados!` : "Todo o bando já está no combate.");
+    };
+
     window.rollAllInitiatives = () => {
       if (!ensureGmCombatAccess()) return;
-      combatants = combatants.map((c) => {
+      if (!combatants.length) return;
+      combatants.forEach((c) => {
         const d20 = Math.floor(Math.random() * 20) + 1;
-        return { ...c, initRoll: d20 + (c.initMod || 0) };
+        c.initRoll = d20 + (c.initMod || 0);
       });
       combatants.sort((a, b) => b.initRoll - a.initRoll);
       activeTurnIndex = 0;
       combatRound = 1;
       saveCombatLocal();
       renderCombatTracker();
-      pushCombatLog("Iniciativas roladas e ordem de turnos definida para a <strong>Rodada 1</strong>.");
+      pushCombatLog(`<strong>Iniciativas roladas!</strong> Ordem de turno reorganizada.`);
       showToast("Iniciativas roladas!");
-    };
-
-    window.combatRollSingleInit = (id) => {
-      if (!ensureGmCombatAccess()) return;
-      const c = combatants.find((x) => x.id === id);
-      if (!c) return;
-      const d20 = Math.floor(Math.random() * 20) + 1;
-      c.initRoll = d20 + (c.initMod || 0);
-      combatants.sort((a, b) => b.initRoll - a.initRoll);
-      activeTurnIndex = 0;
-      saveCombatLocal();
-      renderCombatTracker();
-      pushCombatLog(`<strong>${escapeHtml(c.name)}</strong> rolou Iniciativa: 1d20(${d20}) ${fmtMod(c.initMod)} = <strong>${c.initRoll}</strong>.`);
     };
 
     window.nextCombatTurn = () => {
@@ -4940,13 +5194,13 @@
       if (activeTurnIndex >= combatants.length) {
         activeTurnIndex = 0;
         combatRound += 1;
-        pushCombatLog(`<strong>Nova Rodada ${combatRound}</strong> iniciada!`);
+        pushCombatLog(`<strong>Início da Rodada ${combatRound}!</strong>`);
       }
       saveCombatLocal();
       renderCombatTracker();
     };
 
-    window.combatAdjustHp = (id, delta) => {
+    window.adjustCombatantHp = (id, delta) => {
       if (!ensureGmCombatAccess()) return;
       const c = combatants.find((x) => x.id === id);
       if (!c) return;
@@ -4963,91 +5217,6 @@
       renderCombatTracker();
     };
 
-    window.combatAttackTarget = (attackerId) => {
-      if (!ensureGmCombatAccess()) return;
-      const attacker = combatants.find((x) => x.id === attackerId);
-      const sel = document.getElementById("atk_target_" + attackerId);
-      const defender = combatants.find((x) => x.id === sel?.value);
-      if (!attacker || !defender) return;
-
-      const d20 = Math.floor(Math.random() * 20) + 1;
-      const atkTotal = d20 + (attacker.atkBonus || 0);
-      const isCrit = d20 === 20;
-      const isFumble = d20 === 1;
-      const hit = isCrit || (!isFumble && atkTotal >= defender.ca);
-
-      if (!hit) {
-        pushCombatLog(
-          `<strong>${escapeHtml(attacker.name)}</strong> atacou <strong>${escapeHtml(defender.name)}</strong> (CA ${defender.ca}): 1d20(${d20}) ${fmtMod(attacker.atkBonus)} = <strong>${atkTotal}</strong> — <strong>ERROU!</strong>`,
-          false,
-          isFumble
-        );
-        return;
-      }
-
-      const dmgRoll = parseAndRollDiceExpr(attacker.dmgExpr);
-      const finalDmg = isCrit ? dmgRoll.total * 2 : dmgRoll.total;
-      defender.hp = Math.max(0, defender.hp - finalDmg);
-      saveCombatLocal();
-      renderCombatTracker();
-
-      pushCombatLog(
-        `<strong>${escapeHtml(attacker.name)}</strong> acertou <strong>${escapeHtml(defender.name)}</strong> (CA ${defender.ca}) com <strong>${atkTotal}</strong> e causou <strong>${finalDmg} de dano</strong> (${dmgRoll.label}${isCrit ? " • CRÍTICO 2x" : ""})!`,
-        isCrit,
-        false
-      );
-    };
-
-    window.importPartyToCombat = () => {
-      if (!ensureGmCombatAccess()) return;
-      const roster = window._gmRosterCache || [];
-      if (!roster.length) {
-        readFormToChar();
-        const maxHp = 50 + (charData.attrs.vig * 10) + (charData.raceId === "gigante" ? 25 : 0);
-        const exists = combatants.some((c) => c.name === charData.name);
-        if (!exists) {
-          combatants.push({
-            id: "cmb_" + Math.random().toString(36).slice(2, 9),
-            name: charData.name,
-            side: "ally",
-            hp: charData.currentHp ?? maxHp,
-            maxHp,
-            ca: 10 + charData.attrs.agi,
-            initMod: charData.attrs.agi + (charData.haki?.obs >= 1 ? 2 : 0),
-            initRoll: 10 + charData.attrs.agi,
-            atkBonus: Math.max(charData.attrs.for, charData.attrs.agi),
-            dmgExpr: `1d8${fmtMod(Math.max(charData.attrs.for, charData.attrs.agi))}`
-          });
-        }
-      } else {
-        for (const p of roster) {
-          const already = combatants.some((c) => c.sourcePlayerId === (p.playerId || p.id));
-          if (already) continue;
-          const vig = safeNum(p.attrs?.vig);
-          const agi = safeNum(p.attrs?.agi);
-          const fr = safeNum(p.attrs?.for);
-          const maxHp = 50 + (vig * 10) + (p.raceId === "gigante" ? 25 : 0);
-          const bestAtk = Math.max(fr, agi);
-          combatants.push({
-            id: "cmb_" + Math.random().toString(36).slice(2, 9),
-            sourcePlayerId: p.playerId || p.id,
-            name: p.name || "Pirata",
-            side: "ally",
-            hp: safeNum(p.currentHp, maxHp),
-            maxHp,
-            ca: 10 + agi,
-            initMod: agi + (safeNum(p.haki?.obs) >= 1 ? 2 : 0),
-            initRoll: 10 + agi,
-            atkBonus: bestAtk,
-            dmgExpr: `1d8${fmtMod(bestAtk)}`
-          });
-        }
-      }
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast("Bando importado para o combate!");
-    };
-
     window.resetCombatTracker = () => {
       if (!ensureGmCombatAccess()) return;
       combatants = [];
@@ -5058,8 +5227,51 @@
       showToast("Combate limpo.");
     };
 
-    // Boot
+    window.executeCombatAttack = (attackerId) => {
+      if (!ensureGmCombatAccess()) return;
+      const attacker = combatants.find((x) => x.id === attackerId);
+      if (!attacker) return;
+      const sel = document.getElementById("target_sel_" + attackerId);
+      const targetId = sel?.value;
+      const target = combatants.find((x) => x.id === targetId);
+      if (!target) {
+        showToast("Adicione outro combatente para selecionar um alvo.");
+        return;
+      }
+
+      const d20 = Math.floor(Math.random() * 20) + 1;
+      const totalAtk = d20 + (attacker.atkBonus || 0);
+      const isCrit = d20 === 20;
+      const isFumble = d20 === 1;
+      const hit = !isFumble && (isCrit || totalAtk >= target.ca);
+
+      if (!hit) {
+        pushCombatLog(
+          `<strong>${escapeHtml(attacker.name)}</strong> atacou <strong>${escapeHtml(target.name)}</strong>: 1d20(${d20})${fmtMod(attacker.atkBonus)} = <strong>${totalAtk}</strong> vs CA ${target.ca} → <strong>ERROU!</strong>`,
+          false,
+          isFumble
+        );
+        return;
+      }
+
+      const dmgRes = parseDiceExpression(attacker.dmgExpr, isCrit);
+      target.hp = Math.max(0, target.hp - dmgRes.total);
+      saveCombatLocal();
+      renderCombatTracker();
+
+      pushCombatLog(
+        `<strong>${escapeHtml(attacker.name)}</strong> acertou <strong>${escapeHtml(target.name)}</strong> (1d20=${d20} → <strong>${totalAtk}</strong> vs CA ${target.ca}${isCrit ? " • CRÍTICO!" : ""}) causando <strong>${dmgRes.total} de dano</strong> (${dmgRes.detail}). ${target.name}: <strong>${target.hp}/${target.maxHp} PV</strong>.`,
+        isCrit,
+        false
+      );
+    };
+
+    // Inicialização
     initSelectors();
+    loadCustomBestiary();
+    loadCombatLocal();
+    loadEconomyLocal();
+
     const localCharRaw = localStorage.getItem("op_rpg_char_local");
     if (localCharRaw) {
       try { charData = { ...DEFAULT_CHAR(), ...JSON.parse(localCharRaw) }; } catch {}
@@ -5068,40 +5280,48 @@
     if (localShipRaw) {
       try { shipData = { ...DEFAULT_SHIP(), ...JSON.parse(localShipRaw) }; } catch {}
     }
+
     writeCharToForm();
     writeShipToForm();
     syncAll();
     syncShip();
-    renderLogs();
-    loadEconomyLocal();
     renderEconomyUI();
-    loadCustomBestiary();
-    renderBestiary();
-    loadCombatLocal();
-    renderCombatTracker();
-    renderCombatLogs();
 
     observarUsuario(async (user) => {
-      currentUser = user;
-      if (user) {
-        document.getElementById("tela-login").style.display = "none";
-        document.getElementById("app-autenticado").style.display = "block";
-        updateAuthPill();
-        const listas = await renderizarCampanhas();
-        if (unsubCampanhas) unsubCampanhas();
-        unsubCampanhas = observarMinhasCampanhas(
-          ({ comoMestre, comoPlayer }) => {
-            desenharListasCampanhas(comoMestre, comoPlayer);
-            verificarCampanhaAtivaAindaExiste(comoMestre, comoPlayer);
-          },
-          (err) => console.error("Campanhas ao vivo:", err)
-        );
-        await restaurarSessaoDaCampanha(user, listas);
-      } else {
+      const telaLogin = document.getElementById("tela-login");
+      const appAutenticado = document.getElementById("app-autenticado");
+
+      if (!user) {
         pararTudoTempoReal();
-        document.getElementById("tela-login").style.display = "flex";
-        document.getElementById("app-autenticado").style.display = "none";
+        currentUser = null;
+        telaLogin.style.display = "flex";
+        appAutenticado.style.display = "none";
+        return;
       }
+
+      currentUser = user;
+      telaLogin.style.display = "none";
+      appAutenticado.style.display = "block";
+      updateAuthPill();
+
+      const listas = await renderizarCampanhas();
+      if (currentUser?.uid !== user.uid) return;
+      await restaurarSessaoDaCampanha(user, listas);
+      if (currentUser?.uid !== user.uid) return;
+
+      if (unsubCampanhas) unsubCampanhas();
+      let primeiroSnapshot = true;
+      unsubCampanhas = observarMinhasCampanhas(
+        ({ comoMestre, comoPlayer }) => {
+          desenharListasCampanhas(comoMestre, comoPlayer);
+          if (primeiroSnapshot) {
+            primeiroSnapshot = false;
+            return;
+          }
+          verificarCampanhaAtivaAindaExiste(comoMestre, comoPlayer);
+        },
+        (err) => console.error("Campanhas ao vivo:", err)
+      );
     });
   </script>
 </body>
