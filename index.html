@@ -852,7 +852,6 @@
             <button class="tab-btn" data-tab="overview">Sistema Geral</button>
             <button class="tab-btn" data-tab="roles">Funções & Estilos</button>
             <button class="tab-btn" data-tab="races">Raças & Famílias</button>
-            <button class="tab-btn" data-tab="combat">Combate</button>
             <button class="tab-btn" data-tab="powers">Akuma & Haki</button>
             <button class="tab-btn" data-tab="ship">Navio</button>
             <button class="tab-btn" data-tab="gm">Painel do Mestre</button>
@@ -1513,13 +1512,11 @@
         </div>
 
         <div class="grid-3 mt-4" id="gmRosterGrid"></div>
-      </section>
-
       <!-- ABA COMBATE (TURNOS, INICIATIVA & ATAQUES) -->
-      <section id="tab-combat" class="tab-panel">
+      <div id="gmCombatSection" class="mt-4">
         <div class="card gold-border">
           <h2>
-            <span>Controle de Combate • Rodada <span class="mono" id="combatRoundNum">1</span></span>
+            <span>Controle de Combate (Exclusivo do Mestre) • Rodada <span class="mono" id="combatRoundNum">1</span></span>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
               <button class="btn sm" onclick="rollAllInitiatives()">Rolar Iniciativas (1d20)</button>
               <button class="btn sm secondary" onclick="nextCombatTurn()">Próximo Turno</button>
@@ -1580,6 +1577,8 @@
             <div class="log-list" id="combatLogList"></div>
           </div>
         </div>
+      </div>
+
       </section>
 
       <!-- ABA 7: ROLADOR & ARCOS -->
@@ -3728,19 +3727,35 @@
       }
     });
 
-    // ===== MOTOR DE COMBATE (TURNOS, INICIATIVA & ATAQUES) =====
+    // ===== MOTOR DE COMBATE (EXCLUSIVO DO MESTRE) =====
+    function ensureGmCombatAccess() {
+      if (!isGmUnlocked) {
+        showToast("Apenas o Mestre pode controlar o combate.");
+        return false;
+      }
+      return true;
+    }
     let combatants = [];
     let activeTurnIndex = 0;
     let combatRound = 1;
     let combatLogs = [];
 
     function saveCombatLocal() {
-      localStorage.setItem("op_rpg_combat_local", JSON.stringify({
+      const state = {
         combatants,
         activeTurnIndex,
         combatRound,
-        combatLogs
-      }));
+        combatLogs,
+        updatedBy: currentUser?.uid || "",
+        updatedAt: Date.now()
+      };
+      localStorage.setItem("op_rpg_combat_local", JSON.stringify(state));
+      const campId = getCampanhaAtivaId();
+      if (db && currentUser && campId && isGmUnlocked) {
+        setDoc(doc(db, "campanhas", campId, "meta", "combat"), state, { merge: true }).catch((err) => {
+          console.error("Erro ao sincronizar combate:", err);
+        });
+      }
     }
 
     function loadCombatLocal() {
@@ -3813,6 +3828,7 @@
     }
 
     window.clearCombatLog = () => {
+      if (!ensureGmCombatAccess()) return;
       combatLogs = [];
       saveCombatLocal();
       renderCombatLogs();
@@ -3905,6 +3921,7 @@
     }
 
     window.addCombatantFromForm = () => {
+      if (!ensureGmCombatAccess()) return;
       const name = document.getElementById("enemyNameInput").value.trim() || "Combatente Sem Nome";
       const side = document.getElementById("enemySideSelect").value || "enemy";
       const maxHp = Math.max(1, Number(document.getElementById("enemyHpInput").value) || 50);
@@ -3936,6 +3953,7 @@
     };
 
     window.rollAllInitiatives = () => {
+      if (!ensureGmCombatAccess()) return;
       combatants = combatants.map((c) => {
         const d20 = Math.floor(Math.random() * 20) + 1;
         return { ...c, initRoll: d20 + (c.initMod || 0) };
@@ -3950,6 +3968,7 @@
     };
 
     window.combatRollSingleInit = (id) => {
+      if (!ensureGmCombatAccess()) return;
       const c = combatants.find((x) => x.id === id);
       if (!c) return;
       const d20 = Math.floor(Math.random() * 20) + 1;
@@ -3962,6 +3981,7 @@
     };
 
     window.nextCombatTurn = () => {
+      if (!ensureGmCombatAccess()) return;
       if (!combatants.length) return;
       activeTurnIndex += 1;
       if (activeTurnIndex >= combatants.length) {
@@ -3974,6 +3994,7 @@
     };
 
     window.combatAdjustHp = (id, delta) => {
+      if (!ensureGmCombatAccess()) return;
       const c = combatants.find((x) => x.id === id);
       if (!c) return;
       c.hp = Math.max(0, Math.min(c.maxHp, c.hp + delta));
@@ -3982,6 +4003,7 @@
     };
 
     window.removeCombatant = (id) => {
+      if (!ensureGmCombatAccess()) return;
       combatants = combatants.filter((x) => x.id !== id);
       if (activeTurnIndex >= combatants.length) activeTurnIndex = 0;
       saveCombatLocal();
@@ -3989,6 +4011,7 @@
     };
 
     window.combatAttackTarget = (attackerId) => {
+      if (!ensureGmCombatAccess()) return;
       const attacker = combatants.find((x) => x.id === attackerId);
       const sel = document.getElementById("atk_target_" + attackerId);
       const defender = combatants.find((x) => x.id === sel?.value);
@@ -4023,6 +4046,7 @@
     };
 
     window.importPartyToCombat = () => {
+      if (!ensureGmCombatAccess()) return;
       const roster = window._gmRosterCache || [];
       if (!roster.length) {
         readFormToChar();
@@ -4072,6 +4096,7 @@
     };
 
     window.resetCombatTracker = () => {
+      if (!ensureGmCombatAccess()) return;
       combatants = [];
       activeTurnIndex = 0;
       combatRound = 1;
