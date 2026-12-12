@@ -316,7 +316,7 @@ export async function excluirCampanha(campanhaId) {
   }
 
   // As subcoleções vão primeiro: as regras só liberam enquanto a campanha ainda existe.
-  for (const sub of ["fichas", "meta", "backups", "membros"]) {
+  for (const sub of ["fichas", "meta", "backups", "membros", "rolagens"]) {
     const snap = await getDocs(collection(db, "campanhas", id, sub));
     for (let i = 0; i < snap.docs.length; i += 400) {
       const batch = writeBatch(db);
