@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Piece RPG - Mesa & Economia</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0b1120;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #111827;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    input, select, button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 14px;
+    }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>One Piece RPG</strong>
+      <div id="status-sessao" style="font-size:12px;color:var(--muted);">Verificando autenticação...</div>
+    </div>
+    <div class="row" id="auth-box">
+      <input type="email" id="login-email" placeholder="E-mail" />
+      <input type="password" id="login-senha" placeholder="Senha" />
+      <button type="button" id="btn-entrar">Entrar</button>
+      <button type="button" id="btn-cadastrar">Cadastrar</button>
+      <button type="button" id="btn-sair" style="display:none;">Sair</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="campanha">Campanha & Ficha</button>
+    <button type="button" class="tab-btn" data-tab="economia">Economia (Loja, Arsenal & Bounty)</button>
+  </nav>
+
+  <main>
+    <section id="panel-campanha" class="tab-panel panel">
+      <h2 style="margin-top:0;">Contexto da Mesa</h2>
+      <p style="color:var(--muted);font-size:14px;">
+        Selecione uma campanha e uma ficha ativa para sincronizar a Caixa do Navio, Fundos Pessoais, Arsenal e Bounty.
+      </p>
+      <div class="row" style="margin-bottom:14px;">
+        <select id="select-campanha"><option value="">-- Selecione a Campanha --</option></select>
+        <select id="select-ficha"><option value="">-- Selecione a Ficha --</option></select>
+      </div>
+      <div class="row">
+        <input type="text" id="nova-camp-nome" placeholder="Nome da nova campanha" />
+        <button type="button" id="btn-criar-camp">Criar Campanha</button>
+        <input type="text" id="codigo-convite" placeholder="Código OP-XXXXXXXX" />
+        <button type="button" id="btn-entrar-camp">Entrar por Código</button>
+      </div>
+    </section>
+
+    <section id="panel-economia" class="tab-panel panel" style="display:none;">
+      <div id="economia-app-root"></div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import {
+      observarUsuario,
+      entrarComEmail,
+      cadastrarComEmail,
+      sairDaConta,
+      criarNovaCampanha,
+      entrarNaCampanhaPorCodigo,
+      listarMinhasCampanhas,
+    } from "./campanhaService.js";
+    import { listUserCharacters } from "./firebase-sync.js";
+    import { montarAbaEconomia } from "./economia-tab.js";
+
+    const estado = {
+      usuario: null,
+      campanhaId: "",
+      campanhas: [],
+      fichas: [],
+      fichaAtiva: null,
+    };
+
+    function notificar(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+
+    const economiaUI = montarAbaEconomia({
+      container: document.getElementById("economia-app-root"),
+      getContext: () => ({
+        campaignId: estado.campanhaId,
+        memberUid: estado.usuario?.uid || "",
+        actorUid: estado.usuario?.uid || "",
+        character: estado.fichaAtiva,
+      }),
+      onRefreshCharacter: async () => {
+        if (!estado.usuario) return;
+        estado.fichas = await listUserCharacters({ uid: estado.usuario.uid });
+        estado.fichaAtiva = estado.fichas.find((f) => f.id === estado.fichaAtiva?.id) || estado.fichas[0] || null;
+        popularSelectFichas();
+        economiaUI.refresh();
+      },
+      onNotify: notificar,
+    });
+
+    // Alternância de abas
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const alvo = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.style.display = p.id === `panel-${alvo}` ? "block" : "none";
+        });
+        if (alvo === "economia") economiaUI.refresh();
+      });
+    });
+
+    function popularSelectCampanhas() {
+      const sel = document.getElementById("select-campanha");
+      sel.innerHTML = `<option value="">-- Selecione a Campanha --</option>` +
+        estado.campanhas.map((c) => `<option value="${c.id}">${c.nome} (${c.codigoConvite || c.id})</option>`).join("");
+      if (estado.campanhaId) sel.value = estado.campanhaId;
+    }
+
+    function popularSelectFichas() {
+      const sel = document.getElementById("select-ficha");
+      sel.innerHTML = `<option value="">-- Selecione a Ficha --</option>` +
+        estado.fichas.map((f) => `<option value="${f.id}">${f.name || f.nome || f.id}</option>`).join("");
+      if (estado.fichaAtiva?.id) sel.value = estado.fichaAtiva.id;
+    }
+
+    document.getElementById("select-campanha").addEventListener("change", (e) => {
+      estado.campanhaId = e.target.value;
+      economiaUI.refresh();
+    });
+
+    document.getElementById("select-ficha").addEventListener("change", (e) => {
+      estado.fichaAtiva = estado.fichas.find((f) => f.id === e.target.value) || null;
+      economiaUI.refresh();
+    });
+
+    document.getElementById("btn-entrar").addEventListener("click", async () => {
+      try {
+        await entrarComEmail(
+          document.getElementById("login-email").value,
+          document.getElementById("login-senha").value
+        );
+      } catch (e) { notificar(e.message); }
+    });
+
+    document.getElementById("btn-cadastrar").addEventListener("click", async () => {
+      try {
+        await cadastrarComEmail(
+          document.getElementById("login-email").value,
+          document.getElementById("login-senha").value
+        );
+      } catch (e) { notificar(e.message); }
+    });
+
+    document.getElementById("btn-sair").addEventListener("click", () => sairDaConta());
+
+    document.getElementById("btn-criar-camp").addEventListener("click", async () => {
+      try {
+        const nome = document.getElementById("nova-camp-nome").value;
+        const nova = await criarNovaCampanha(nome);
+        estado.campanhas.push(nova);
+        estado.campanhaId = nova.id;
+        popularSelectCampanhas();
+        economiaUI.refresh();
+        notificar(`Campanha criada! Convite: ${nova.codigoConvite}`);
+      } catch (e) { notificar(e.message); }
+    });
+
+    document.getElementById("btn-entrar-camp").addEventListener("click", async () => {
+      try {
+        const code = document.getElementById("codigo-convite").value;
+        const camp = await entrarNaCampanhaPorCodigo(code);
+        const { comoMestre, comoPlayer } = await listarMinhasCampanhas();
+        estado.campanhas = [...comoMestre, ...comoPlayer];
+        estado.campanhaId = camp.id;
+        popularSelectCampanhas();
+        economiaUI.refresh();
+        notificar(`Você entrou em ${camp.nome}!`);
+      } catch (e) { notificar(e.message); }
+    });
+
+    observarUsuario(async (user) => {
+      estado.usuario = user;
+      const status = document.getElementById("status-sessao");
+      const btnSair = document.getElementById("btn-sair");
+
+      if (!user) {
+        status.textContent = "Desconectado";
+        btnSair.style.display = "none";
+        estado.campanhas = [];
+        estado.fichas = [];
+        estado.campanhaId = "";
+        estado.fichaAtiva = null;
+        popularSelectCampanhas();
+        popularSelectFichas();
+        economiaUI.refresh();
+        return;
+      }
+
+      status.textContent = `Logado como ${user.email}`;
+      btnSair.style.display = "inline-block";
+
+      const [{ comoMestre, comoPlayer }, fichas] = await Promise.all([
+        listarMinhasCampanhas(),
+        listUserCharacters({ uid: user.uid }),
+      ]);
+      estado.campanhas = [...comoMestre, ...comoPlayer];
+      estado.fichas = fichas;
+      if (!estado.campanhaId && estado.campanhas[0]) estado.campanhaId = estado.campanhas[0].id;
+      if (!estado.fichaAtiva && estado.fichas[0]) estado.fichaAtiva = estado.fichas[0];
+
+      popularSelectCampanhas();
+      popularSelectFichas();
+      economiaUI.refresh();
+    });
+  </script>
+</body>
+</html>

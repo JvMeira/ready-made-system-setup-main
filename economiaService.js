@@ -1,13 +1,10 @@
 import {
-  doc,
   getDoc,
   setDoc,
   updateDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
-  COLLECTIONS,
-  DOC_IDS,
   getFirestoreInstance,
   campaignDocRef,
   campaignMemberSheetRef,
@@ -27,7 +24,7 @@ export const LOJA_DOS_MARES = [
   },
   {
     id: "banquete_recuperacao",
-    nome: "Banquete / Tonico de Recuperação",
+    nome: "Banquete / Tônico de Recuperação",
     categoria: "consumivel",
     alvo: "personagem",
     preco: 80000,
@@ -81,9 +78,6 @@ export const GRAUS_ARSENAL = {
   lamina_negra: { label: "Lâmina Negra (Kokuto)", multiplicadorPreco: 8 },
 };
 
-/**
- * Lê ou inicializa o saldo da Caixa do Navio em campanhas/{campaignId}/meta/ship
- */
 export async function obterCofreNavio({ db = getFirestoreInstance(), campaignId }) {
   try {
     if (!campaignId) throw new Error("Informe campaignId.");
@@ -101,9 +95,6 @@ export async function obterCofreNavio({ db = getFirestoreInstance(), campaignId 
   }
 }
 
-/**
- * Adiciona ou remove Berries da Caixa do Navio (use valor negativo para gastar)
- */
 export async function ajustarCaixaNavio({
   db = getFirestoreInstance(),
   campaignId,
@@ -147,9 +138,6 @@ export async function ajustarCaixaNavio({
   }
 }
 
-/**
- * Compra um item da Loja dos Mares usando a Caixa do Navio ou o saldo pessoal do personagem
- */
 export async function comprarItemLoja({
   db = getFirestoreInstance(),
   campaignId,
@@ -241,9 +229,6 @@ export async function comprarItemLoja({
   }
 }
 
-/**
- * Registra arma no Arsenal do personagem e valida requisito de Lâmina Negra (Kokuto)
- */
 export async function adicionarArmaArsenal({
   db = getFirestoreInstance(),
   campaignId = "",
@@ -301,9 +286,6 @@ export async function adicionarArmaArsenal({
   }
 }
 
-/**
- * Calcula e opcionalmente salva a nova Recompensa (Bounty) ao fim de um arco
- */
 export function calcularRecompensaArco({
   bountyAtual = 0,
   baseArco = 10000000,
