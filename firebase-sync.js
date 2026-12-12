@@ -15,6 +15,8 @@ import {
 
 const BACKUP_SCHEMA_VERSION = 1;
 const FIRESTORE_BATCH_LIMIT = 400;
+// Deve corresponder ao ID da base no Firestore usado no campanhaService.js ("oprpg" ou "(default)")
+export const FIRESTORE_DATABASE_ID = "oprpg";
 
 export const COLLECTIONS = {
   users: "users",
@@ -42,7 +44,7 @@ export const projectConfig = {
 export function validateFirebaseConfig(config = projectConfig) {
   for (const key of ["apiKey", "appId", "projectId", "authDomain"]) {
     if (typeof config?.[key] !== "string" || !config[key].trim() || /_AQUI|^\.\.\.$/.test(config[key])) {
-      throw new Error("Preencha apiKey, appId, projectId e authDomain com os valores do console Firebase.");
+      throw new Error("Preencha apiKey, appId, projectId e authDomain com os valores da consola Firebase.");
     }
   }
   return config;
@@ -51,31 +53,31 @@ export function validateFirebaseConfig(config = projectConfig) {
 export function firebaseAuthErrorMessage(error) {
   switch (error?.code) {
     case "auth/configuration-not-found":
-      return "O cadastro ainda não está configurado no Firebase. No projeto one-piece-rpg-8dbd2, abra Authentication → Método de login e ative E-mail/senha.";
+      return "O registo ainda não está configurado no Firebase. No projeto one-piece-rpg-8dbd2, abra Authentication → Método de início de sessão e ative E-mail/senha.";
     case "auth/operation-not-allowed":
-      return "Este método de acesso está desativado. Ative E-mail/senha em Firebase → Authentication → Método de login.";
+      return "Este método de acesso está desativado. Ative E-mail/senha em Firebase → Authentication → Método de início de sessão.";
     case "auth/invalid-email":
-      return "Digite um e-mail válido.";
+      return "Introduza um e-mail válido.";
     case "auth/missing-password":
-      return "Digite sua senha.";
+      return "Introduza a sua palavra-passe.";
     case "auth/weak-password":
-      return "A senha deve ter pelo menos 6 caracteres.";
+      return "A palavra-passe deve ter pelo menos 6 caracteres.";
     case "auth/email-already-in-use":
-      return "Já existe uma conta com este e-mail. Use Entrar.";
+      return "Já existe uma conta com este e-mail. Utilize Entrar.";
     case "auth/invalid-credential":
     case "auth/wrong-password":
     case "auth/user-not-found":
-      return "Não foi possível entrar. Confira seu e-mail e sua senha.";
+      return "Não foi possível entrar. Verifique o seu e-mail e a sua palavra-passe.";
     case "auth/unauthorized-domain":
-      return "Este endereço não está autorizado. Adicione o domínio em Firebase → Authentication → Configurações → Domínios autorizados.";
+      return "Este endereço não está autorizado. Adicione o domínio em Firebase → Authentication → Definições → Domínios autorizados.";
     case "auth/network-request-failed":
-      return "Não foi possível conectar ao Firebase. Confira sua conexão e tente novamente.";
+      return "Não foi possível ligar ao Firebase. Verifique a sua ligação à internet e tente novamente.";
     case "auth/too-many-requests":
-      return "Muitas tentativas de acesso. Aguarde um pouco e tente novamente.";
+      return "Muitas tentativas de acesso. Aguarde um momento e tente novamente.";
     case "auth/popup-closed-by-user":
       return "O acesso com Google foi cancelado. Tente novamente quando quiser.";
     default:
-      return "Não foi possível acessar sua conta. Código: " + (error?.code || "erro desconhecido") + ".";
+      return "Não foi possível aceder à sua conta. Código: " + (error?.code || "erro desconhecido") + ".";
   }
 }
 
@@ -83,18 +85,18 @@ export function firebaseSyncErrorMessage(error) {
   const code = error?.code || "";
   const detail = error?.message || "";
   if (code === "not-found" || /database \(default\) does not exist/i.test(detail)) {
-    return "O banco de dados ainda não foi criado. No console do Firebase, abra Firestore Database → Criar banco de dados.";
+    return "A base de dados ainda não foi criada. Na consola do Firebase, abra Firestore Database → Criar base de dados.";
   }
   if (code.startsWith("auth/")) return firebaseAuthErrorMessage(error);
   switch (code) {
     case "cloud/timeout":
-      return "A nuvem não respondeu. Verifique se o Firestore Database foi criado e tente salvar novamente.";
+      return "A nuvem não respondeu. Verifique se a base do Firestore foi criada e tente guardar novamente.";
     case "permission-denied":
-      return "O banco recusou o salvamento. Verifique as Regras (Rules) do Firestore no Console do Firebase.";
+      return "A base recusou a gravação. Verifique as Regras (Rules) do Firestore na consola do Firebase.";
     case "unauthenticated":
-      return "Entre na sua conta novamente antes de salvar na nuvem.";
+      return "Inicie sessão na sua conta novamente antes de guardar na nuvem.";
     case "unavailable":
-      return "A nuvem está indisponível no momento. Confira sua conexão e tente novamente.";
+      return "A nuvem está indisponível de momento. Verifique a sua ligação e tente novamente.";
     default:
       return "Não foi possível sincronizar: " + (detail || "tente novamente.");
   }
@@ -132,10 +134,10 @@ function withTimeout(promise, timeoutMs = 10000) {
   return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
 }
 
-export function getFirestoreInstance(config = projectConfig) {
+export function getFirestoreInstance(config = projectConfig, databaseId = FIRESTORE_DATABASE_ID) {
   validateFirebaseConfig(config);
   const app = getApps().length ? getApp() : initializeApp(config);
-  return getFirestore(app);
+  return databaseId ? getFirestore(app, databaseId) : getFirestore(app);
 }
 
 export const getFirebaseDb = getFirestoreInstance;
@@ -172,10 +174,10 @@ export function backupDocRef(db, campaignId, snapshotId) {
   return doc(db, COLLECTIONS.campaigns, campaignId, COLLECTIONS.backups, snapshotId);
 }
 
-// --- Fichas de Personagem (Usuário + Campanha) ---
+// --- Fichas de Personagem (Utilizador + Campanha) ---
 export async function listUserCharacters({ db = getFirestoreInstance(), uid }) {
   try {
-    if (!uid) throw new Error("Informe uid para listar as fichas do usuário.");
+    if (!uid) throw new Error("Indique uid para listar as fichas do utilizador.");
     const snap = await withTimeout(getDocs(userCharactersColRef(db, uid)));
     return snap.docs.map((d) => ({ ...d.data(), id: d.data()?.id || d.id, _docId: d.id }));
   } catch (error) {
@@ -185,7 +187,7 @@ export async function listUserCharacters({ db = getFirestoreInstance(), uid }) {
 
 export async function deleteUserCharacter({ db = getFirestoreInstance(), uid, characterDocId }) {
   try {
-    if (!uid || !characterDocId) throw new Error("Informe uid e characterDocId para excluir a ficha.");
+    if (!uid || !characterDocId) throw new Error("Indique uid e characterDocId para eliminar a ficha.");
     await withTimeout(deleteDoc(userCharacterDocRef(db, uid, characterDocId)));
     return { ok: true, id: characterDocId };
   } catch (error) {
@@ -214,7 +216,7 @@ export async function saveCharacterSheet({
   syncToCampaign = true,
 }) {
   try {
-    if (!targetUid) throw new Error("Usuário não autenticado para salvar a ficha.");
+    if (!targetUid) throw new Error("Utilizador não autenticado para guardar a ficha.");
     if (!charData?.id) throw new Error("Ficha sem id.");
 
     const now = Date.now();
@@ -279,7 +281,7 @@ export async function updateSheetVitals({
 
 export async function removeSheetFromCampaign({ db = getFirestoreInstance(), campaignId, memberUid }) {
   try {
-    if (!campaignId || !memberUid) throw new Error("Informe campaignId e memberUid.");
+    if (!campaignId || !memberUid) throw new Error("Indique campaignId e memberUid.");
     await withTimeout(deleteDoc(campaignMemberSheetRef(db, campaignId, memberUid)));
     return { ok: true };
   } catch (error) {
@@ -288,7 +290,7 @@ export async function removeSheetFromCampaign({ db = getFirestoreInstance(), cam
 }
 
 export function watchCampaignRoster({ db = getFirestoreInstance(), campaignId, onChange, onError }) {
-  if (!campaignId) throw new Error("Informe campaignId para monitorar as fichas da campanha.");
+  if (!campaignId) throw new Error("Indique campaignId para monitorizar as fichas da campanha.");
   return onSnapshot(
     campaignSheetsColRef(db, campaignId),
     (snap) => {
@@ -304,7 +306,7 @@ export function watchCampaignRoster({ db = getFirestoreInstance(), campaignId, o
 
 export async function listCampaignRosterOnce({ db = getFirestoreInstance(), campaignId }) {
   try {
-    if (!campaignId) throw new Error("Informe campaignId.");
+    if (!campaignId) throw new Error("Indique campaignId.");
     const snap = await withTimeout(getDocs(campaignSheetsColRef(db, campaignId)));
     const items = [];
     snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
@@ -314,7 +316,7 @@ export async function listCampaignRosterOnce({ db = getFirestoreInstance(), camp
   }
 }
 
-// --- Navio Compartilhado (campanhas/{campaignId}/meta/ship) ---
+// --- Navio Partilhado (campanhas/{campaignId}/meta/ship) ---
 export async function loadSharedShip({ db = getFirestoreInstance(), campaignId }) {
   try {
     if (!campaignId) return null;
@@ -328,7 +330,7 @@ export async function loadSharedShip({ db = getFirestoreInstance(), campaignId }
 
 export async function saveSharedShip({ db = getFirestoreInstance(), campaignId, shipData, actorUid }) {
   try {
-    if (!campaignId) throw new Error("Informe campaignId para salvar o navio.");
+    if (!campaignId) throw new Error("Indique campaignId para guardar o navio.");
     await withTimeout(
       setDoc(
         shipDocRef(db, campaignId),
@@ -348,7 +350,7 @@ export async function saveSharedShip({ db = getFirestoreInstance(), campaignId, 
 }
 
 export function watchSharedShip({ db = getFirestoreInstance(), campaignId, onChange, onError }) {
-  if (!campaignId) throw new Error("Informe campaignId para monitorar o navio.");
+  if (!campaignId) throw new Error("Indique campaignId para monitorizar o navio.");
   return onSnapshot(
     shipDocRef(db, campaignId),
     (snap) => {
@@ -380,14 +382,14 @@ export async function patchDocumentFields({ db = getFirestoreInstance(), pathSeg
   }
 }
 
-// --- Backup Local (JSON) e Snapshots na Nuvem ---
+// --- Cópia de Segurança Local (JSON) e Snapshots na Nuvem ---
 export async function exportCampaignBackup({
   db = getFirestoreInstance(),
   campaignId,
   includeSnapshots = false,
 }) {
   try {
-    if (!campaignId) throw new Error("Informe campaignId para exportar o backup.");
+    if (!campaignId) throw new Error("Indique campaignId para exportar a cópia de segurança.");
 
     const [campaignSnap, sheetsSnap, shipSnap] = await Promise.all([
       withTimeout(getDoc(campaignDocRef(db, campaignId))),
@@ -435,9 +437,9 @@ export function downloadBackupJson(backupPayload, filePrefix = "backup-one-piece
 }
 
 export async function readBackupFile(file) {
-  if (!file) throw new Error("Selecione um arquivo de backup (.json).");
+  if (!file) throw new Error("Selecione um ficheiro de cópia de segurança (.json).");
   if (!file.name.toLowerCase().endsWith(".json")) {
-    throw new Error("O arquivo precisa ter extensão .json.");
+    throw new Error("O ficheiro precisa de ter a extensão .json.");
   }
 
   const rawText = await file.text();
@@ -445,7 +447,7 @@ export async function readBackupFile(file) {
   try {
     parsedData = JSON.parse(rawText);
   } catch {
-    throw new Error("Arquivo JSON inválido ou corrompido.");
+    throw new Error("Ficheiro JSON inválido ou corrompido.");
   }
 
   const isCampaignBackup =
@@ -457,7 +459,7 @@ export async function readBackupFile(file) {
     Boolean(parsedData.id || parsedData.name || parsedData.attrs);
 
   if (!isCampaignBackup && !isSingleCharacter) {
-    throw new Error("Estrutura de backup não reconhecida para este sistema de RPG.");
+    throw new Error("Estrutura de cópia de segurança não reconhecida para este sistema de RPG.");
   }
 
   return {
@@ -473,7 +475,7 @@ export async function createBackupSnapshot({
   actorUid,
 }) {
   try {
-    if (!campaignId) throw new Error("Informe campaignId para criar o snapshot.");
+    if (!campaignId) throw new Error("Indique campaignId para criar o snapshot.");
 
     const bundle = await exportCampaignBackup({ db, campaignId, includeSnapshots: false });
     const snapshotId = `${Date.now()}`;
@@ -499,7 +501,7 @@ export async function createBackupSnapshot({
 
 export async function listBackupSnapshots({ db = getFirestoreInstance(), campaignId }) {
   try {
-    if (!campaignId) throw new Error("Informe campaignId para listar os snapshots.");
+    if (!campaignId) throw new Error("Indique campaignId para listar os snapshots.");
     const snap = await withTimeout(getDocs(backupsColRef(db, campaignId)));
     return snap.docs
       .map((d) => ({ id: d.id, ...d.data() }))
@@ -517,9 +519,9 @@ export async function restoreCampaignBackup({
   deleteMissingSheets = false,
 }) {
   try {
-    if (!campaignId) throw new Error("Informe campaignId para restaurar.");
+    if (!campaignId) throw new Error("Indique campaignId para restaurar.");
     if (!backupPayload || !Array.isArray(backupPayload.sheets)) {
-      throw new Error("Dados de backup inválidos para restauração.");
+      throw new Error("Dados de cópia de segurança inválidos para restauro.");
     }
 
     const now = Date.now();
