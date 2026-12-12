@@ -67,11 +67,13 @@ export function firebaseAuthErrorMessage(error) {
     case "auth/user-not-found":
       return "Não foi possível entrar. Confira seu e-mail e sua senha.";
     case "auth/unauthorized-domain":
-      return "Este endereço não está autorizado. Adicione o domínio do aplicativo em Firebase → Authentication → Domínios autorizados.";
+      return "Este endereço não está autorizado. Adicione o domínio em Firebase → Authentication → Configurações → Domínios autorizados.";
     case "auth/network-request-failed":
       return "Não foi possível conectar ao Firebase. Confira sua conexão e tente novamente.";
     case "auth/too-many-requests":
       return "Muitas tentativas de acesso. Aguarde um pouco e tente novamente.";
+    case "auth/popup-closed-by-user":
+      return "O acesso com Google foi cancelado. Tente novamente quando quiser.";
     default:
       return "Não foi possível acessar sua conta. Código: " + (error?.code || "erro desconhecido") + ".";
   }
@@ -81,14 +83,14 @@ export function firebaseSyncErrorMessage(error) {
   const code = error?.code || "";
   const detail = error?.message || "";
   if (code === "not-found" || /database \(default\) does not exist/i.test(detail)) {
-    return "O banco de dados Firestore ainda não foi criado no console do Firebase.";
+    return "O banco de dados ainda não foi criado. No console do Firebase, abra Firestore Database → Criar banco de dados.";
   }
   if (code.startsWith("auth/")) return firebaseAuthErrorMessage(error);
   switch (code) {
     case "cloud/timeout":
-      return "Tempo limite esgotado ao comunicar com o Firestore. Tente novamente.";
+      return "A nuvem não respondeu. Verifique se o Firestore Database foi criado e tente salvar novamente.";
     case "permission-denied":
-      return "Permissão negada pelo Firestore. Verifique se você é membro/Mestre da campanha e as regras de segurança.";
+      return "O banco recusou o salvamento. Verifique as Regras (Rules) do Firestore no Console do Firebase.";
     case "unauthenticated":
       return "Entre na sua conta novamente antes de salvar na nuvem.";
     case "unavailable":
@@ -170,6 +172,7 @@ export function backupDocRef(db, campaignId, snapshotId) {
   return doc(db, COLLECTIONS.campaigns, campaignId, COLLECTIONS.backups, snapshotId);
 }
 
+// --- Fichas de Personagem (Usuário + Campanha) ---
 export async function listUserCharacters({ db = getFirestoreInstance(), uid }) {
   try {
     if (!uid) throw new Error("Informe uid para listar as fichas do usuário.");
@@ -215,11 +218,10 @@ export async function saveCharacterSheet({
     if (!charData?.id) throw new Error("Ficha sem id.");
 
     const now = Date.now();
-    const activeCamp = campaignCode || charData.campaignCode || "";
     const payload = {
       ...charData,
       id: charData.id,
-      campaignCode: activeCamp,
+      campaignCode: campaignCode || charData.campaignCode || "",
       playerId: targetUid,
       ownerUid: targetUid,
       ownerEmail: targetUid === actorUid ? (actorEmail || charData.ownerEmail || "") : (charData.ownerEmail || ""),
@@ -228,13 +230,15 @@ export async function saveCharacterSheet({
       syncedAt: serverTimestamp(),
     };
 
-    await withTimeout(setDoc(userCharacterDocRef(db, targetUid, charData.id), payload, { merge: true }));
+    const batch = writeBatch(db);
+    batch.set(userCharacterDocRef(db, targetUid, charData.id), payload, { merge: true });
 
-    if (syncToCampaign && activeCamp) {
-      await withTimeout(setDoc(campaignMemberSheetRef(db, activeCamp, targetUid), payload, { merge: true }));
+    if (syncToCampaign && payload.campaignCode) {
+      batch.set(campaignMemberSheetRef(db, payload.campaignCode, targetUid), payload, { merge: true });
     }
 
-    return { ok: true, id: charData.id, campaignCode: activeCamp };
+    await withTimeout(batch.commit());
+    return { ok: true, id: charData.id, campaignCode: payload.campaignCode };
   } catch (error) {
     throw new Error(firebaseSyncErrorMessage(error));
   }
@@ -252,12 +256,20 @@ export async function updateSheetVitals({
   try {
     const now = Date.now();
     const patch = { currentHp, currentPd, updatedAt: now, ...(actorUid ? { updatedBy: actorUid } : {}) };
+    const batch = writeBatch(db);
+    let hasWrites = false;
 
     if (campaignId && memberUid && memberUid !== "local") {
-      await withTimeout(setDoc(campaignMemberSheetRef(db, campaignId, memberUid), patch, { merge: true }));
+      batch.set(campaignMemberSheetRef(db, campaignId, memberUid), patch, { merge: true });
+      hasWrites = true;
     }
     if (memberUid && memberUid !== "local" && characterId) {
-      await withTimeout(setDoc(userCharacterDocRef(db, memberUid, characterId), patch, { merge: true }));
+      batch.set(userCharacterDocRef(db, memberUid, characterId), patch, { merge: true });
+      hasWrites = true;
+    }
+
+    if (hasWrites) {
+      await withTimeout(batch.commit());
     }
     return { ok: true };
   } catch (error) {
@@ -302,6 +314,7 @@ export async function listCampaignRosterOnce({ db = getFirestoreInstance(), camp
   }
 }
 
+// --- Navio Compartilhado (campanhas/{campaignId}/meta/ship) ---
 export async function loadSharedShip({ db = getFirestoreInstance(), campaignId }) {
   try {
     if (!campaignId) return null;
@@ -367,6 +380,7 @@ export async function patchDocumentFields({ db = getFirestoreInstance(), pathSeg
   }
 }
 
+// --- Backup Local (JSON) e Snapshots na Nuvem ---
 export async function exportCampaignBackup({
   db = getFirestoreInstance(),
   campaignId,
@@ -520,7 +534,6 @@ export async function restoreCampaignBackup({
             ...campaignFields,
             restoredAt: now,
             restoredBy: actorUid || null,
-            atualizadoEm: serverTimestamp(),
             updatedAt: now,
             syncedAt: serverTimestamp(),
           },
