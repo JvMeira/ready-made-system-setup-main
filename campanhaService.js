@@ -124,6 +124,8 @@ function gerarCodigoConvite() {
   return "OP-" + sortear(8, ALFABETO_CODIGO);
 }
 
+// ID difícil de adivinhar: ele também funciona como "prova" de que
+// a pessoa recebeu o convite (só quem abre o convite descobre o ID).
 function gerarIdCampanha() {
   return "camp_" + sortear(24, ALFABETO_HEX);
 }
@@ -154,6 +156,8 @@ export async function criarNovaCampanha(nome, descricao = "") {
       criadaEm: serverTimestamp()
     };
 
+    // Campanha + convite em uma gravação só: se o código já existir,
+    // as duas falham juntas e tentamos outro código.
     const batch = writeBatch(db);
     batch.set(doc(db, "campanhas", campanhaId), payload);
     batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
@@ -163,6 +167,7 @@ export async function criarNovaCampanha(nome, descricao = "") {
       return { id: campanhaId, ...payload };
     } catch (err) {
       ultimoErro = err;
+      // Código repetido aparece como permission-denied. Outros erros não adianta repetir.
       if (err?.code !== "permission-denied") throw err;
     }
   }
@@ -175,12 +180,14 @@ export async function entrarNaCampanhaPorCodigo(codigoDigitado) {
   const codigo = (codigoDigitado || "").trim().toUpperCase();
   if (!codigo) throw new Error("Digite o código de convite.");
 
+  // 1) Abre o convite (só funciona com o código exato)
   const conviteSnap = await getDoc(doc(db, "convites", codigo));
   if (!conviteSnap.exists()) {
     throw new Error("Nenhuma campanha encontrada com esse código.");
   }
   const campanhaId = conviteSnap.data().campId;
 
+  // 2) Entra na campanha (as regras só deixam adicionar o próprio uid)
   try {
     await updateDoc(doc(db, "campanhas", campanhaId), { membrosIds: arrayUnion(user.uid) });
   } catch (err) {
@@ -190,6 +197,7 @@ export async function entrarNaCampanhaPorCodigo(codigoDigitado) {
     throw err;
   }
 
+  // 3) Agora que é membro, já pode ler os dados da campanha
   const campSnap = await getDoc(doc(db, "campanhas", campanhaId));
   const data = campSnap.data();
 
@@ -203,6 +211,8 @@ export async function entrarNaCampanhaPorCodigo(codigoDigitado) {
   };
 }
 
+// Para campanhas criadas antes das novas regras (sem documento em /convites)
+// e também para trocar um código que vazou. Só o Mestre consegue.
 export async function publicarConvite(campanhaId) {
   const user = auth.currentUser;
   if (!user) throw new Error("Você precisa estar logado.");
@@ -261,6 +271,7 @@ export async function listarMinhasCampanhas() {
   return { comoMestre, comoPlayer };
 }
 
+// Igual a listarMinhasCampanhas, mas avisa na hora quando algo muda (ex.: um amigo entrou).
 export function observarMinhasCampanhas(callback, onError) {
   const user = auth.currentUser;
   if (!user) return () => {};
@@ -286,6 +297,8 @@ export function observarMinhasCampanhas(callback, onError) {
   return () => { un1(); un2(); };
 }
 
+// Só o Mestre. Apaga fichas, navio, backups e membros da campanha, o convite e a campanha.
+// As fichas guardadas em cada jogador (users/{uid}/characters) são privadas e continuam com eles.
 export async function excluirCampanha(campanhaId) {
   const user = auth.currentUser;
   if (!user) throw new Error("É necessário estar logado para excluir uma campanha.");
@@ -302,6 +315,7 @@ export async function excluirCampanha(campanhaId) {
     throw new Error("Apenas o Mestre da campanha pode excluí-la.");
   }
 
+  // As subcoleções vão primeiro: as regras só liberam enquanto a campanha ainda existe.
   for (const sub of ["fichas", "meta", "backups", "membros", "rolagens"]) {
     const snap = await getDocs(collection(db, "campanhas", id, sub));
     for (let i = 0; i < snap.docs.length; i += 400) {
