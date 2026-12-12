@@ -925,7 +925,7 @@
             <div id="listaCampanhasPlayer"><p class="muted">Carregando...</p></div>
           </div>
         </div>
-        <p class="muted mt-3" style="font-size:0.74rem; text-align:center;">Versão: convites-v7 • economia • várias fichas • tempo real • bestiário & combate • banco: oprpg</p>
+        <p class="muted mt-3" style="font-size:0.74rem; text-align:center;">Versão: convites-v8 • histórico compartilhado • excluir campanha • economia • bestiário & combate • banco: oprpg</p>
       </section>
 
       <!-- ABA 1: SISTEMA GERAL -->
@@ -1688,7 +1688,7 @@
           <div class="form-grid mt-2">
             <div class="field">
               <label for="campaignCodeInput">ID da Campanha Ativa</label>
-              <input id="campaignCodeInput" type="text" value="GRANDLINE-01" onchange="assinarRosterTempoReal(); reloadCampaignRoster();" />
+              <input id="campaignCodeInput" type="text" value="" placeholder="Escolha uma campanha na aba Campanhas" onchange="assinarRosterTempoReal(); reloadCampaignRoster();" />
             </div>
             <div class="field">
               <label for="gmPasscodeSetting">Senha Extra do Mestre (para campanhas locais)</label>
@@ -1870,6 +1870,7 @@
               <span>Histórico da Mesa</span>
               <button class="btn sm secondary" onclick="clearRollLog()">Limpar</button>
             </h2>
+            <p class="muted" id="historicoModo" style="font-size:0.78rem;"></p>
             <div class="log-list" id="rollLogList"></div>
           </div>
         </div>
@@ -1920,11 +1921,14 @@
       updateDoc,
       deleteDoc,
       writeBatch,
+      addDoc,
       collection,
       getDocs,
       onSnapshot,
       query,
       where,
+      orderBy,
+      limit,
       serverTimestamp,
       arrayUnion
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -2139,6 +2143,42 @@
       return () => { un1(); un2(); };
     }
 
+    // Só o Mestre. Apaga fichas, navio/economia/bestiário (meta), backups, membros e rolagens da campanha,
+    // o convite e a campanha. As fichas guardadas em cada jogador (users/{uid}/characters) são privadas e continuam com eles.
+    async function excluirCampanha(campanhaId) {
+      const user = auth.currentUser;
+      if (!user) throw new Error("É necessário estar logado para excluir uma campanha.");
+
+      const id = String(campanhaId || "").trim();
+      if (!id) throw new Error("ID da campanha inválido.");
+
+      const campRef = doc(db, "campanhas", id);
+      const campSnap = await getDoc(campRef);
+      if (!campSnap.exists()) throw new Error("Campanha não encontrada.");
+
+      const camp = campSnap.data();
+      if (camp.mestreId !== user.uid) {
+        throw new Error("Apenas o Mestre da campanha pode excluí-la.");
+      }
+
+      // As subcoleções vão primeiro: as regras só liberam enquanto a campanha ainda existe.
+      for (const sub of ["fichas", "meta", "backups", "membros", "rolagens"]) {
+        const snap = await getDocs(collection(db, "campanhas", id, sub));
+        for (let i = 0; i < snap.docs.length; i += 400) {
+          const batch = writeBatch(db);
+          snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+        }
+      }
+
+      if (camp.codigoConvite) {
+        const conviteRef = doc(db, "convites", String(camp.codigoConvite).trim().toUpperCase());
+        if ((await getDoc(conviteRef)).exists()) await deleteDoc(conviteRef);
+      }
+
+      await deleteDoc(campRef);
+    }
+
     const ROLES = [
       { id: "capitao", name: "Capitão", keySkill: "Liderança / Persuasão", attr: "pre", benefit: "Vontade que Arrasta: 1x/cena, gaste 1 PD para 1 aliado refazer 1d20 ou mover-se até você.", friction: "Assume decisões difíceis e é alvo prioritário de rivais e Marinha." },
       { id: "navegador", name: "Navegador(a)", keySkill: "Navegação / Clima", attr: "int", benefit: "Leitura do Horizonte: nunca se perde em rotas guiadas e dá +2 na Iniciativa do bando em emboscadas/clima.", friction: "Precisa escolher entre rota segura e tempo/recursos em tempestades." },
@@ -2244,7 +2284,9 @@
 
     let charData = DEFAULT_CHAR();
     let shipData = DEFAULT_SHIP();
-    let rollLogs = [];
+    let rollLogs = [];          // histórico local (quando não há campanha ativa)
+    let rollLogsNuvem = [];     // histórico compartilhado da campanha ativa
+    let unsubRolagens = null;
     let currentUser = null;
     let isGmUnlocked = false;
     let gmPasscode = localStorage.getItem("op_rpg_gm_pass") || "GRANDLINE";
@@ -2948,7 +2990,7 @@
         sum += r;
       }
       const total = sum + shipData.fireAttr;
-      pushLog(`Salva de Canhão (${shipData.name}): 3d10 [${rolls.join(", ")}] ${fmtMod(shipData.fireAttr)} = ${total} de dano no Casco`, false, false);
+      registrarRolagem({ tipo: "Salva de Canhão", resumo: `${shipData.name}: 3d10 [${rolls.join(", ")}] ${fmtMod(shipData.fireAttr)} = ${total} de dano no Casco`, total });
       switchTab("roller");
       document.getElementById("diceResultLabel").textContent = `Salva de Canhão • ${shipData.name}`;
       document.getElementById("diceResultValue").textContent = `${total} DANO`;
@@ -3266,22 +3308,84 @@
     };
 
     // Rolador
-    function pushLog(text, isCrit = false, isFumble = false) {
-      rollLogs.unshift({ text, isCrit, isFumble, time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
+    function horaCurta(date) {
+      return date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function historicoEmNuvem() {
+      return !!(db && currentUser && getCampanhaAtivaId() && unsubRolagens);
+    }
+
+    // Registra uma rolagem: na campanha (todos veem, ao vivo) ou só neste aparelho se não há campanha ativa.
+    function registrarRolagem({ tipo, resumo, total = 0, critico = false, falha = false }) {
+      const autor = String(charData.name || "Pirata").slice(0, 80);
+      if (historicoEmNuvem()) {
+        addDoc(collection(db, "campanhas", getCampanhaAtivaId(), "rolagens"), {
+          ownerUid: currentUser.uid,
+          autor,
+          tipo: String(tipo).slice(0, 60),
+          resumo: String(resumo).slice(0, 300),
+          total: safeNum(total),
+          critico: !!critico,
+          falha: !!falha,
+          criadoEm: serverTimestamp()
+        }).catch((err) => {
+          console.error("Histórico:", err);
+          showToast("Não foi possível compartilhar a rolagem: " + traduzirErroFirestore(err));
+        });
+        return;
+      }
+      rollLogs.unshift({ autor, tipo, resumo, critico, falha, hora: horaCurta(new Date()), meu: true });
       rollLogs = rollLogs.slice(0, 30);
       renderLogs();
     }
 
     function renderLogs() {
       const el = document.getElementById("rollLogList");
-      el.innerHTML = rollLogs.length
-        ? rollLogs.map((l) => `<div class="log-entry ${l.isCrit ? "crit" : ""} ${l.isFumble ? "fumble" : ""}"><span class="muted" style="font-size:0.75rem;">[${l.time}]</span> ${l.text}</div>`).join("")
+      if (!el) return;
+      const nuvem = historicoEmNuvem();
+      const lista = nuvem ? rollLogsNuvem : rollLogs;
+
+      const modo = document.getElementById("historicoModo");
+      if (modo) {
+        modo.textContent = nuvem
+          ? "Compartilhado com todos da campanha, ao vivo."
+          : (db && currentUser && getCampanhaAtivaId()
+              ? "Histórico compartilhado indisponível agora (confira as regras do Firestore). Mostrando só neste aparelho."
+              : "Só neste aparelho. Entre numa campanha para compartilhar com a mesa.");
+      }
+
+      // Tudo que vem da nuvem passa por escapeHtml: o nome do personagem é digitado por cada jogador.
+      el.innerHTML = lista.length
+        ? lista.map((l) => `<div class="log-entry ${l.critico ? "crit" : ""} ${l.falha ? "fumble" : ""}"><span class="muted" style="font-size:0.75rem;">[${escapeHtml(l.hora)}]</span> <strong>${escapeHtml(l.autor)}</strong>${l.meu ? ` <span class="muted" style="font-size:0.72rem;">(você)</span>` : ""} • ${escapeHtml(l.tipo)}: ${escapeHtml(l.resumo)}</div>`).join("")
         : `<p class="muted">Nenhuma rolagem registrada ainda.</p>`;
     }
 
-    window.clearRollLog = () => {
-      rollLogs = [];
-      renderLogs();
+    // Só o Mestre apaga o histórico compartilhado; sem campanha, limpa só a lista local.
+    window.clearRollLog = async () => {
+      if (!historicoEmNuvem()) {
+        rollLogs = [];
+        renderLogs();
+        return;
+      }
+      if (localStorage.getItem("papelAtivo") !== "mestre") {
+        showToast("Só o Mestre pode limpar o histórico da mesa.");
+        return;
+      }
+      if (!window.confirm("Apagar o histórico de rolagens da campanha para todos?")) return;
+      try {
+        const campId = getCampanhaAtivaId();
+        const snap = await getDocs(collection(db, "campanhas", campId, "rolagens"));
+        for (let i = 0; i < snap.docs.length; i += 400) {
+          const batch = writeBatch(db);
+          snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+        }
+        showToast("Histórico da mesa apagado.");
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível apagar o histórico: " + traduzirErroFirestore(err));
+      }
     };
 
     window.rollD20Test = () => {
@@ -3310,7 +3414,7 @@
       document.getElementById("diceResultLabel").textContent = `${charData.name} • Teste 1d20`;
       document.getElementById("diceResultValue").textContent = total;
       document.getElementById("diceResultDetail").textContent = `d20: ${d20}${mode !== "normal" ? ` [${r1}, ${r2}]` : ""} + Atrib (${fmtMod(attrVal)}) + Bônus (${fmtMod(bonus)})${statusText}`;
-      pushLog(`${charData.name}: 1d20(${d20}) ${fmtMod(attrVal)} ${fmtMod(bonus)} = <strong>${total}</strong>${statusText}`, isCrit, isFumble);
+      registrarRolagem({ tipo: "Teste 1d20", resumo: `1d20(${d20}) ${fmtMod(attrVal)} ${fmtMod(bonus)} = ${total}${statusText}`, total, critico: isCrit, falha: isFumble });
     };
 
     window.rollDamageDie = (sides, label) => {
@@ -3324,7 +3428,7 @@
       document.getElementById("diceResultLabel").textContent = `${charData.name} • ${label}`;
       document.getElementById("diceResultValue").textContent = `${total} DANO`;
       document.getElementById("diceResultDetail").textContent = `1d${sides} (${die}) + Atributo (${fmtMod(attrVal)}) + Extra (${fmtMod(bonus)})`;
-      pushLog(`${charData.name} (${label}): 1d${sides}(${die}) ${fmtMod(attrVal)} ${fmtMod(bonus)} = <strong>${total} dano</strong>`);
+      registrarRolagem({ tipo: label, resumo: `1d${sides}(${die}) ${fmtMod(attrVal)} ${fmtMod(bonus)} = ${total} dano`, total });
     };
 
     window.rollSignatureDamage = () => {
@@ -3339,7 +3443,7 @@
       document.getElementById("diceResultLabel").textContent = `${charData.name} • Técnica Assinatura`;
       document.getElementById("diceResultValue").textContent = `${total} DANO`;
       document.getElementById("diceResultDetail").textContent = `2d10 [${d1}, ${d2}] + Atributo (${fmtMod(attrVal)}) + Extra (${fmtMod(bonus)})`;
-      pushLog(`${charData.name} (Técnica 2d10): [${d1}+${d2}] ${fmtMod(attrVal)} ${fmtMod(bonus)} = <strong>${total} dano</strong>`, true, false);
+      registrarRolagem({ tipo: "Técnica 2d10", resumo: `[${d1}+${d2}] ${fmtMod(attrVal)} ${fmtMod(bonus)} = ${total} dano`, total, critico: true });
     };
 
     window.rollArcImprovement = () => {
@@ -3348,7 +3452,7 @@
       document.getElementById("diceResultLabel").textContent = `${charData.name} • Fim de Arco (1d4)`;
       document.getElementById("diceResultValue").textContent = `${pts} ${pts === 1 ? "PONTO" : "PONTOS"}`;
       document.getElementById("diceResultDetail").textContent = `Rolou 1d4 = ${pts} melhoria(s) para distribuir no arco.`;
-      pushLog(`${charData.name} encerrou o arco e rolou 1d4 = <strong>${pts} ponto(s) de melhoria</strong>!`, true, false);
+      registrarRolagem({ tipo: "Fim de Arco (1d4)", resumo: `encerrou o arco e rolou 1d4 = ${pts} ponto(s) de melhoria`, total: pts, critico: true });
     };
 
     function updateAuthPill() {
@@ -3387,6 +3491,8 @@
       localStorage.removeItem("campanhaAtivaNome");
       localStorage.removeItem("papelAtivo");
       isGmUnlocked = false;
+      const campo = document.getElementById("campaignCodeInput");
+      if (campo) campo.value = "";
     }
 
     async function restaurarSessaoDaCampanha(user, listas) {
@@ -3434,6 +3540,9 @@
       if (unsubFicha) { unsubFicha(); unsubFicha = null; }
       if (unsubNavio) { unsubNavio(); unsubNavio = null; }
       if (unsubEconomy) { unsubEconomy(); unsubEconomy = null; }
+      if (unsubRolagens) { unsubRolagens(); unsubRolagens = null; }
+      rollLogsNuvem = [];
+      renderLogs();
     }
 
     function pararTudoTempoReal() {
@@ -3495,6 +3604,34 @@
         },
         (err) => console.error("Navio ao vivo:", err)
       );
+
+      // Histórico de rolagens da campanha (todos os membros veem, ao vivo)
+      unsubRolagens = onSnapshot(
+        query(collection(db, "campanhas", campId, "rolagens"), orderBy("criadoEm", "desc"), limit(50)),
+        (snap) => {
+          rollLogsNuvem = snap.docs.map((d) => {
+            const x = d.data({ serverTimestamps: "estimate" });
+            const quando = x.criadoEm?.toDate ? x.criadoEm.toDate() : new Date();
+            return {
+              autor: String(x.autor || "?"),
+              tipo: String(x.tipo || ""),
+              resumo: String(x.resumo || ""),
+              critico: !!x.critico,
+              falha: !!x.falha,
+              hora: horaCurta(quando),
+              meu: x.ownerUid === uid
+            };
+          });
+          renderLogs();
+        },
+        (err) => {
+          console.error("Histórico ao vivo:", err);
+          unsubRolagens = null;      // cai para o histórico local
+          rollLogsNuvem = [];
+          renderLogs();
+        }
+      );
+      renderLogs();
 
       let primeiraEco = true;
       let vistoEco = null;
@@ -3754,6 +3891,7 @@
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   ${c.codigoConvite ? `<button type="button" class="btn sm secondary" onclick="copyTextQuick('${escapeHtml(c.codigoConvite)}', 'Código copiado!')">Copiar Código</button>` : ""}
                   <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
+                  <button type="button" class="btn sm danger btn-excluir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}">Excluir</button>
                 </div>
               </div>
             `;
@@ -3777,6 +3915,67 @@
           abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
         });
       });
+      document.querySelectorAll(".btn-excluir-campanha").forEach((btn) => {
+        btn.addEventListener("click", () => excluirCampanhaComConfirmacao(btn.dataset.id, btn.dataset.nome));
+      });
+    }
+
+    // Exclusão com confirmação digitada: o Mestre precisa escrever o nome da campanha.
+    async function excluirCampanhaComConfirmacao(id, nome) {
+      const digitado = window.prompt(
+        `Excluir a campanha "${nome}" para TODOS?\n\nIsso apaga as fichas do bando, o navio, a economia, o bestiário, o histórico de rolagens e o convite. As fichas guardadas por cada jogador continuam com eles. Não dá para desfazer.\n\nPara confirmar, digite o nome da campanha:`
+      );
+      if (digitado === null) return;
+      if (digitado.trim().toLowerCase() !== String(nome).trim().toLowerCase()) {
+        showToast("O nome não confere. Nada foi excluído.");
+        return;
+      }
+
+      const eraAtiva = localStorage.getItem("campanhaAtivaId") === id;
+      try {
+        showToast("Excluindo campanha...");
+        if (eraAtiva) {
+          // para os ouvintes antes de apagar, para não aparecerem erros de permissão
+          pararMesaTempoReal();
+          if (unsubscribeRoster) { unsubscribeRoster(); unsubscribeRoster = null; }
+        }
+        await excluirCampanha(id);
+        if (eraAtiva) {
+          limparCampanhaAtiva();
+          editingTarget = null;
+          document.getElementById("gmEditingBanner").style.display = "none";
+          updateAuthPill();
+          atualizarMenuFichas();
+          assinarRosterTempoReal();
+        }
+        showToast(`Campanha "${nome}" excluída.`);
+        await renderizarCampanhas();
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível excluir: " + traduzirErroFirestore(err));
+        if (eraAtiva) {
+          assinarMesaTempoReal();
+          if (isGmUnlocked) assinarRosterTempoReal();
+        }
+      }
+    }
+
+    // Se a campanha aberta deixou de existir (o Mestre excluiu), limpa a mesa neste aparelho.
+    function verificarCampanhaAtivaAindaExiste(comoMestre, comoPlayer) {
+      const ativa = localStorage.getItem("campanhaAtivaId");
+      if (!ativa) return;
+      if ([...comoMestre, ...comoPlayer].some((c) => c.id === ativa)) return;
+
+      pararMesaTempoReal();
+      if (unsubscribeRoster) { unsubscribeRoster(); unsubscribeRoster = null; }
+      limparCampanhaAtiva();
+      editingTarget = null;
+      document.getElementById("gmEditingBanner").style.display = "none";
+      updateAuthPill();
+      atualizarMenuFichas();
+      assinarRosterTempoReal();
+      switchTab("campaigns");
+      showToast("Essa campanha não existe mais (foi excluída pelo Mestre).");
     }
 
     window.copyTextQuick = (txt, msg) => {
@@ -3921,7 +4120,12 @@
     window.saveShipToCloud = async () => {
       syncShip();
       if (!db) return showToast("Navio salvo localmente.");
-      const camp = getCampanhaAtivaId() || "GRANDLINE-01";
+      const camp = getCampanhaAtivaId();
+      if (!camp) {
+        showToast("Selecione ou entre em uma campanha na aba Campanhas primeiro!");
+        switchTab("campaigns");
+        return;
+      }
       const payloadNavio = { ...shipData, updatedBy: currentUser?.uid || "", updatedAt: Date.now() };
       await setDoc(doc(db, "campanhas", camp, "meta", "ship"), payloadNavio, { merge: true });
       showToast("Navio sincronizado na campanha!");
@@ -4886,7 +5090,10 @@
         const listas = await renderizarCampanhas();
         if (unsubCampanhas) unsubCampanhas();
         unsubCampanhas = observarMinhasCampanhas(
-          ({ comoMestre, comoPlayer }) => desenharListasCampanhas(comoMestre, comoPlayer),
+          ({ comoMestre, comoPlayer }) => {
+            desenharListasCampanhas(comoMestre, comoPlayer);
+            verificarCampanhaAtivaAindaExiste(comoMestre, comoPlayer);
+          },
           (err) => console.error("Campanhas ao vivo:", err)
         );
         await restaurarSessaoDaCampanha(user, listas);
