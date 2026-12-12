@@ -1751,7 +1751,6 @@
           </div>
         </div>
 
-        <!-- RASTREADOR DE INICIATIVA, TURNOS & BESTIÁRIO RÁPIDO -->
         <div class="grid-2 mt-4">
           <div class="card gold-border">
             <h2>
@@ -1762,7 +1761,7 @@
             <div class="form-grid">
               <div class="field">
                 <label for="combatEnemyName">Nome do Inimigo / NPC</label>
-                <input id="combatEnemyName" type="text" placeholder="Ex.: Capitão Morgan ou Caçador" />
+                <input id="combatEnemyName" type="text" placeholder="Ex.: Capitão Corvus ou Vane" />
               </div>
               <div class="field">
                 <label for="combatEnemyInit">Iniciativa (ou 1d20+AGI)</label>
@@ -1778,7 +1777,7 @@
               </div>
               <div class="field full">
                 <label for="combatEnemyAttack">Ataque / Habilidade Rápida</label>
-                <input id="combatEnemyAttack" type="text" placeholder="Ex.: Machado de Ferro (1d8+2) • Recompensa: 5M ฿" />
+                <input id="combatEnemyAttack" type="text" placeholder="Ex.: Lâmina de Vidro (1d8+3) • Recompensa: 12M ฿" />
               </div>
             </div>
 
@@ -1803,7 +1802,6 @@
           </div>
         </div>
 
-        <!-- CARD DE BACKUP & SNAPSHOTS DA CAMPANHA -->
         <div class="card gold-border mt-4">
           <h2>
             <span>Backup da Campanha & Pontos de Restauração</span>
@@ -1912,7 +1910,8 @@
       sairDaConta,
       criarNovaCampanha,
       entrarNaCampanhaPorCodigo,
-      listarMinhasCampanhas
+      listarMinhasCampanhas,
+      excluirCampanha
     } from "./campanhaService.js";
     import {
       createSubscriptionManager,
@@ -2239,7 +2238,6 @@
       `).join("");
     }
 
-    // --- RASTREADOR DE INICIATIVA & TURNOS ---
     function saveCombatLocal() {
       localStorage.setItem("op_rpg_combat_local", JSON.stringify(combatState));
     }
@@ -2773,7 +2771,6 @@
       showToast(`Haki atualizado para Nível ${next}!`);
     };
 
-    // --- MENU DE FICHAS DO PLAYER ---
     function renderPlayerSheetsMenu() {
       const selectEl = document.getElementById("playerSheetsSelect");
       const cardsEl = document.getElementById("playerSheetsCardsList");
@@ -2959,7 +2956,6 @@
       showToast("Ficha copiada para a área de transferência!");
     };
 
-    // --- BACKUP & RESTAURAÇÃO ---
     window.exportSingleCharacterJson = () => {
       syncAll();
       const safeSlug = (charData.name || "pirata").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pirata";
@@ -3166,7 +3162,6 @@
       }
     };
 
-    // Navio
     function syncShip() {
       shipData.name = document.getElementById("shipName").value.trim() || "Navio";
       shipData.sea = document.getElementById("shipSea").value;
@@ -3230,7 +3225,6 @@
       document.getElementById("diceResultDetail").textContent = `Dados: [${rolls.join(", ")}] + Poder de Fogo (${fmtMod(shipData.fireAttr)})`;
     };
 
-    // Rolador
     function pushLog(text, isCrit = false, isFumble = false) {
       rollLogs.unshift({ text, isCrit, isFumble, time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
       rollLogs = rollLogs.slice(0, 30);
@@ -3316,7 +3310,6 @@
       pushLog(`${charData.name} encerrou o arco e rolou 1d4 = <strong>${pts} ponto(s) de melhoria</strong>!`, true, false);
     };
 
-    // Campanha & Auth
     function updateAuthPill() {
       const pill = document.getElementById("authStatusPill");
       const txt = document.getElementById("authStatusText");
@@ -3414,7 +3407,10 @@
                   <div class="muted" style="font-size:0.82rem;">Código de convite: <code class="inline">${escapeHtml(c.codigoConvite || "")}</code></div>
                   ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
                 </div>
-                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
+                  <button type="button" class="btn sm danger btn-excluir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}">Excluir</button>
+                </div>
               </div>
             `).join("")
           : `<p class="muted">Você ainda não criou nenhuma campanha para mestrar.</p>`;
@@ -3436,6 +3432,34 @@
             abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
           });
         });
+
+        document.querySelectorAll(".btn-excluir-campanha").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const campId = btn.dataset.id;
+            const campNome = btn.dataset.nome || "Campanha";
+            const ok = window.confirm(
+              `Tem certeza de que deseja EXCLUIR permanentemente a campanha "${campNome}"?\n\nEsta ação não pode ser desfeita.`
+            );
+            if (!ok) return;
+
+            try {
+              await excluirCampanha(campId);
+              if (getCampanhaAtivaId() === campId) {
+                subs.clear();
+                limparCampanhaAtiva();
+                document.getElementById("campaignCodeInput").value = "";
+                backupSnapshotsCache = [];
+                renderBackupSnapshots();
+                updateAuthPill();
+              }
+              await renderizarCampanhas();
+              showToast(`Campanha "${campNome}" excluída.`);
+            } catch (err) {
+              showToast("Erro ao excluir campanha: " + err.message);
+            }
+          });
+        });
+
         return { comoMestre, comoPlayer };
       } catch (err) {
         listaMestreEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
@@ -3792,7 +3816,6 @@
       showToast("PV e PD máximos restaurados para a nova sessão!");
     };
 
-    // Eventos de Login e Campanhas
     document.getElementById("btnLoginEntrar")?.addEventListener("click", async () => {
       const errEl = document.getElementById("loginErrorMsg");
       errEl.textContent = "";
@@ -3859,7 +3882,6 @@
       }
     });
 
-    // Boot
     initSelectors();
     const localCharRaw = localStorage.getItem("op_rpg_char_local");
     if (localCharRaw) {

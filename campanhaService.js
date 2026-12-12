@@ -1,4 +1,4 @@
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
@@ -8,252 +8,186 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore,
+  collection,
   doc,
   getDoc,
-  updateDoc,
-  writeBatch,
-  collection,
   getDocs,
+  setDoc,
+  updateDoc,
+  deleteDoc,
   query,
   where,
-  serverTimestamp,
-  arrayUnion
+  arrayUnion,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
+  apiKey: "SUA_API_KEY",
   authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
   projectId: "one-piece-rpg-8dbd2",
-  messagingSenderId: "867712919066",
-  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3"
+  storageBucket: "one-piece-rpg-8dbd2.firebasestorage.app",
+  messagingSenderId: "SEU_SENDER_ID",
+  appId: "SEU_APP_ID"
 };
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+export const db = getFirestore(app);
 
-// Banco nomeado "oprpg" conforme seu campanhaService_2.js
-const FIRESTORE_DATABASE_ID = "oprpg";
-export const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+function gerarCodigoConvite() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "OP-";
+  for (let i = 0; i < 8; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
 
 export function observarUsuario(callback) {
-  return onAuthStateChanged(auth, (user) => {
-    try {
-      callback(user || null);
-    } catch (e) {
-      console.error("Erro no callback de auth:", e);
-    }
-  });
+  return onAuthStateChanged(auth, callback);
 }
 
-function traduzirErroAuth(err) {
-  const code = err?.code || "";
-  switch (code) {
-    case "auth/invalid-email":
-      return "E-mail inválido.";
-    case "auth/invalid-credential":
-    case "auth/wrong-password":
-    case "auth/user-not-found":
-      return "E-mail ou senha incorretos.";
-    case "auth/email-already-in-use":
-      return "Este e-mail já está cadastrado.";
-    case "auth/weak-password":
-      return "A senha deve ter pelo menos 6 caracteres.";
-    case "auth/network-request-failed":
-      return "Falha de rede. Verifique sua conexão e tente novamente.";
-    case "auth/too-many-requests":
-      return "Muitas tentativas seguidas. Aguarde um pouco e tente novamente.";
-    case "auth/unauthorized-domain":
-      return "Este endereço não está autorizado no Firebase. Adicione o domínio em Authentication > Configurações > Domínios autorizados.";
-    case "auth/operation-not-allowed":
-    case "auth/configuration-not-found":
-      return "O login por e-mail e senha não está ativado. Ative em Firebase > Authentication > Método de login.";
-    case "auth/invalid-api-key":
-      return "A chave de API do Firebase está incorreta. Confira a apiKey no campanhaService.js.";
-    default:
-      if (code.startsWith("auth/api-key-not-valid")) {
-        return "A chave de API do Firebase não é válida. Confira a apiKey no campanhaService.js e as restrições da chave no Google Cloud.";
-      }
-      if (code.startsWith("auth/requests-from-referer")) {
-        return "A chave de API bloqueou este endereço. Adicione este site nas restrições da chave em Google Cloud > Credenciais.";
-      }
-      return err?.message || "Erro ao autenticar.";
-  }
+export async function entrarComEmail(email, password) {
+  return signInWithEmailAndPassword(auth, email.trim(), password);
 }
 
-export async function entrarComEmail(email, senha) {
-  if (!email?.trim() || !senha) {
-    throw new Error("Preencha e-mail e senha.");
-  }
-  try {
-    const cred = await signInWithEmailAndPassword(auth, email.trim(), senha);
-    return cred.user;
-  } catch (err) {
-    throw new Error(traduzirErroAuth(err));
-  }
-}
-
-export async function cadastrarComEmail(email, senha) {
-  if (!email?.trim() || !senha || senha.length < 6) {
-    throw new Error("Informe um e-mail válido e senha com pelo menos 6 caracteres.");
-  }
-  try {
-    const cred = await createUserWithEmailAndPassword(auth, email.trim(), senha);
-    return cred.user;
-  } catch (err) {
-    throw new Error(traduzirErroAuth(err));
-  }
+export async function cadastrarComEmail(email, password) {
+  return createUserWithEmailAndPassword(auth, email.trim(), password);
 }
 
 export async function sairDaConta() {
-  await signOut(auth);
+  return signOut(auth);
 }
-
-const ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const ALFABETO_HEX = "0123456789abcdef";
-
-function sortear(tamanho, alfabeto) {
-  const bytes = new Uint8Array(tamanho);
-  crypto.getRandomValues(bytes);
-  let out = "";
-  for (const b of bytes) out += alfabeto[b % alfabeto.length];
-  return out;
-}
-
-function gerarCodigoConvite() {
-  return "OP-" + sortear(8, ALFABETO_CODIGO);
-}
-
-function gerarIdCampanha() {
-  return "camp_" + sortear(24, ALFABETO_HEX);
-}
-
-const MAX_TENTATIVAS_CODIGO = 5;
 
 export async function criarNovaCampanha(nome, descricao = "") {
   const user = auth.currentUser;
-  if (!user) throw new Error("Você precisa estar logado para criar uma campanha.");
-  if (!nome?.trim()) throw new Error("Digite o nome da campanha.");
+  if (!user) throw new Error("Você precisa estar autenticado.");
 
-  const campanhaId = gerarIdCampanha();
-  let ultimoErro = null;
+  const nomeLimpo = String(nome || "").trim();
+  if (!nomeLimpo) throw new Error("Informe um nome para a campanha.");
+  if (nomeLimpo.length > 60) throw new Error("O nome da campanha deve ter no máximo 60 caracteres.");
 
-  for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
-    const codigoConvite = gerarCodigoConvite();
+  const descLimpa = String(descricao || "").trim().slice(0, 500);
+  const campRef = doc(collection(db, "campanhas"));
+  const campId = campRef.id;
 
-    const payload = {
-      id: campanhaId,
-      nome: nome.trim(),
-      descricao: (descricao || "").trim(),
-      codigoConvite,
-      mestreId: user.uid,
-      mestreEmail: user.email || "",
-      membrosIds: [user.uid],
-      criadaEm: serverTimestamp()
-    };
+  let codigoConvite = "";
+  let reservouConvite = false;
 
-    const batch = writeBatch(db);
-    batch.set(doc(db, "campanhas", campanhaId), payload);
-    batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
+  for (let tentativa = 0; tentativa < 6; tentativa++) {
+    codigoConvite = gerarCodigoConvite();
+    const conviteRef = doc(db, "convites", codigoConvite);
+    const conviteSnap = await getDoc(conviteRef);
+    if (!conviteSnap.exists()) {
+      await setDoc(campRef, {
+        id: campId,
+        nome: nomeLimpo,
+        descricao: descLimpa,
+        codigoConvite,
+        mestreId: user.uid,
+        mestreEmail: user.email || "",
+        membrosIds: [user.uid],
+        criadaEm: serverTimestamp()
+      });
 
-    try {
-      await batch.commit();
-      return { id: campanhaId, ...payload };
-    } catch (err) {
-      ultimoErro = err;
-      if (err?.code !== "permission-denied") throw err;
+      await setDoc(conviteRef, {
+        campId,
+        mestreId: user.uid
+      });
+
+      reservouConvite = true;
+      break;
     }
   }
-  throw ultimoErro || new Error("Não foi possível criar a campanha. Tente novamente.");
+
+  if (!reservouConvite) {
+    throw new Error("Não foi possível gerar um código de convite único. Tente novamente.");
+  }
+
+  return { id: campId, nome: nomeLimpo, codigoConvite };
 }
 
-export async function entrarNaCampanhaPorCodigo(codigoDigitado) {
+export async function entrarNaCampanhaPorCodigo(codigo) {
   const user = auth.currentUser;
-  if (!user) throw new Error("Você precisa estar logado para entrar em uma campanha.");
-  const codigo = (codigoDigitado || "").trim().toUpperCase();
-  if (!codigo) throw new Error("Digite o código de convite.");
+  if (!user) throw new Error("Você precisa estar autenticado.");
 
-  const conviteSnap = await getDoc(doc(db, "convites", codigo));
+  const codigoLimpo = String(codigo || "").trim().toUpperCase();
+  if (!codigoLimpo) throw new Error("Informe o código da campanha.");
+
+  const conviteSnap = await getDoc(doc(db, "convites", codigoLimpo));
   if (!conviteSnap.exists()) {
-    throw new Error("Nenhuma campanha encontrada com esse código.");
-  }
-  const campanhaId = conviteSnap.data().campId;
-
-  try {
-    await updateDoc(doc(db, "campanhas", campanhaId), { membrosIds: arrayUnion(user.uid) });
-  } catch (err) {
-    if (err?.code === "permission-denied" || err?.code === "not-found") {
-      throw new Error("Esse convite não está mais disponível.");
-    }
-    throw err;
+    throw new Error("Código de convite inválido ou inexistente.");
   }
 
-  const campSnap = await getDoc(doc(db, "campanhas", campanhaId));
-  const data = campSnap.data();
-
-  const papel = data.mestreId === user.uid ? "mestre" : "player";
-  return {
-    id: campanhaId,
-    nome: data.nome,
-    codigoConvite: data.codigoConvite,
-    mestreId: data.mestreId,
-    papel
-  };
-}
-
-export async function publicarConvite(campanhaId) {
-  const user = auth.currentUser;
-  if (!user) throw new Error("Você precisa estar logado.");
-
-  const campRef = doc(db, "campanhas", campanhaId);
+  const { campId, mestreId } = conviteSnap.data();
+  const campRef = doc(db, "campanhas", campId);
   const campSnap = await getDoc(campRef);
-  if (!campSnap.exists() || campSnap.data().mestreId !== user.uid) {
-    throw new Error("Só o Mestre da campanha pode gerar um novo convite.");
+  if (!campSnap.exists()) {
+    throw new Error("A campanha vinculada a este código não foi encontrada.");
   }
 
-  const codigoAntigo = campSnap.data().codigoConvite;
-  const conviteAntigoExiste = codigoAntigo
-    ? (await getDoc(doc(db, "convites", codigoAntigo))).exists()
-    : false;
-
-  let ultimoErro = null;
-  for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
-    const codigoConvite = gerarCodigoConvite();
-
-    const batch = writeBatch(db);
-    batch.update(campRef, { codigoConvite });
-    batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
-    if (conviteAntigoExiste) batch.delete(doc(db, "convites", codigoAntigo));
-
-    try {
-      await batch.commit();
-      return codigoConvite;
-    } catch (err) {
-      ultimoErro = err;
-      if (err?.code !== "permission-denied") throw err;
-    }
+  const campData = campSnap.data();
+  if (!Array.isArray(campData.membrosIds) || !campData.membrosIds.includes(user.uid)) {
+    await updateDoc(campRef, {
+      membrosIds: arrayUnion(user.uid)
+    });
   }
-  throw ultimoErro || new Error("Não foi possível gerar o convite. Tente novamente.");
+
+  return {
+    id: campId,
+    nome: campData.nome || "Campanha",
+    papel: mestreId === user.uid || campData.mestreId === user.uid ? "mestre" : "player"
+  };
 }
 
 export async function listarMinhasCampanhas() {
   const user = auth.currentUser;
   if (!user) return { comoMestre: [], comoPlayer: [] };
 
-  const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
-  const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
+  const campsCol = collection(db, "campanhas");
+  const [mestreSnap, membroSnap] = await Promise.all([
+    getDocs(query(campsCol, where("mestreId", "==", user.uid))),
+    getDocs(query(campsCol, where("membrosIds", "array-contains", user.uid)))
+  ]);
 
-  const [snapMestre, snapMembro] = await Promise.all([getDocs(qMestre), getDocs(qMembro)]);
-
-  const comoMestre = [];
-  snapMestre.forEach((d) => comoMestre.push({ id: d.id, ...d.data() }));
-
-  const idsMestre = new Set(comoMestre.map((c) => c.id));
-  const comoPlayer = [];
-  snapMembro.forEach((d) => {
-    if (!idsMestre.has(d.id)) {
-      comoPlayer.push({ id: d.id, ...d.data() });
-    }
-  });
+  const comoMestre = mestreSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const comoPlayer = membroSnap.docs
+    .filter((d) => d.data().mestreId !== user.uid)
+    .map((d) => ({ id: d.id, ...d.data() }));
 
   return { comoMestre, comoPlayer };
+}
+
+export async function excluirCampanha(campanhaId) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Você precisa estar autenticado.");
+
+  const idLimpo = String(campanhaId || "").trim();
+  if (!idLimpo) throw new Error("ID da campanha inválido.");
+
+  const campRef = doc(db, "campanhas", idLimpo);
+  const campSnap = await getDoc(campRef);
+  if (!campSnap.exists()) {
+    throw new Error("Campanha não encontrada.");
+  }
+
+  const campData = campSnap.data();
+  if (campData.mestreId !== user.uid) {
+    throw new Error("Apenas o Mestre da campanha pode excluí-la.");
+  }
+
+  if (campData.codigoConvite) {
+    try {
+      await deleteDoc(doc(db, "convites", String(campData.codigoConvite).trim().toUpperCase()));
+    } catch (_) {}
+  }
+
+  for (const subCol of ["fichas", "meta", "backups"]) {
+    try {
+      const subSnap = await getDocs(collection(db, "campanhas", idLimpo, subCol));
+      await Promise.all(subSnap.docs.map((item) => deleteDoc(item.ref)));
+    } catch (_) {}
+  }
+
+  await deleteDoc(campRef);
 }
