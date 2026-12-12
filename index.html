@@ -546,6 +546,12 @@
       transform: translateY(-1px);
     }
 
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .btn.secondary {
       background: var(--bg-card-alt);
       color: var(--text-main);
@@ -815,7 +821,7 @@
 </head>
 <body>
   <section id="tela-login" class="login-screen">
-    <div class="login-card">
+    <form id="loginForm" class="login-card">
       <div class="brand" style="margin-bottom: 18px;">
         <div class="brand-badge">☠</div>
         <div>
@@ -826,21 +832,21 @@
 
       <div class="field mb-2">
         <label for="loginEmailInput">E-mail</label>
-        <input id="loginEmailInput" type="email" placeholder="pirata@grandline.com" autocomplete="email" />
+        <input id="loginEmailInput" type="email" placeholder="pirata@grandline.com" autocomplete="email" required />
       </div>
 
       <div class="field mb-2">
         <label for="loginPasswordInput">Senha</label>
-        <input id="loginPasswordInput" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password" />
+        <input id="loginPasswordInput" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password" required />
       </div>
 
       <div class="mt-3" style="display:flex; gap:10px;">
-        <button id="btnLoginEntrar" type="button" class="btn" style="flex:1;">Entrar</button>
+        <button id="btnLoginEntrar" type="submit" class="btn" style="flex:1;">Entrar</button>
         <button id="btnLoginCadastrar" type="button" class="btn secondary" style="flex:1;">Cadastrar</button>
       </div>
 
       <p id="loginErrorMsg" class="mt-2" style="color:#fda4af; font-size:0.86rem;"></p>
-    </div>
+    </form>
   </section>
 
   <div id="app-autenticado" style="display: none;">
@@ -2101,6 +2107,19 @@
     function safeNum(value, fallback = 0) {
       const n = Number(value);
       return Number.isFinite(n) ? n : fallback;
+    }
+
+    function alternarTelaAutenticacao(user) {
+      const telaLogin = document.getElementById("tela-login");
+      const appAut = document.getElementById("app-autenticado");
+      const autenticado = Boolean(user);
+
+      if (telaLogin) {
+        telaLogin.style.display = autenticado ? "none" : "flex";
+      }
+      if (appAut) {
+        appAut.style.display = autenticado ? "block" : "none";
+      }
     }
 
     function getCampanhaAtivaId() {
@@ -3816,36 +3835,46 @@
       showToast("PV e PD máximos restaurados para a nova sessão!");
     };
 
-    document.getElementById("btnLoginEntrar")?.addEventListener("click", async () => {
+    async function executarAutenticacao(acao) {
       const errEl = document.getElementById("loginErrorMsg");
+      const btnEntrar = document.getElementById("btnLoginEntrar");
+      const btnCadastrar = document.getElementById("btnLoginCadastrar");
+      const email = document.getElementById("loginEmailInput").value;
+      const senha = document.getElementById("loginPasswordInput").value;
+
       errEl.textContent = "";
+      btnEntrar.disabled = true;
+      btnCadastrar.disabled = true;
+
       try {
-        await entrarComEmail(
-          document.getElementById("loginEmailInput").value,
-          document.getElementById("loginPasswordInput").value
-        );
+        const user = await acao(email, senha);
+        if (user) {
+          currentUser = user;
+          alternarTelaAutenticacao(user);
+          updateAuthPill();
+        }
       } catch (err) {
-        errEl.textContent = err.message;
+        errEl.textContent = err?.message || "Não foi possível autenticar.";
+      } finally {
+        btnEntrar.disabled = false;
+        btnCadastrar.disabled = false;
       }
+    }
+
+    document.getElementById("loginForm")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await executarAutenticacao(entrarComEmail);
     });
 
     document.getElementById("btnLoginCadastrar")?.addEventListener("click", async () => {
-      const errEl = document.getElementById("loginErrorMsg");
-      errEl.textContent = "";
-      try {
-        await cadastrarComEmail(
-          document.getElementById("loginEmailInput").value,
-          document.getElementById("loginPasswordInput").value
-        );
-      } catch (err) {
-        errEl.textContent = err.message;
-      }
+      await executarAutenticacao(cadastrarComEmail);
     });
 
     document.getElementById("btnLogout")?.addEventListener("click", async () => {
       subs.clear();
       limparCampanhaAtiva();
       await sairDaConta();
+      alternarTelaAutenticacao(null);
     });
 
     document.getElementById("btnCriarCampanha")?.addEventListener("click", async () => {
@@ -3903,21 +3932,35 @@
     renderLogs();
     renderBackupSnapshots();
 
-    observarUsuario(async (user) => {
+    observarUsuario((user) => {
       currentUser = user;
-      if (user) {
-        document.getElementById("tela-login").style.display = "none";
-        document.getElementById("app-autenticado").style.display = "block";
-        updateAuthPill();
-        const listas = await renderizarCampanhas();
-        await restaurarSessaoDaCampanha(user, listas);
-      } else {
+
+      if (!user) {
         subs.clear();
         playerSheetsCache = [];
         backupSnapshotsCache = [];
-        document.getElementById("tela-login").style.display = "flex";
-        document.getElementById("app-autenticado").style.display = "none";
+        alternarTelaAutenticacao(null);
+        return;
       }
+
+      // Libera a interface imediatamente sem bloquear na leitura do Firestore
+      alternarTelaAutenticacao(user);
+      updateAuthPill();
+
+      void (async () => {
+        let listas = null;
+        try {
+          listas = await renderizarCampanhas();
+        } catch (err) {
+          console.error("Erro ao renderizar campanhas:", err);
+        }
+
+        try {
+          await restaurarSessaoDaCampanha(user, listas);
+        } catch (err) {
+          console.error("Erro ao restaurar sessão da campanha:", err);
+        }
+      })();
     });
   </script>
 </body>
