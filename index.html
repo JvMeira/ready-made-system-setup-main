@@ -22,6 +22,7 @@
       --sea: #38bdf8;
       --sea-soft: rgba(56, 189, 248, 0.14);
       --emerald: #10b981;
+      --purple: #a855f7;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
@@ -55,6 +56,7 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
+    /* TELA DE LOGIN */
     .login-screen {
       min-height: 100vh;
       display: flex;
@@ -151,6 +153,10 @@
       height: 8px;
       border-radius: 50%;
       background: var(--emerald);
+    }
+
+    .status-dot.offline {
+      background: #f59e0b;
     }
 
     .tabs {
@@ -291,36 +297,6 @@
       gap: 10px;
     }
 
-    .sheet-selector-bar {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-gold);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .sheet-mini-card {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .sheet-mini-card.active-sheet {
-      border-color: var(--gold);
-      background: rgba(245, 194, 66, 0.08);
-    }
-
     .campaign-item {
       background: var(--bg-card-alt);
       border: 1px solid var(--border-subtle);
@@ -331,48 +307,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .snapshot-row {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .combatant-row {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .combatant-row.active-turn {
-      border-color: var(--gold);
-      background: rgba(245, 194, 66, 0.11);
-      box-shadow: 0 0 18px rgba(245, 194, 66, 0.14);
-    }
-
-    .monster-preset-card {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -418,6 +352,12 @@
       background: var(--crimson-soft);
       color: #fda4af;
       border-color: rgba(225, 29, 72, 0.4);
+    }
+
+    .pill.purple {
+      background: rgba(168, 85, 247, 0.16);
+      color: #e9d5ff;
+      border-color: rgba(168, 85, 247, 0.4);
     }
 
     .form-grid {
@@ -544,12 +484,6 @@
     .btn:hover {
       filter: brightness(1.06);
       transform: translateY(-1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
     }
 
     .btn.secondary {
@@ -820,8 +754,9 @@
   </style>
 </head>
 <body>
+  <!-- TELA DE LOGIN OBRIGATÓRIA -->
   <section id="tela-login" class="login-screen">
-    <form id="loginForm" class="login-card">
+    <div class="login-card">
       <div class="brand" style="margin-bottom: 18px;">
         <div class="brand-badge">☠</div>
         <div>
@@ -832,23 +767,24 @@
 
       <div class="field mb-2">
         <label for="loginEmailInput">E-mail</label>
-        <input id="loginEmailInput" type="email" placeholder="pirata@grandline.com" autocomplete="email" required />
+        <input id="loginEmailInput" type="email" placeholder="pirata@grandline.com" autocomplete="email" />
       </div>
 
       <div class="field mb-2">
         <label for="loginPasswordInput">Senha</label>
-        <input id="loginPasswordInput" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password" required />
+        <input id="loginPasswordInput" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password" />
       </div>
 
       <div class="mt-3" style="display:flex; gap:10px;">
-        <button id="btnLoginEntrar" type="submit" class="btn" style="flex:1;">Entrar</button>
+        <button id="btnLoginEntrar" type="button" class="btn" style="flex:1;">Entrar</button>
         <button id="btnLoginCadastrar" type="button" class="btn secondary" style="flex:1;">Cadastrar</button>
       </div>
 
       <p id="loginErrorMsg" class="mt-2" style="color:#fda4af; font-size:0.86rem;"></p>
-    </form>
+    </div>
   </section>
 
+  <!-- APLICAÇÃO AUTENTICADA -->
   <div id="app-autenticado" style="display: none;">
     <header>
       <div class="header-inner">
@@ -862,7 +798,7 @@
 
         <div class="header-right">
           <div class="auth-pill" id="authStatusPill">
-            <span class="status-dot"></span>
+            <span class="status-dot" id="cloudDot"></span>
             <span id="authStatusText">Conectado</span>
           </div>
           <button class="btn sm danger" id="btnLogout">Sair</button>
@@ -872,8 +808,6 @@
             <button class="tab-btn" data-tab="sheet">Ficha Pirata</button>
             <button class="tab-btn" data-tab="overview">Sistema Geral</button>
             <button class="tab-btn" data-tab="roles">Funções & Estilos</button>
-            <button class="tab-btn" data-tab="races">Raças & Linhagens</button>
-            <button class="tab-btn" data-tab="economy">Economia & Meito</button>
             <button class="tab-btn" data-tab="powers">Akuma & Haki</button>
             <button class="tab-btn" data-tab="ship">Navio</button>
             <button class="tab-btn" data-tab="gm">Painel do Mestre</button>
@@ -885,7 +819,7 @@
     </header>
 
     <main>
-      <!-- ABA 0: CAMPANHAS -->
+      <!-- ABA 0: CAMPANHAS (MESTRE & PLAYER) -->
       <section id="tab-campaigns" class="tab-panel active">
         <div class="grid-2">
           <div class="card gold-border">
@@ -905,10 +839,10 @@
 
           <div class="card gold-border">
             <h2>Entrar em Campanha (Modo Player)</h2>
-            <p class="muted mb-2">Insira o código compartilhado pelo Mestre (ex.: <code class="inline">OP-A7K9M2X4</code>) para entrar na tripulação.</p>
+            <p class="muted mb-2">Insira o código compartilhado pelo Mestre (ex.: <code class="inline">OP-K7M2X9QD</code>) para entrar na tripulação.</p>
             <div class="field mb-2">
               <label for="inputCodigoCampanha">Código de Convite</label>
-              <input id="inputCodigoCampanha" type="text" placeholder="Ex.: OP-A7K9M2X4" style="text-transform: uppercase;" />
+              <input id="inputCodigoCampanha" type="text" placeholder="Ex.: OP-K7M2X9QD" style="text-transform: uppercase;" />
             </div>
             <button id="btnEntrarCampanha" type="button" class="btn">Entrar na Campanha</button>
             <p id="msgEntrarCampanha" class="muted mt-2"></p>
@@ -926,6 +860,7 @@
             <div id="listaCampanhasPlayer"><p class="muted">Carregando...</p></div>
           </div>
         </div>
+        <p class="muted mt-3" style="font-size:0.72rem; text-align:center;">Versão: convites-v4 • várias fichas • tempo real • banco: oprpg</p>
       </section>
 
       <!-- ABA 1: SISTEMA GERAL -->
@@ -992,7 +927,7 @@
 
         <div class="grid-2 mt-4">
           <div class="card">
-            <h2>Os 6 Atributos (+1, 0, 0, 0, 0, -1)</h2>
+            <h2>Os 6 Atributos (+3, +2, +1, +1, 0, -1)</h2>
             <p class="muted mb-2">Distribuição inicial nos 6 atributos (limite máximo: <code class="inline">+5</code>):</p>
             <ul class="clean-list">
               <li><strong>Força:</strong> Potência física, golpes pesados, erguer peso e quebrar barreiras.</li>
@@ -1054,236 +989,6 @@
           <p class="muted">Define como o personagem luta, qual atributo costuma puxar seus ataques, sua mecânica assinatura e seu golpe de estilo (<code class="inline">1 PD</code>).</p>
         </div>
         <div class="grid-2" id="stylesCompendium"></div>
-      </section>
-
-      <!-- ABA 2B: RAÇAS & LINHAGENS -->
-      <section id="tab-races" class="tab-panel">
-        <div class="card gold-border mb-2">
-          <h2>Raças Jogáveis (7 Raças)</h2>
-          <p class="muted">Cada personagem escolhe <code class="inline">1 Raça</code> na criação, definindo biologia, passiva, habilidade ativa e atrito de mundo sem quebrar o teto de atributos.</p>
-        </div>
-        <div class="grid-2" id="racesCompendium"></div>
-
-        <div class="card gold-border mt-4 mb-2">
-          <h2>Origens & Linhagens (6 Escolhas)</h2>
-          <p class="muted">Define o passado e o sangue do personagem — incluindo <code class="inline">Filho do Mar</code> para quem quer começar sem vínculo nobre ou familiar famoso.</p>
-        </div>
-        <div class="grid-2" id="lineagesCompendium"></div>
-      </section>
-
-      <!-- ABA 2C: ECONOMIA, RECOMPENSAS & MEITO -->
-      <section id="tab-economy" class="tab-panel">
-        <div class="grid-2">
-          <div class="card gold-border">
-            <h2>Faixas de Recompensa & Reação do Mundo</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Faixa</th>
-                  <th>Patente</th>
-                  <th>Efeito na Mesa</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="mono">0 ฿</td>
-                  <td>Desconhecido</td>
-                  <td>Sem fama; infiltração simples, zero intimidação.</td>
-                </tr>
-                <tr>
-                  <td class="mono">1M – 29M ฿</td>
-                  <td>Novato dos Blues</td>
-                  <td>Caçadores locais surgem; tavernas comentam feitos.</td>
-                </tr>
-                <tr>
-                  <td class="mono">30M – 99M ฿</td>
-                  <td>Supernova</td>
-                  <td>Capitães da Marinha perseguem; <code class="inline">+1</code> Presença para intimidar.</td>
-                </tr>
-                <tr>
-                  <td class="mono">100M – 299M ฿</td>
-                  <td>Pirata Notório</td>
-                  <td>Vice-Almirantes entram na rota; aliados ocultos ajudam.</td>
-                </tr>
-                <tr>
-                  <td class="mono">300M – 999M ฿</td>
-                  <td>Comandante</td>
-                  <td>Almirantes podem ser enviados; <code class="inline">+2</code> Presença para intimidar.</td>
-                </tr>
-                <tr>
-                  <td class="mono">1B+ ฿</td>
-                  <td>Imperador / Lenda</td>
-                  <td>Buster Call ou CP0 em alerta máximo; peso político global.</td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="muted mt-3" style="font-size:0.82rem;"><strong>Vivo ou Morto:</strong> Padrão <em>Dead or Alive</em>. Alvos estratégicos ou nobres podem receber <em>Only Alive</em> (golpes não-letais).</p>
-          </div>
-
-          <div class="card gold-border">
-            <h2>Calculadora de Recompensa Pós-Arco</h2>
-            <p class="muted mb-2">Some os feitos do arco e envie o novo valor direto para a Ficha Pirata.</p>
-            <div class="form-grid">
-              <div class="field">
-                <label for="bountyBaseCheck">Sobreviveu ao Arco / Marinha</label>
-                <select id="bountyBaseCheck" onchange="calcPostArcBounty()">
-                  <option value="5000000" selected>Sim (+5.000.000 ฿)</option>
-                  <option value="0">Não (0 ฿)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="bountyBossSelect">Chefe / Oficial Derrotado</label>
-                <select id="bountyBossSelect" onchange="calcPostArcBounty()">
-                  <option value="0">Nenhum (0 ฿)</option>
-                  <option value="15000000">Chefe Local / Pirata Menor (+15.000.000 ฿)</option>
-                  <option value="35000000" selected>Chefe de Arco / Capitão (+35.000.000 ฿)</option>
-                  <option value="50000000">Chefe de Arco Pesado (+50.000.000 ฿)</option>
-                  <option value="150000000">Vice-Almirante / Shichibukai (+150.000.000 ฿)</option>
-                  <option value="300000000">Comandante de Yonkou / Elite (+300.000.000 ฿)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="bountyCrimeSelect">Afronta ao Governo Mundial</label>
-                <select id="bountyCrimeSelect" onchange="calcPostArcBounty()">
-                  <option value="0" selected>Nenhuma (0 ฿)</option>
-                  <option value="20000000">Destruir Base / Libertar Presos (+20.000.000 ฿)</option>
-                  <option value="100000000">Agredir Tenryuubito / Ler Poneglyph (+100.000.000 ฿)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="bountyWitnessSelect">Divulgação / Testemunhas</label>
-                <select id="bountyWitnessSelect" onchange="calcPostArcBounty()">
-                  <option value="1" selected>Público / Marinha / Morgans (100%)</option>
-                  <option value="0.5">Poucos Rumores (Metade / 50%)</option>
-                  <option value="0">Sem Testemunhas / Oculto (0%)</option>
-                </select>
-              </div>
-            </div>
-            <label class="skill-item mt-3" style="display:flex;">
-              <input type="checkbox" id="bountyCaptainBonus" onchange="calcPostArcBounty()" />
-              <span>É o Capitão do Bando (+20% no ganho do arco)</span>
-            </label>
-            <div class="dice-result-box mt-3">
-              <div class="muted">Aumento Calculado para Este Arco</div>
-              <div class="dice-big" style="font-size:1.85rem;" id="postArcGainText">+40.000.000 ฿</div>
-              <div class="muted mt-2" id="postArcNewTotalText">Nova Recompensa Estimada: 70.000.000 ฿</div>
-              <button type="button" class="btn sm mt-3" onclick="applyPostArcBountyToSheet()">Aplicar na Ficha Pirata</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-2 mt-4">
-          <div class="card">
-            <h2>Suprimentos & Ferramentas da Grand Line</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th>Custo</th>
-                  <th>Efeito</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Ração & Água (1 sem.)</td>
-                  <td class="mono">50k ฿</td>
-                  <td>Evita <code class="inline">-2</code> em testes por fome/sede.</td>
-                </tr>
-                <tr>
-                  <td>Banquete do Cozinheiro</td>
-                  <td class="mono">150k ฿</td>
-                  <td><code class="inline">+15 PV</code> temp. ou <code class="inline">+1 PD</code> (1x/arco).</td>
-                </tr>
-                <tr>
-                  <td>Kit Médico Avançado (5x)</td>
-                  <td class="mono">200k ฿</td>
-                  <td>Cura <code class="inline">2d10 + INT</code> PV fora de combate.</td>
-                </tr>
-                <tr>
-                  <td>Munição & Pólvora (10x)</td>
-                  <td class="mono">300k ฿</td>
-                  <td>Necessária p/ Salva de Canhão (<code class="inline">3d10 + Fogo</code>).</td>
-                </tr>
-                <tr>
-                  <td>Madeira Adam / Reforço</td>
-                  <td class="mono">2M ฿</td>
-                  <td><code class="inline">+50 PC</code> ou <code class="inline">+1</code> Casco (c/ Carpinteiro).</td>
-                </tr>
-                <tr>
-                  <td>Log Pose / Eternal Pose</td>
-                  <td class="mono">500k–1.5M ฿</td>
-                  <td>Sem Log Pose, Navegação tem Desvantagem.</td>
-                </tr>
-                <tr>
-                  <td>Den Den Mushi / Vivre Card</td>
-                  <td class="mono">100k–500k ฿</td>
-                  <td>Comunicação à distância / rastreio vital.</td>
-                </tr>
-                <tr>
-                  <td>Dials (Impact / Jet)</td>
-                  <td class="mono">1.2M ฿</td>
-                  <td>Impact devolve <code class="inline">2d10</code>; Jet dá <code class="inline">+3</code> mov./esquiva.</td>
-                </tr>
-                <tr>
-                  <td>Algema / Rede Kairoseki</td>
-                  <td class="mono">4M ฿</td>
-                  <td>Anula Akuma no Mi e impõe <code class="inline">-3</code> em testes físicos.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="card">
-            <h2>Armas & Espadas Graduadas (Meito)</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Grau / Arma</th>
-                  <th>Valor</th>
-                  <th>Bônus & Propriedade</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Arma Reforçada</td>
-                  <td class="mono">1M ฿</td>
-                  <td><code class="inline">+1</code> ataque/dano; resiste a quebras normais.</td>
-                </tr>
-                <tr>
-                  <td>Wazamono</td>
-                  <td class="mono">5M ฿</td>
-                  <td><code class="inline">+1</code> ataque/dano; crítico natural em <code class="inline">19–20</code>.</td>
-                </tr>
-                <tr>
-                  <td>Ryo Wazamono (50)</td>
-                  <td class="mono">15M ฿</td>
-                  <td><code class="inline">+2</code> ataque/dano; corte à distância (até 9m).</td>
-                </tr>
-                <tr>
-                  <td>O Wazamono (21)</td>
-                  <td class="mono">50M ฿</td>
-                  <td><code class="inline">+3</code> ataque/dano; <code class="inline">+1d8</code> em Técnica Assinatura.</td>
-                </tr>
-                <tr>
-                  <td>Saijo O Wazamono (12)</td>
-                  <td class="mono">Lendária</td>
-                  <td><code class="inline">+4</code> ataque/dano; exige <code class="inline">PRE CD 20</code> p/ domar.</td>
-                </tr>
-                <tr>
-                  <td>Rifle / Pistola Custom</td>
-                  <td class="mono">2.5M ฿</td>
-                  <td><code class="inline">+2</code> ataque; suporta munição elemental/Kairoseki.</td>
-                </tr>
-                <tr>
-                  <td>Manoplas / Botas Jet</td>
-                  <td class="mono">2M ฿</td>
-                  <td><code class="inline">+2</code> dano; bloqueia cortes sem perder defesa.</td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="muted mt-3" style="font-size:0.82rem;"><strong>Lâmina Negra (Kokuto):</strong> Haki do Armamento Nv.3 + 3 vitórias épicas com a mesma espada graduada sobem seu grau permanentemente.</p>
-          </div>
-        </div>
       </section>
 
       <!-- ABA 3: AKUMA NO MI & HAKI -->
@@ -1360,44 +1065,36 @@
           <div>
             <span class="pill gold">MODO MESTRE EDITANDO</span>
             <strong id="gmEditingLabel" class="mt-2" style="display:block;">Editando ficha de jogador</strong>
+            <span id="gmAutosaveStatus" class="muted" style="font-size:0.78rem;"></span>
           </div>
           <button class="btn sm secondary" onclick="exitGmEditMode()">Voltar para Minha Ficha</button>
         </div>
 
-        <div class="card gold-border mb-2" id="playerSheetsManagerCard">
-          <h2>
-            <span>Menu de Fichas do Jogador</span>
-            <span class="pill gold" id="playerSheetsCountBadge">0 fichas salvas</span>
-          </h2>
-          <p class="muted mb-2">Escolha qualquer ficha que você já criou para visualizar, editar e salvar quando quiser, ou crie uma nova ficha.</p>
-
-          <div class="sheet-selector-bar">
-            <div class="field" style="flex: 1; min-width: 240px;">
-              <label for="playerSheetsSelect">Selecionar Ficha Criada</label>
-              <select id="playerSheetsSelect" onchange="onPlayerSheetSelectChange(this.value)">
-                <option value="">Carregando fichas...</option>
-              </select>
+        <div class="card gold-border" id="fichasMenuCard" style="display:none; margin-bottom:16px;">
+          <h2><span>Minhas Fichas nesta Campanha</span></h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="charSwitcher">Ficha ativa (o Mestre vê esta)</label>
+              <select id="charSwitcher" onchange="trocarFichaAtiva(this.value)"></select>
             </div>
-
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
-              <button type="button" class="btn sm secondary" onclick="reloadPlayerSheetsList()">Atualizar Lista</button>
-              <button type="button" class="btn sm" onclick="createNewCharacterSlot()">+ Nova Ficha</button>
-              <button type="button" class="btn sm danger" id="btnDeleteSelectedSheet" onclick="deleteSelectedPlayerSheet()">Excluir Ficha</button>
+            <div class="field">
+              <label>Ações</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn sm" onclick="createNewCharacterSlot()">+ Nova Ficha</button>
+                <button class="btn sm danger" onclick="excluirFichaAtiva()">Excluir esta ficha</button>
+              </div>
             </div>
           </div>
-
-          <div id="playerSheetsCardsList" class="grid-2"></div>
+          <p class="muted mt-2" style="font-size:0.8rem;">Ao trocar de ficha ou criar uma nova, a atual é guardada automaticamente e você pode voltar a ela quando quiser.</p>
         </div>
 
         <div class="card gold-border">
           <h2>
             <span>1. Identidade & Cartaz</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn sm" onclick="saveCharacterToCloud()">Salvar Ficha</button>
-              <button type="button" class="btn sm secondary" onclick="createNewCharacterSlot()">Nova Ficha</button>
-              <button type="button" class="btn sm secondary" onclick="copySheetText()">Copiar Ficha</button>
-              <button type="button" class="btn sm secondary" onclick="exportSingleCharacterJson()">Exportar JSON</button>
-              <button type="button" class="btn sm secondary" onclick="triggerImportFileInput('character')">Importar JSON</button>
+              <button class="btn sm" onclick="saveCharacterToCloud()">Salvar Ficha na Campanha</button>
+              <button class="btn sm secondary" onclick="createNewCharacterSlot()">Nova Ficha</button>
+              <button class="btn sm secondary" onclick="copySheetText()">Copiar Ficha</button>
             </div>
           </h2>
 
@@ -1426,24 +1123,6 @@
               <label for="charStyle">Estilo de Luta</label>
               <select id="charStyle" onchange="onStyleChange()"></select>
             </div>
-            <div class="field">
-              <label for="charRace">Raça</label>
-              <select id="charRace" onchange="onRaceChange()"></select>
-            </div>
-            <div class="field">
-              <label for="charLineage">Origem / Linhagem</label>
-              <select id="charLineage" onchange="onLineageChange()"></select>
-            </div>
-            <div class="field full">
-              <div class="tech-card" style="margin-bottom:0;">
-                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;" class="mb-2">
-                  <span class="pill gold" id="raceBonusBadge">Raça</span>
-                  <span class="pill" id="lineageBonusBadge">Origem</span>
-                </div>
-                <p class="muted" id="raceSummaryText" style="font-size:0.84rem;"></p>
-                <p class="muted mt-2" id="lineageSummaryText" style="font-size:0.84rem;"></p>
-              </div>
-            </div>
             <div class="field full">
               <label for="charDream">Sonho / Ambição</label>
               <input id="charDream" type="text" placeholder="Ex.: Encontrar o All Blue / Tornar-se o Rei dos Piratas" oninput="syncAll()" />
@@ -1454,7 +1133,7 @@
         <div class="card gold-border mt-4">
           <h2>
             <span>2. Os 6 Atributos</span>
-            <span class="pill" id="attrDistStatus">Inicial: +1, 0, 0, 0, 0, -1</span>
+            <span class="pill" id="attrDistStatus">Inicial: +3, +2, +1, +1, 0, -1</span>
           </h2>
           <div class="grid-6">
             <div class="attr-box">
@@ -1739,10 +1418,10 @@
           <div class="form-grid mt-2">
             <div class="field">
               <label for="campaignCodeInput">ID da Campanha Ativa</label>
-              <input id="campaignCodeInput" type="text" value="" onchange="assinarRosterTempoReal(); reloadCampaignRoster(); reloadBackupSnapshots();" />
+              <input id="campaignCodeInput" type="text" value="GRANDLINE-01" onchange="assinarRosterTempoReal(); reloadCampaignRoster();" />
             </div>
             <div class="field">
-              <label for="gmPasscodeSetting">Senha Extra do Mestre</label>
+              <label for="gmPasscodeSetting">Senha Extra do Mestre (para campanhas locais)</label>
               <div style="display:flex; gap:8px;">
                 <input id="gmPasscodeSetting" type="text" value="GRANDLINE" />
                 <button class="btn sm secondary" onclick="updateGmPasscode()">Salvar</button>
@@ -1755,74 +1434,6 @@
             <button class="btn sm secondary" onclick="gmPartyFullReset()">Nova Sessão (Restaurar PV e PD Máx.)</button>
             <button class="btn sm secondary" onclick="reloadCampaignRoster()">Atualizar Lista</button>
           </div>
-        </div>
-
-        <div class="grid-2 mt-4">
-          <div class="card gold-border">
-            <h2>
-              <span>Rastreador de Iniciativa & Turnos</span>
-              <span class="pill gold" id="combatRoundBadge">Rodada 1 • Sem Combate</span>
-            </h2>
-
-            <div class="form-grid">
-              <div class="field">
-                <label for="combatEnemyName">Nome do Inimigo / NPC</label>
-                <input id="combatEnemyName" type="text" placeholder="Ex.: Capitão Corvus ou Vane" />
-              </div>
-              <div class="field">
-                <label for="combatEnemyInit">Iniciativa (ou 1d20+AGI)</label>
-                <input id="combatEnemyInit" type="number" value="12" />
-              </div>
-              <div class="field">
-                <label for="combatEnemyHp">PV Máximos / Iniciais</label>
-                <input id="combatEnemyHp" type="number" min="1" value="45" />
-              </div>
-              <div class="field">
-                <label for="combatEnemyCa">Defesa (CA)</label>
-                <input id="combatEnemyCa" type="number" min="1" value="13" />
-              </div>
-              <div class="field full">
-                <label for="combatEnemyAttack">Ataque / Habilidade Rápida</label>
-                <input id="combatEnemyAttack" type="text" placeholder="Ex.: Lâmina de Vidro (1d8+3) • Recompensa: 12M ฿" />
-              </div>
-            </div>
-
-            <div class="mt-3" style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" class="btn sm" onclick="addEnemyToCombat()">+ Add Inimigo</button>
-              <button type="button" class="btn sm secondary" onclick="pullPartyToCombat()">Puxar Bando (1d20+AGI)</button>
-              <button type="button" class="btn sm secondary" onclick="sortCombatByInit()">Ordenar Iniciativa</button>
-              <button type="button" class="btn sm" onclick="nextCombatTurn()">Próximo Turno →</button>
-              <button type="button" class="btn sm danger" onclick="clearCombatTracker()">Limpar Combate</button>
-            </div>
-
-            <div id="combatTrackerList" class="mt-3" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-
-          <div class="card gold-border">
-            <h2>
-              <span>Bestiário Rápido (1-Clique)</span>
-              <span class="pill">Modelos Prontos</span>
-            </h2>
-            <p class="muted mb-2">Adicione inimigos padrão direto na iniciativa e ajuste PV/CA conforme a cena.</p>
-            <div id="monsterPresetsList" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-        </div>
-
-        <div class="card gold-border mt-4">
-          <h2>
-            <span>Backup da Campanha & Pontos de Restauração</span>
-            <span class="pill" id="backupStatusPill">0 snapshots</span>
-          </h2>
-          <p class="muted mb-2">Exporte toda a campanha (fichas do bando + navio) em arquivo <code class="inline">.json</code> ou crie snapshots na nuvem antes de finalizar um arco.</p>
-
-          <div style="display:flex; flex-wrap:wrap; gap:10px;" class="mb-2">
-            <button type="button" class="btn sm" onclick="exportFullCampaignJson()">Exportar Campanha (.json)</button>
-            <button type="button" class="btn sm secondary" onclick="triggerImportFileInput('campaign')">Restaurar de Arquivo (.json)</button>
-            <button type="button" class="btn sm secondary" onclick="saveCampaignSnapshot()">Criar Snapshot na Nuvem</button>
-            <button type="button" class="btn sm secondary" onclick="reloadBackupSnapshots()">Atualizar Snapshots</button>
-          </div>
-
-          <div id="backupSnapshotsList" class="mt-3" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
         <div class="grid-3 mt-4" id="gmRosterGrid"></div>
@@ -1904,40 +1515,309 @@
     </main>
   </div>
 
-  <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;" />
   <div class="toast" id="toast"></div>
 
   <script type="module">
+    // ===== Firebase + serviço de campanhas (embutido: este arquivo não depende de campanhaService.js) =====
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      db,
-      observarUsuario,
-      entrarComEmail,
-      cadastrarComEmail,
-      sairDaConta,
-      criarNovaCampanha,
-      entrarNaCampanhaPorCodigo,
-      listarMinhasCampanhas,
-      excluirCampanha
-    } from "./campanhaService.js";
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      createSubscriptionManager,
-      listUserCharacters,
-      deleteUserCharacter,
-      loadCampaignMemberSheet,
-      saveCharacterSheet,
-      updateSheetVitals,
-      removeSheetFromCampaign,
-      watchCampaignRoster,
-      listCampaignRosterOnce,
-      loadSharedShip,
-      saveSharedShip,
-      exportCampaignBackup,
-      downloadBackupJson,
-      readBackupFile,
-      createBackupSnapshot,
-      listBackupSnapshots,
-      restoreCampaignBackup
-    } from "./firebase-sync.js";
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      writeBatch,
+      collection,
+      getDocs,
+      onSnapshot,
+      query,
+      where,
+      serverTimestamp,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Substitua pelos dados reais do seu projeto no Firebase Console
+    const firebaseConfig = {
+      apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
+      authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
+      projectId: "one-piece-rpg-8dbd2",
+      messagingSenderId: "867712919066",
+      appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    // ID do banco no Firestore (Console > Firestore Database > seletor de banco, no topo).
+    // Seu Playground mostrava "oprpg". Se os dados estiverem no banco padrão, use "(default)".
+    const FIRESTORE_DATABASE_ID = "oprpg";
+    const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+
+    function observarUsuario(callback) {
+      return onAuthStateChanged(auth, callback);
+    }
+
+    function traduzirErroAuth(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/invalid-email":
+          return "E-mail inválido.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "E-mail ou senha incorretos.";
+        case "auth/email-already-in-use":
+          return "Este e-mail já está cadastrado.";
+        case "auth/weak-password":
+          return "A senha deve ter pelo menos 6 caracteres.";
+        case "auth/network-request-failed":
+          return "Falha de rede. Verifique sua conexão e tente novamente.";
+        case "auth/too-many-requests":
+          return "Muitas tentativas seguidas. Aguarde um pouco e tente novamente.";
+        case "auth/unauthorized-domain":
+          return "Este endereço não está autorizado no Firebase. Adicione o domínio em Authentication > Configurações > Domínios autorizados.";
+        case "auth/operation-not-allowed":
+        case "auth/configuration-not-found":
+          return "O login por e-mail e senha não está ativado. Ative em Firebase > Authentication > Método de login.";
+        case "auth/invalid-api-key":
+          return "A chave de API do Firebase está incorreta. Confira a apiKey no arquivo campanhaService.js.";
+        default:
+          if (code.startsWith("auth/api-key-not-valid")) {
+            return "A chave de API do Firebase não é válida. Confira a apiKey no campanhaService.js e as restrições da chave no Google Cloud (APIs e serviços > Credenciais).";
+          }
+          if (code.startsWith("auth/requests-from-referer")) {
+            return "A chave de API bloqueou este endereço. Adicione este site nas restrições da chave em Google Cloud > Credenciais.";
+          }
+          return err?.message || "Erro ao autenticar.";
+      }
+    }
+
+    async function entrarComEmail(email, senha) {
+      if (!email?.trim() || !senha) {
+        throw new Error("Preencha e-mail e senha.");
+      }
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), senha);
+        return cred.user;
+      } catch (err) {
+        throw new Error(traduzirErroAuth(err));
+      }
+    }
+
+    async function cadastrarComEmail(email, senha) {
+      if (!email?.trim() || !senha || senha.length < 6) {
+        throw new Error("Informe um e-mail válido e senha com pelo menos 6 caracteres.");
+      }
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), senha);
+        return cred.user;
+      } catch (err) {
+        throw new Error(traduzirErroAuth(err));
+      }
+    }
+
+    async function sairDaConta() {
+      await signOut(auth);
+    }
+
+    // ---------------------------------------------------------------------
+    // Sorteio seguro (crypto em vez de Math.random).
+    // Os alfabetos têm 16 ou 32 símbolos, que dividem 256, então não há viés.
+    // ---------------------------------------------------------------------
+    const ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 símbolos
+    const ALFABETO_HEX = "0123456789abcdef"; // 16 símbolos
+
+    function sortear(tamanho, alfabeto) {
+      const bytes = new Uint8Array(tamanho);
+      crypto.getRandomValues(bytes);
+      let out = "";
+      for (const b of bytes) out += alfabeto[b % alfabeto.length];
+      return out;
+    }
+
+    function gerarCodigoConvite() {
+      return "OP-" + sortear(8, ALFABETO_CODIGO);
+    }
+
+    // ID difícil de adivinhar: ele também funciona como "prova" de que
+    // a pessoa recebeu o convite (só quem abre o convite descobre o ID).
+    function gerarIdCampanha() {
+      return "camp_" + sortear(24, ALFABETO_HEX);
+    }
+
+    const MAX_TENTATIVAS_CODIGO = 5;
+
+    async function criarNovaCampanha(nome, descricao = "") {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado para criar uma campanha.");
+      if (!nome?.trim()) throw new Error("Digite o nome da campanha.");
+
+      const campanhaId = gerarIdCampanha();
+      let ultimoErro = null;
+
+      for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
+        const codigoConvite = gerarCodigoConvite();
+
+        const payload = {
+          id: campanhaId,
+          nome: nome.trim(),
+          descricao: (descricao || "").trim(),
+          codigoConvite,
+          mestreId: user.uid,
+          mestreEmail: user.email || "",
+          membrosIds: [user.uid],
+          criadaEm: serverTimestamp()
+        };
+
+        // Campanha + convite em uma gravação só: se o código já existir,
+        // as duas falham juntas e tentamos outro código.
+        const batch = writeBatch(db);
+        batch.set(doc(db, "campanhas", campanhaId), payload);
+        batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
+
+        try {
+          await batch.commit();
+          return { id: campanhaId, ...payload };
+        } catch (err) {
+          ultimoErro = err;
+          // Código repetido aparece como permission-denied. Outros erros não adianta repetir.
+          if (err?.code !== "permission-denied") throw err;
+        }
+      }
+      throw ultimoErro || new Error("Não foi possível criar a campanha. Tente novamente.");
+    }
+
+    async function entrarNaCampanhaPorCodigo(codigoDigitado) {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado para entrar em uma campanha.");
+      const codigo = (codigoDigitado || "").trim().toUpperCase();
+      if (!codigo) throw new Error("Digite o código de convite.");
+
+      // 1) Abre o convite (só funciona com o código exato)
+      const conviteSnap = await getDoc(doc(db, "convites", codigo));
+      if (!conviteSnap.exists()) {
+        throw new Error("Nenhuma campanha encontrada com esse código.");
+      }
+      const campanhaId = conviteSnap.data().campId;
+
+      // 2) Entra na campanha (as regras só deixam adicionar o próprio uid)
+      try {
+        await updateDoc(doc(db, "campanhas", campanhaId), { membrosIds: arrayUnion(user.uid) });
+      } catch (err) {
+        if (err?.code === "permission-denied" || err?.code === "not-found") {
+          throw new Error("Esse convite não está mais disponível.");
+        }
+        throw err;
+      }
+
+      // 3) Agora que é membro, já pode ler os dados da campanha
+      const campSnap = await getDoc(doc(db, "campanhas", campanhaId));
+      const data = campSnap.data();
+
+      const papel = data.mestreId === user.uid ? "mestre" : "player";
+      return {
+        id: campanhaId,
+        nome: data.nome,
+        codigoConvite: data.codigoConvite,
+        mestreId: data.mestreId,
+        papel
+      };
+    }
+
+    // Para campanhas criadas antes das novas regras (sem documento em /convites)
+    // e também para trocar um código que vazou. Só o Mestre consegue.
+    async function publicarConvite(campanhaId) {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado.");
+
+      const campRef = doc(db, "campanhas", campanhaId);
+      const campSnap = await getDoc(campRef);
+      if (!campSnap.exists() || campSnap.data().mestreId !== user.uid) {
+        throw new Error("Só o Mestre da campanha pode gerar um novo convite.");
+      }
+
+      const codigoAntigo = campSnap.data().codigoConvite;
+      const conviteAntigoExiste = codigoAntigo
+        ? (await getDoc(doc(db, "convites", codigoAntigo))).exists()
+        : false;
+
+      let ultimoErro = null;
+      for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
+        const codigoConvite = gerarCodigoConvite();
+
+        const batch = writeBatch(db);
+        batch.update(campRef, { codigoConvite });
+        batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
+        if (conviteAntigoExiste) batch.delete(doc(db, "convites", codigoAntigo));
+
+        try {
+          await batch.commit();
+          return codigoConvite;
+        } catch (err) {
+          ultimoErro = err;
+          if (err?.code !== "permission-denied") throw err;
+        }
+      }
+      throw ultimoErro || new Error("Não foi possível gerar o convite. Tente novamente.");
+    }
+
+    async function listarMinhasCampanhas() {
+      const user = auth.currentUser;
+      if (!user) return { comoMestre: [], comoPlayer: [] };
+
+      const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
+      const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
+
+      const [snapMestre, snapMembro] = await Promise.all([getDocs(qMestre), getDocs(qMembro)]);
+
+      const comoMestre = [];
+      snapMestre.forEach((d) => comoMestre.push({ id: d.id, ...d.data() }));
+
+      const idsMestre = new Set(comoMestre.map((c) => c.id));
+      const comoPlayer = [];
+      snapMembro.forEach((d) => {
+        if (!idsMestre.has(d.id)) {
+          comoPlayer.push({ id: d.id, ...d.data() });
+        }
+      });
+
+      return { comoMestre, comoPlayer };
+    }
+
+    // Igual a listarMinhasCampanhas, mas avisa na hora quando algo muda (ex.: um amigo entrou).
+    function observarMinhasCampanhas(callback, onError) {
+      const user = auth.currentUser;
+      if (!user) return () => {};
+
+      let docsMestre = null;
+      let docsMembro = null;
+
+      const emitir = () => {
+        if (!docsMestre || !docsMembro) return;
+        const comoMestre = docsMestre.map((d) => ({ id: d.id, ...d.data() }));
+        const idsMestre = new Set(comoMestre.map((c) => c.id));
+        const comoPlayer = docsMembro
+          .filter((d) => !idsMestre.has(d.id))
+          .map((d) => ({ id: d.id, ...d.data() }));
+        callback({ comoMestre, comoPlayer });
+      };
+
+      const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
+      const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
+
+      const un1 = onSnapshot(qMestre, (snap) => { docsMestre = snap.docs; emitir(); }, onError);
+      const un2 = onSnapshot(qMembro, (snap) => { docsMembro = snap.docs; emitir(); }, onError);
+      return () => { un1(); un2(); };
+    }
+
+    // ===== fim do serviço =====
 
     const ROLES = [
       { id: "capitao", name: "Capitão", keySkill: "Liderança / Persuasão", attr: "pre", benefit: "Vontade que Arrasta: 1x/cena, gaste 1 PD para 1 aliado refazer 1d20 ou mover-se até você.", friction: "Assume decisões difíceis e é alvo prioritário de rivais e Marinha." },
@@ -1961,25 +1841,6 @@
       { id: "hibrido", name: "Híbrido / Armas Exóticas", attrs: "AGI, FOR ou INT", mechanic: "Versatilidade Imprevisível: 1x/turno, uso criativo da arma/ambiente dá +2 no próximo ataque do bando contra o alvo.", sigName: "Sequência Enganosa", sigEffect: "Se o alvo contra-atacar no próximo turno, sofre -2 na rolagem." }
     ];
 
-    const RACES = [
-      { id: "humano", name: "Humano", bonusLabel: "+1 Atributo & +1 PD", passive: "Adaptação Pirata: +2 em uma perícia extra à escolha.", active: "Determinação Pura: 1x/combate, refaz teste falho sem gastar PD.", friction: "Sem atrito racial." },
-      { id: "homem-peixe", name: "Homem-Peixe / Sereiano", bonusLabel: "+1 FOR ou VIG", passive: "Filho dos Mares: respira na água, nado em dobro e vantagem submerso.", active: "Golpe das Profundezas: +1d6 de dano desarmado ou com água.", friction: "Preconceito severo em ilhas ligadas ao Governo Mundial." },
-      { id: "mink", name: "Mink", bonusLabel: "+1 AGI", passive: "Electro Natural: +1d4 de dano elétrico corpo a corpo (+1d6 p/ artes marciais).", active: "Forma Sulong (Lua Cheia): dobra bônus de FOR, VIG e AGI por 3 rodadas; depois SAB CD 15 ou Exausto.", friction: "Depende da lua visível no céu." },
-      { id: "tribo-ceu", name: "Tribo do Céu", bonusLabel: "+1 SAB ou INT", passive: "Afinidade Celestial: +2 com Dials/engenharia aérea e metade do dano de queda.", active: "Eco do Mantra: desperta Haki da Observação Nv.1 pela metade do custo (ou +2 Iniciativa).", friction: "Desconhecimento cultural do Mar Azul." },
-      { id: "membros-longos", name: "Braços-Longos / Pernas-Longas", bonusLabel: "+1 FOR ou AGI", passive: "Membros Estendidos: alcance corpo a corpo +1,5m e +2 em agarre ou acrobacia.", active: "Chicote de Articulações: 1x/turno, golpe comum pode empurrar ou derrubar.", friction: "Destaca-se facilmente em multidões." },
-      { id: "meio-gigante", name: "Meio-Gigante / Bucaneiro", bonusLabel: "+25 PV Iniciais", passive: "Corpo Colossal: vantagem p/ erguer/quebrar estruturas e resistir a empurrões.", active: "Impacto Titânico: 1x/combate, Golpe Comum atinge até 2 inimigos adjacentes.", friction: "Alvo grande (-1 CA à distância) e dobro de rações." },
-      { id: "ciborgue", name: "Ciborgue / Modificado", bonusLabel: "+2 CA Natural", passive: "Chassi Blindado: imune a venenos comuns e 1 compartimento oculto integrado.", active: "Descarga de Combustível: gasta 1 carga p/ +2d6 dano ou +3 CA por 1 turno.", friction: "Cura via reparo de Carpinteiro/Engenheiro (não medicina comum)." }
-    ];
-
-    const LINEAGES = [
-      { id: "filho-do-mar", name: "Filho do Mar (Sem Linhagem)", benefitLabel: "+1 Ponto Livre", ability: "Forjado na Prática: começa com 1 Técnica Assinatura extra.", risk: "Sem peso político inicial; constrói seu nome do zero." },
-      { id: "vontade-d", name: 'Vontade dos "D."', benefitLabel: "+1 PD Máximo", ability: "Sorriso Diante da Morte: ao gastar 1 PD p/ evitar 0 PV, volta com 20 PV e vantagem.", risk: "Alvo prioritário de Gorosei, CP0 e Almirantes se o nome for revelado." },
-      { id: "nobre", name: "Nobre / Ex-Tenryuubito", benefitLabel: "+2 PRE & +2M ฿", ability: "Autoridade & Contatos: conhece leis secretas e acessa áreas restritas.", risk: "Desertores podem ser caçados por assassinos da CP0." },
-      { id: "ferreiros", name: "Clã de Ferreiros / Artesãos", benefitLabel: "+2 Forja / Reparo", ability: "Alma da Lâmina: começa com arma reforçada (+1) ou leitura de Poneglyphs (c/ Mestre).", risk: "Visado por colecionadores ou agentes atrás de segredos proibidos." },
-      { id: "submundo", name: "Família do Submundo", benefitLabel: "+2 Intimidação / Furtividade", ability: "Mercado Negro: acha informantes e itens ilegais na metade do tempo.", risk: "Dívidas antigas ou rivais de sindicatos criminosos." },
-      { id: "marinha-rev", name: "Linhagem Marinha / Revolucionário", benefitLabel: "+2 Tática / Investigação", ability: "Código de Campo: conhece protocolos, patrulhas e sinais secretos.", risk: "Encarado como traidor ou infiltrado conforme a situação." }
-    ];
-
     const SKILLS = [
       { id: "atletismo", label: "Atletismo (FOR)", attr: "for" },
       { id: "acrobacia", label: "Acrobacia (AGI)", attr: "agi" },
@@ -1995,38 +1856,15 @@
       { id: "lideranca", label: "Liderança / Persuasão (PRE)", attr: "pre" }
     ];
 
-    const MONSTER_PRESETS = [
-      { name: "Marinheiro Recruta", init: 10, hp: 35, ca: 11, side: "enemy", attack: "Sabre da Marinha (1d8+0) • Recompensa: 0 ฿" },
-      { name: "Oficial / Capitão da Marinha", init: 13, hp: 65, ca: 14, side: "enemy", attack: "Golpe de Justiça (1d12+2) • Recompensa: 15M ฿" },
-      { name: "Caçador de Recompensas", init: 15, hp: 55, ca: 14, side: "enemy", attack: "Rifle / Lâmina (1d8+3) • Recompensa: 10M ฿" },
-      { name: "Chefe Pirata Local", init: 14, hp: 90, ca: 15, side: "enemy", attack: "Golpe Pesado (1d12+3) • Recompensa: 35M ฿" },
-      { name: "Rei dos Mares / Fera", init: 9, hp: 130, ca: 13, side: "enemy", attack: "Mordida / Cauda (2d10+4) • Recompensa: 50M ฿" }
-    ];
-
-    const COMBAT_CONDITIONS = [
-      "Normal",
-      "Sangrando",
-      "Desequilibrado (-2 CA)",
-      "Nocauteado",
-      "Submerso",
-      "Exausto"
-    ];
-
-    function gerarFichaId() {
-      return "ficha_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
-    }
-
     const DEFAULT_CHAR = () => ({
-      id: gerarFichaId(),
-      campaignCode: localStorage.getItem("campanhaAtivaId") || "",
+      id: "char_" + Math.random().toString(36).slice(2, 9),
+      campaignCode: localStorage.getItem("campanhaAtivaId") || "GRANDLINE-01",
       name: "Monkey D. Lucas",
       epithet: "Chapéu de Palha",
       crew: "Piratas do Sol Nascente",
       bounty: 30000000,
       roleId: "capitao",
       styleId: "akuma",
-      raceId: "humano",
-      lineageId: "filho-do-mar",
       dream: "Encontrar o All Blue / Tornar-se o Rei dos Piratas",
       attrs: { for: 2, vig: 2, agi: 3, int: 1, sab: 0, pre: 1 },
       currentHp: 70,
@@ -2060,24 +1898,21 @@
       upgrades: "Reforço de Casco (+25 PC), Velas Aperfeiçoadas (+1 Velas)"
     });
 
-    const DEFAULT_COMBAT = () => ({
-      round: 1,
-      activeId: null,
-      participants: []
-    });
-
     let charData = DEFAULT_CHAR();
     let shipData = DEFAULT_SHIP();
-    let combatState = DEFAULT_COMBAT();
     let rollLogs = [];
     let currentUser = null;
     let isGmUnlocked = false;
     let gmPasscode = localStorage.getItem("op_rpg_gm_pass") || "GRANDLINE";
     let editingTarget = null;
-    const subs = createSubscriptionManager();
-    let playerSheetsCache = [];
-    let backupSnapshotsCache = [];
-    let pendingImportMode = "campaign";
+    let unsubscribeRoster = null;
+    let unsubFicha = null;
+    let unsubNavio = null;
+    let unsubCampanhas = null;
+    let bibliotecaFichas = [];      // fichas guardadas deste jogador nesta campanha
+    let trocandoFicha = false;
+    let timerAutosaveMestre = null; // salvamento automático quando o Mestre edita a ficha de um jogador
+    let ultimoSalvoMestre = "";
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -2109,45 +1944,12 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
-    function alternarTelaAutenticacao(user) {
-      const telaLogin = document.getElementById("tela-login");
-      const appAut = document.getElementById("app-autenticado");
-      const autenticado = Boolean(user);
-
-      if (telaLogin) {
-        telaLogin.style.display = autenticado ? "none" : "flex";
-      }
-      if (appAut) {
-        appAut.style.display = autenticado ? "block" : "none";
-      }
-    }
-
     function getCampanhaAtivaId() {
       return (
         localStorage.getItem("campanhaAtivaId") ||
         document.getElementById("campaignCodeInput")?.value.trim() ||
         ""
       );
-    }
-
-    function chaveUltimaCampanha(uid) {
-      return "op_rpg_ultima_campanha_" + uid;
-    }
-
-    function guardarCampanhaAtiva(uid, id, nome, papel) {
-      localStorage.setItem("campanhaAtivaId", id);
-      localStorage.setItem("campanhaAtivaNome", nome);
-      localStorage.setItem("papelAtivo", papel);
-      if (uid) {
-        localStorage.setItem(chaveUltimaCampanha(uid), JSON.stringify({ id, nome, papel }));
-      }
-    }
-
-    function limparCampanhaAtiva() {
-      localStorage.removeItem("campanhaAtivaId");
-      localStorage.removeItem("campanhaAtivaNome");
-      localStorage.removeItem("papelAtivo");
-      isGmUnlocked = false;
     }
 
     function switchTab(tab) {
@@ -2169,10 +1971,6 @@
       if (tab === "gm" && isGmUnlocked) {
         assinarRosterTempoReal();
         reloadCampaignRoster();
-        reloadBackupSnapshots();
-        renderCombatTracker();
-      } else if (tab === "sheet" && currentUser && !editingTarget) {
-        reloadPlayerSheetsList();
       }
     }
 
@@ -2183,8 +1981,6 @@
     function initSelectors() {
       document.getElementById("charRole").innerHTML = ROLES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
       document.getElementById("charStyle").innerHTML = STYLES.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
-      document.getElementById("charRace").innerHTML = RACES.map((rc) => `<option value="${rc.id}">${rc.name}</option>`).join("");
-      document.getElementById("charLineage").innerHTML = LINEAGES.map((ln) => `<option value="${ln.id}">${ln.name}</option>`).join("");
       document.getElementById("rollAttrSelect").innerHTML = `
         <option value="for">Força</option>
         <option value="vig">Vigor</option>
@@ -2222,257 +2018,15 @@
           <button class="btn sm secondary" onclick="applyStyleFromCompendium('${s.id}')">Aplicar na Ficha</button>
         </div>
       `).join("");
-
-      document.getElementById("racesCompendium").innerHTML = RACES.map((rc) => `
-        <div class="compendium-card" id="comp_race_${rc.id}">
-          <div>
-            <h3>${rc.name} <span class="pill gold">${rc.bonusLabel}</span></h3>
-            <p class="muted mt-2"><strong>Passiva:</strong> ${rc.passive}</p>
-            <p class="muted mt-2"><strong>Ativa:</strong> ${rc.active}</p>
-            <p class="muted mt-2" style="font-size:0.8rem;"><strong>Atrito:</strong> ${rc.friction}</p>
-          </div>
-          <button class="btn sm secondary" onclick="applyRaceFromCompendium('${rc.id}')">Aplicar na Ficha</button>
-        </div>
-      `).join("");
-
-      document.getElementById("lineagesCompendium").innerHTML = LINEAGES.map((ln) => `
-        <div class="compendium-card" id="comp_lineage_${ln.id}">
-          <div>
-            <h3>${ln.name} <span class="pill">${ln.benefitLabel}</span></h3>
-            <p class="muted mt-2"><strong>Habilidade:</strong> ${ln.ability}</p>
-            <p class="muted mt-2" style="font-size:0.8rem;"><strong>Risco:</strong> ${ln.risk}</p>
-          </div>
-          <button class="btn sm secondary" onclick="applyLineageFromCompendium('${ln.id}')">Aplicar na Ficha</button>
-        </div>
-      `).join("");
-
-      document.getElementById("monsterPresetsList").innerHTML = MONSTER_PRESETS.map((m, idx) => `
-        <div class="monster-preset-card">
-          <div>
-            <div><strong>${escapeHtml(m.name)}</strong> <span class="pill">PV ${m.hp} • CA ${m.ca} • Inic. ${fmtNum(m.init)}</span></div>
-            <div class="muted" style="font-size:0.78rem;">${escapeHtml(m.attack)}</div>
-          </div>
-          <button type="button" class="btn sm secondary" onclick="addPresetEnemy(${idx})">+ Inserir</button>
-        </div>
-      `).join("");
     }
-
-    function saveCombatLocal() {
-      localStorage.setItem("op_rpg_combat_local", JSON.stringify(combatState));
-    }
-
-    function renderCombatTracker() {
-      const listEl = document.getElementById("combatTrackerList");
-      const badgeEl = document.getElementById("combatRoundBadge");
-      if (!listEl || !badgeEl) return;
-
-      const list = combatState.participants || [];
-      badgeEl.textContent = list.length
-        ? `Rodada ${combatState.round || 1} • ${list.length} combatente(s)`
-        : `Rodada ${combatState.round || 1} • Sem Combate`;
-
-      if (!list.length) {
-        listEl.innerHTML = `<p class="muted" style="font-size:0.84rem;">Nenhum combatente na iniciativa. Puxe o bando ou adicione inimigos pelo formulário/bestiário.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = list.map((c) => {
-        const isTurn = c.id === combatState.activeId;
-        const hpPct = Math.max(0, Math.min(100, (safeNum(c.hp) / Math.max(1, safeNum(c.maxHp, 1))) * 100));
-        const condOptions = COMBAT_CONDITIONS.map(
-          (cond) => `<option value="${escapeHtml(cond)}" ${c.condition === cond ? "selected" : ""}>${escapeHtml(cond)}</option>`
-        ).join("");
-
-        return `
-          <div class="combatant-row ${isTurn ? "active-turn" : ""}">
-            <div style="flex:1; min-width:210px;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="pill gold mono">INIC ${safeNum(c.init)}</span>
-                <strong>${escapeHtml(c.name)}</strong>
-                <span class="pill ${c.side === "enemy" ? "crimson" : ""}">${c.side === "enemy" ? "Inimigo" : "Aliado"}</span>
-                ${isTurn ? `<span class="pill gold">TURNO ATUAL</span>` : ""}
-              </div>
-              <div class="muted" style="font-size:0.78rem; margin-top:4px;">
-                CA <strong>${safeNum(c.ca)}</strong> • PV <strong class="mono">${safeNum(c.hp)}/${safeNum(c.maxHp)}</strong>
-                ${c.attack ? ` • ${escapeHtml(c.attack)}` : ""}
-              </div>
-              <div class="progress-bar" style="height:6px;"><div class="progress-fill" style="width:${hpPct}%"></div></div>
-            </div>
-
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn sm secondary" onclick="adjustCombatHp('${escapeHtml(c.id)}', -10)">-10</button>
-              <button type="button" class="btn sm secondary" onclick="adjustCombatHp('${escapeHtml(c.id)}', 10)">+10</button>
-              <select style="width:auto; padding:5px 8px; font-size:0.78rem;" onchange="updateCombatCondition('${escapeHtml(c.id)}', this.value)">
-                ${condOptions}
-              </select>
-              <button type="button" class="btn sm danger" onclick="removeCombatant('${escapeHtml(c.id)}')">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.addEnemyToCombat = () => {
-      const name = document.getElementById("combatEnemyName").value.trim() || "Inimigo";
-      const init = safeNum(document.getElementById("combatEnemyInit").value, 10);
-      const maxHp = Math.max(1, safeNum(document.getElementById("combatEnemyHp").value, 40));
-      const ca = Math.max(1, safeNum(document.getElementById("combatEnemyCa").value, 12));
-      const attack = document.getElementById("combatEnemyAttack").value.trim();
-
-      const item = {
-        id: "cmb_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
-        name,
-        init,
-        hp: maxHp,
-        maxHp,
-        ca,
-        side: "enemy",
-        condition: "Normal",
-        attack
-      };
-
-      combatState.participants.push(item);
-      if (!combatState.activeId) combatState.activeId = item.id;
-      document.getElementById("combatEnemyName").value = "";
-      document.getElementById("combatEnemyAttack").value = "";
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast(`${name} entrou na iniciativa!`);
-    };
-
-    window.addPresetEnemy = (idx) => {
-      const preset = MONSTER_PRESETS[idx];
-      if (!preset) return;
-      const item = {
-        id: "cmb_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
-        name: preset.name,
-        init: preset.init,
-        hp: preset.hp,
-        maxHp: preset.hp,
-        ca: preset.ca,
-        side: preset.side,
-        condition: "Normal",
-        attack: preset.attack
-      };
-      combatState.participants.push(item);
-      if (!combatState.activeId) combatState.activeId = item.id;
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast(`${preset.name} adicionado ao combate!`);
-    };
-
-    window.pullPartyToCombat = () => {
-      const roster = window._gmRosterCache && window._gmRosterCache.length
-        ? window._gmRosterCache
-        : [{ ...charData, id: charData.id || "local" }];
-
-      let added = 0;
-      roster.forEach((p) => {
-        const agi = safeNum(p.attrs?.agi);
-        const obsBonus = safeNum(p.haki?.obs) >= 1 ? 2 : 0;
-        const d20 = Math.floor(Math.random() * 20) + 1;
-        const init = d20 + agi + obsBonus;
-        const maxHp = 50 + (safeNum(p.attrs?.vig) * 10);
-        const hp = safeNum(p.currentHp, maxHp);
-        const ca = 10 + agi;
-        const playerName = p.name || "Pirata";
-
-        const existingIdx = combatState.participants.findIndex((x) => x.name === playerName && x.side === "ally");
-        const entry = {
-          id: existingIdx >= 0 ? combatState.participants[existingIdx].id : ("ally_" + (p.playerId || p.id || Math.random().toString(36).slice(2, 6))),
-          name: playerName,
-          init,
-          hp,
-          maxHp,
-          ca,
-          side: "ally",
-          condition: "Normal",
-          attack: `1d20${fmtMod(agi)} • PD ${safeNum(p.currentPd, 1)}`
-        };
-
-        if (existingIdx >= 0) combatState.participants[existingIdx] = entry;
-        else combatState.participants.push(entry);
-        added += 1;
-      });
-
-      combatState.participants.sort((a, b) => safeNum(b.init) - safeNum(a.init));
-      if (!combatState.activeId && combatState.participants.length) {
-        combatState.activeId = combatState.participants[0].id;
-      }
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast(`${added} combatente(s) do bando puxados para a iniciativa!`);
-    };
-
-    window.sortCombatByInit = () => {
-      combatState.participants.sort((a, b) => safeNum(b.init) - safeNum(a.init));
-      if (!combatState.activeId && combatState.participants.length) {
-        combatState.activeId = combatState.participants[0].id;
-      }
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast("Iniciativa ordenada do maior para o menor!");
-    };
-
-    window.nextCombatTurn = () => {
-      const list = combatState.participants || [];
-      if (!list.length) return;
-      const idx = list.findIndex((x) => x.id === combatState.activeId);
-      const nextIdx = (idx + 1) % list.length;
-      if (nextIdx === 0) {
-        combatState.round = (combatState.round || 1) + 1;
-      }
-      combatState.activeId = list[nextIdx].id;
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast(`Turno de ${list[nextIdx].name} (Rodada ${combatState.round})`);
-    };
-
-    window.adjustCombatHp = (id, delta) => {
-      const target = combatState.participants.find((x) => x.id === id);
-      if (!target) return;
-      target.hp = Math.max(0, Math.min(safeNum(target.maxHp, 999), safeNum(target.hp) + delta));
-      if (target.hp === 0 && target.condition === "Normal") {
-        target.condition = "Nocauteado";
-      }
-      saveCombatLocal();
-      renderCombatTracker();
-    };
-
-    window.updateCombatCondition = (id, condition) => {
-      const target = combatState.participants.find((x) => x.id === id);
-      if (!target) return;
-      target.condition = condition;
-      saveCombatLocal();
-      renderCombatTracker();
-    };
-
-    window.removeCombatant = (id) => {
-      combatState.participants = combatState.participants.filter((x) => x.id !== id);
-      if (combatState.activeId === id) {
-        combatState.activeId = combatState.participants[0]?.id || null;
-      }
-      saveCombatLocal();
-      renderCombatTracker();
-    };
-
-    window.clearCombatTracker = () => {
-      combatState = DEFAULT_COMBAT();
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast("Rastreador de combate limpo.");
-    };
 
     function readFormToChar() {
-      if (!charData.id) charData.id = gerarFichaId();
       charData.name = document.getElementById("charName").value.trim() || "Pirata Sem Nome";
       charData.epithet = document.getElementById("charEpithet").value.trim();
       charData.crew = document.getElementById("charCrew").value.trim();
       charData.bounty = Math.max(0, Number(document.getElementById("charBounty").value) || 0);
       charData.roleId = document.getElementById("charRole").value;
       charData.styleId = document.getElementById("charStyle").value;
-      charData.raceId = document.getElementById("charRace").value;
-      charData.lineageId = document.getElementById("charLineage").value;
       charData.dream = document.getElementById("charDream").value.trim();
 
       const clampAttr = (id) => Math.max(-1, Math.min(5, Number(document.getElementById(id).value) || 0));
@@ -2513,8 +2067,6 @@
       document.getElementById("charBounty").value = charData.bounty ?? 0;
       document.getElementById("charRole").value = charData.roleId || "capitao";
       document.getElementById("charStyle").value = charData.styleId || "akuma";
-      document.getElementById("charRace").value = charData.raceId || "humano";
-      document.getElementById("charLineage").value = charData.lineageId || "filho-do-mar";
       document.getElementById("charDream").value = charData.dream || "";
 
       for (const k of ["for", "vig", "agi", "int", "sab", "pre"]) {
@@ -2618,31 +2170,16 @@
       document.getElementById("statInit").textContent = fmtMod(initVal);
 
       const vals = Object.values(charData.attrs).map(Number).sort((a, b) => b - a);
-      const target = [1, 0, 0, 0, 0, -1];
+      const target = [3, 2, 1, 1, 0, -1];
       const exactMatch = vals.every((v, i) => v === target[i]);
       const attrBadge = document.getElementById("attrDistStatus");
       attrBadge.textContent = exactMatch
-        ? "Padrão Inicial Válido (+1, 0, 0, 0, 0, -1)"
-        : `Atual: ${vals.map(fmtMod).join(", ")} (Padrão: +1, 0, 0, 0, 0, -1)`;
+        ? "Padrão Inicial Válido (+3, +2, +1, +1, 0, -1)"
+        : `Atual: ${vals.map(fmtMod).join(", ")} (Padrão: +3, +2, +1, +1, 0, -1)`;
       attrBadge.className = exactMatch ? "pill" : "pill gold";
 
       const role = ROLES.find((r) => r.id === charData.roleId) || ROLES[0];
       const style = STYLES.find((s) => s.id === charData.styleId) || STYLES[0];
-      const race = RACES.find((rc) => rc.id === charData.raceId) || RACES[0];
-      const lineage = LINEAGES.find((ln) => ln.id === charData.lineageId) || LINEAGES[0];
-
-      document.getElementById("raceBonusBadge").textContent = `${race.name} • ${race.bonusLabel}`;
-      document.getElementById("lineageBonusBadge").textContent = `${lineage.name} • ${lineage.benefitLabel}`;
-      document.getElementById("raceSummaryText").textContent = `Raça: ${race.passive} ${race.active}`;
-      document.getElementById("lineageSummaryText").textContent = `Origem: ${lineage.ability} (Risco: ${lineage.risk})`;
-
-      RACES.forEach((rc) => {
-        document.getElementById("comp_race_" + rc.id)?.classList.toggle("selected", rc.id === race.id);
-      });
-      LINEAGES.forEach((ln) => {
-        document.getElementById("comp_lineage_" + ln.id)?.classList.toggle("selected", ln.id === lineage.id);
-      });
-      calcPostArcBounty();
 
       document.getElementById("roleKeySkillLabel").textContent = `Perícia Chave: +2 em ${role.keySkill}`;
       document.getElementById("roleBenefitText").textContent = role.benefit;
@@ -2678,6 +2215,8 @@
       document.getElementById("posterBounty").textContent = fmtNum(charData.bounty);
 
       localStorage.setItem("op_rpg_char_local", JSON.stringify(charData));
+      atualizarRotuloFichaAtual();
+      if (editingTarget) agendarAutosaveMestre();
     }
 
     window.syncAll = syncAll;
@@ -2727,60 +2266,6 @@
       showToast("Estilo aplicado na ficha!");
     };
 
-    window.onRaceChange = () => {
-      syncAll();
-    };
-
-    window.onLineageChange = () => {
-      syncAll();
-    };
-
-    window.applyRaceFromCompendium = (id) => {
-      document.getElementById("charRace").value = id;
-      syncAll();
-      switchTab("sheet");
-      showToast("Raça aplicada na ficha!");
-    };
-
-    window.applyLineageFromCompendium = (id) => {
-      document.getElementById("charLineage").value = id;
-      syncAll();
-      switchTab("sheet");
-      showToast("Origem/Linhagem aplicada na ficha!");
-    };
-
-    let lastCalculatedPostArcBounty = 0;
-
-    function calcPostArcBounty() {
-      const base = Number(document.getElementById("bountyBaseCheck")?.value || 0);
-      const boss = Number(document.getElementById("bountyBossSelect")?.value || 0);
-      const crime = Number(document.getElementById("bountyCrimeSelect")?.value || 0);
-      const mult = Number(document.getElementById("bountyWitnessSelect")?.value ?? 1);
-      const isCap = Boolean(document.getElementById("bountyCaptainBonus")?.checked);
-
-      let gain = (base + boss + crime) * mult;
-      if (isCap) gain = Math.round(gain * 1.2);
-      gain = Math.round(gain);
-      lastCalculatedPostArcBounty = gain;
-
-      const currentB = Number(charData?.bounty || 0);
-      const gainEl = document.getElementById("postArcGainText");
-      const totalEl = document.getElementById("postArcNewTotalText");
-      if (gainEl) gainEl.textContent = `+${fmtNum(gain)} ฿`;
-      if (totalEl) totalEl.textContent = `Nova Recompensa Estimada: ${fmtNum(currentB + gain)} ฿`;
-    }
-
-    window.calcPostArcBounty = calcPostArcBounty;
-
-    window.applyPostArcBountyToSheet = () => {
-      readFormToChar();
-      charData.bounty = (Number(charData.bounty) || 0) + lastCalculatedPostArcBounty;
-      document.getElementById("charBounty").value = charData.bounty;
-      syncAll();
-      switchTab("sheet");
-      showToast(`Recompensa atualizada para ฿ ${fmtNum(charData.bounty)}!`);
-    };
-
     window.quickBoostHaki = (type) => {
       const map = { obs: "hakiObs", arm: "hakiArm", king: "hakiKing" };
       const sel = document.getElementById(map[type]);
@@ -2790,181 +2275,52 @@
       showToast(`Haki atualizado para Nível ${next}!`);
     };
 
-    function renderPlayerSheetsMenu() {
-      const selectEl = document.getElementById("playerSheetsSelect");
-      const cardsEl = document.getElementById("playerSheetsCardsList");
-      const badgeEl = document.getElementById("playerSheetsCountBadge");
+    window.createNewCharacterSlot = async () => {
+      const estavaEditando = !!editingTarget;
+      await salvarPendenteDoMestre();
+      editingTarget = null;
+      document.getElementById("gmEditingBanner").style.display = "none";
 
-      badgeEl.textContent = `${playerSheetsCache.length} ${playerSheetsCache.length === 1 ? "ficha salva" : "fichas salvas"}`;
+      const campId = getCampanhaAtivaId();
+      const nuvem = !!(db && currentUser && campId);
 
-      if (!playerSheetsCache.length) {
-        selectEl.innerHTML = `<option value="">Nenhuma ficha salva ainda — preencha e clique em Salvar Ficha</option>`;
-        cardsEl.innerHTML = `<p class="muted">Você ainda não salvou nenhuma ficha na nuvem. Preencha os campos abaixo e clique em <strong>Salvar Ficha</strong>.</p>`;
-        return;
-      }
-
-      const activeId = charData.id || "";
-      selectEl.innerHTML = playerSheetsCache.map((s) => {
-        const roleName = ROLES.find((r) => r.id === s.roleId)?.name || "Pirata";
-        const maxHp = 50 + (safeNum(s.attrs?.vig) * 10);
-        const hpAtual = safeNum(s.currentHp, maxHp);
-        const selected = s.id === activeId ? "selected" : "";
-        return `<option value="${escapeHtml(s.id)}" ${selected}>${escapeHtml(s.name || "Pirata")} (${roleName}) • PV ${hpAtual}/${maxHp} • ฿ ${fmtNum(safeNum(s.bounty))}</option>`;
-      }).join("");
-
-      cardsEl.innerHTML = playerSheetsCache.map((s) => {
-        const roleName = ROLES.find((r) => r.id === s.roleId)?.name || "Pirata";
-        const styleName = STYLES.find((st) => st.id === s.styleId)?.name || "Estilo";
-        const maxHp = 50 + (safeNum(s.attrs?.vig) * 10);
-        const maxPd = Math.max(1, 2 + (safeNum(s.attrs?.pre) * 2));
-        const hpAtual = safeNum(s.currentHp, maxHp);
-        const pdAtual = safeNum(s.currentPd, maxPd);
-        const isCurrent = s.id === activeId;
-
-        return `
-          <div class="sheet-mini-card ${isCurrent ? "active-sheet" : ""}">
-            <div>
-              <div>
-                <strong>${escapeHtml(s.name || "Pirata")}</strong>
-                ${s.epithet ? `<span class="muted">"${escapeHtml(s.epithet)}"</span>` : ""}
-                ${isCurrent ? `<span class="pill gold" style="margin-left:6px;">Aberta</span>` : ""}
-              </div>
-              <div class="muted" style="font-size:0.8rem;">
-                ${escapeHtml(roleName)} • ${escapeHtml(styleName)} • PV ${hpAtual}/${maxHp} • PD ${pdAtual}/${maxPd} • ฿ ${fmtNum(safeNum(s.bounty))}
-              </div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn sm ${isCurrent ? "secondary" : ""}" onclick="selectAndActivatePlayerSheet('${escapeHtml(s.id)}')">
-                ${isCurrent ? "Editando" : "Abrir / Editar"}
-              </button>
-              <button type="button" class="btn sm danger" onclick="deletePlayerSheetById('${escapeHtml(s.id)}')">Excluir</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function reloadPlayerSheetsList() {
-      if (!db || !currentUser) {
-        renderPlayerSheetsMenu();
-        return;
-      }
       try {
-        const lista = await listUserCharacters({ db, uid: currentUser.uid });
-        const normalizada = lista.map((data) => ({
-          ...DEFAULT_CHAR(),
-          ...data,
-          id: data.id || data._docId
-        }));
-        normalizada.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        playerSheetsCache = normalizada;
-        renderPlayerSheetsMenu();
+        // guarda a ficha atual para ela não sumir (se era do Mestre editando um jogador, não guarda)
+        if (nuvem && !estavaEditando) await guardarFichaAtualNaBiblioteca();
       } catch (err) {
-        console.error("Erro ao listar fichas do player:", err);
-      }
-    }
-
-    window.reloadPlayerSheetsList = reloadPlayerSheetsList;
-
-    window.onPlayerSheetSelectChange = async (sheetId) => {
-      if (!sheetId) return;
-      await selectAndActivatePlayerSheet(sheetId);
-    };
-
-    window.selectAndActivatePlayerSheet = async (sheetId) => {
-      const encontrada = playerSheetsCache.find((s) => s.id === sheetId || s._docId === sheetId);
-      if (!encontrada) return;
-
-      editingTarget = null;
-      document.getElementById("gmEditingBanner").style.display = "none";
-
-      charData = {
-        ...DEFAULT_CHAR(),
-        ...encontrada,
-        id: encontrada.id || encontrada._docId,
-        campaignCode: getCampanhaAtivaId() || encontrada.campaignCode || ""
-      };
-
-      writeCharToForm();
-      syncAll();
-      renderPlayerSheetsMenu();
-
-      const camp = getCampanhaAtivaId();
-      if (db && currentUser && camp) {
-        await saveCharacterSheet({
-          db,
-          charData,
-          actorUid: currentUser.uid,
-          actorEmail: currentUser.email || "",
-          targetUid: currentUser.uid,
-          campaignCode: camp,
-          syncToCampaign: true
-        });
-      }
-
-      showToast(`Ficha "${charData.name}" carregada para edição!`);
-    };
-
-    window.deletePlayerSheetById = async (sheetId) => {
-      const encontrada = playerSheetsCache.find((s) => s.id === sheetId || s._docId === sheetId);
-      if (!encontrada || !db || !currentUser) return;
-
-      const ok = window.confirm(`Deseja realmente excluir a ficha "${encontrada.name || "Pirata"}"?`);
-      if (!ok) return;
-
-      const docKey = encontrada._docId || encontrada.id;
-      await deleteUserCharacter({ db, uid: currentUser.uid, characterDocId: docKey });
-
-      playerSheetsCache = playerSheetsCache.filter((s) => (s._docId || s.id) !== docKey);
-
-      if (charData.id === encontrada.id) {
-        charData = playerSheetsCache.length > 0 ? { ...DEFAULT_CHAR(), ...playerSheetsCache[0] } : DEFAULT_CHAR();
-        writeCharToForm();
-        syncAll();
-      }
-      renderPlayerSheetsMenu();
-      showToast("Ficha excluída.");
-    };
-
-    window.deleteSelectedPlayerSheet = async () => {
-      const selId = document.getElementById("playerSheetsSelect").value || charData.id;
-      if (!selId) {
-        showToast("Nenhuma ficha selecionada.");
+        console.error(err);
+        showToast("Não consegui guardar a ficha atual. Nada foi apagado; tente de novo.");
+        atualizarMenuFichas();
         return;
       }
-      await deletePlayerSheetById(selId);
-    };
 
-    window.createNewCharacterSlot = () => {
-      editingTarget = null;
-      document.getElementById("gmEditingBanner").style.display = "none";
-      charData = DEFAULT_CHAR();
-      charData.id = gerarFichaId();
-      charData.campaignCode = getCampanhaAtivaId();
-      charData.name = "Novo Pirata";
-      charData.epithet = "";
-      charData.bounty = 0;
-      charData.currentHp = 50 + charData.attrs.vig * 10;
-      charData.currentPd = Math.max(1, 2 + charData.attrs.pre * 2);
+      charData = fichaEmBranco();
       writeCharToForm();
       syncAll();
-      renderPlayerSheetsMenu();
-      switchTab("sheet");
-      showToast("Nova ficha criada! Preencha e clique em Salvar Ficha.");
+
+      if (nuvem) {
+        try {
+          await publicarFichaAtiva();
+          showToast("Nova ficha criada! A anterior continua guardada no menu.");
+        } catch (err) {
+          console.error(err);
+          showToast("Nova ficha criada, mas não foi salva na nuvem: " + err.message);
+        }
+      } else {
+        showToast("Nova ficha iniciada!");
+      }
+      atualizarMenuFichas();
     };
 
     window.copySheetText = () => {
       readFormToChar();
       const role = ROLES.find((r) => r.id === charData.roleId)?.name || "";
       const style = STYLES.find((s) => s.id === charData.styleId)?.name || "";
-      const race = RACES.find((rc) => rc.id === charData.raceId)?.name || "";
-      const lineage = LINEAGES.find((ln) => ln.id === charData.lineageId)?.name || "";
       const maxHp = 50 + charData.attrs.vig * 10;
       const maxPd = Math.max(1, 2 + charData.attrs.pre * 2);
       const txt = [
         `=== ${charData.name.toUpperCase()} ${charData.epithet ? `"${charData.epithet}"` : ""} ===`,
         `Bando: ${charData.crew || "-"} | Função: ${role} | Estilo: ${style}`,
-        `Raça: ${race} | Origem: ${lineage}`,
         `Recompensa: ฿ ${fmtNum(charData.bounty)} | Berries: ฿ ${fmtNum(charData.berries)}`,
         `PV: ${charData.currentHp}/${maxHp} | PD: ${charData.currentPd}/${maxPd} | CA: ${10 + charData.attrs.agi}`,
         `Atributos: FOR ${fmtMod(charData.attrs.for)}, VIG ${fmtMod(charData.attrs.vig)}, AGI ${fmtMod(charData.attrs.agi)}, INT ${fmtMod(charData.attrs.int)}, SAB ${fmtMod(charData.attrs.sab)}, PRE ${fmtMod(charData.attrs.pre)}`,
@@ -2975,212 +2331,7 @@
       showToast("Ficha copiada para a área de transferência!");
     };
 
-    window.exportSingleCharacterJson = () => {
-      syncAll();
-      const safeSlug = (charData.name || "pirata").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pirata";
-      const fileName = downloadBackupJson(charData, `ficha-${safeSlug}`);
-      showToast(`Ficha exportada em ${fileName}`);
-    };
-
-    window.exportFullCampaignJson = async () => {
-      const campId = getCampanhaAtivaId();
-      if (!campId) return showToast("Selecione ou crie uma campanha primeiro.");
-      try {
-        const bundle = await exportCampaignBackup({ db, campaignId: campId, includeSnapshots: false });
-        const fileName = downloadBackupJson(bundle, `campanha-${campId}`);
-        showToast(`Backup da campanha salvo: ${fileName}`);
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    window.triggerImportFileInput = (mode = "campaign") => {
-      pendingImportMode = mode;
-      const input = document.getElementById("backupFileInput");
-      input.value = "";
-      input.click();
-    };
-
-    document.getElementById("backupFileInput")?.addEventListener("change", async (event) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      try {
-        const { backupType, payload } = await readBackupFile(file);
-
-        if (backupType === "character") {
-          charData = {
-            ...DEFAULT_CHAR(),
-            ...payload,
-            id: payload.id || gerarFichaId(),
-            campaignCode: getCampanhaAtivaId() || payload.campaignCode || "",
-            updatedAt: Date.now()
-          };
-          editingTarget = null;
-          document.getElementById("gmEditingBanner").style.display = "none";
-          writeCharToForm();
-          syncAll();
-          switchTab("sheet");
-          showToast(`Ficha "${charData.name}" carregada do arquivo JSON! Clique em Salvar Ficha para gravar na nuvem.`);
-          return;
-        }
-
-        const campId = getCampanhaAtivaId() || payload.campaignId;
-        if (!campId) {
-          showToast("Informe ou abra uma campanha antes de restaurar o backup completo.");
-          return;
-        }
-
-        const ok = window.confirm(
-          `Restaurar backup da campanha "${campId}" (${payload.sheets?.length || 0} ficha(s))?\nUm snapshot pré-restauração será salvo na nuvem antes de aplicar.`
-        );
-        if (!ok) return;
-
-        if (db) {
-          await createBackupSnapshot({
-            db,
-            campaignId: campId,
-            label: `Pré-restauração JSON (${file.name})`,
-            actorUid: currentUser?.uid || null
-          });
-          const res = await restoreCampaignBackup({
-            db,
-            campaignId: campId,
-            backupPayload: payload,
-            actorUid: currentUser?.uid || null,
-            deleteMissingSheets: false
-          });
-          await loadSharedShipFromCloud();
-          await reloadCampaignRoster();
-          await reloadBackupSnapshots();
-          showToast(`Backup restaurado (${res.restoredCount} ficha(s) sincronizada(s))!`);
-        } else {
-          if (payload.ship) {
-            shipData = { ...DEFAULT_SHIP(), ...payload.ship };
-            writeShipToForm();
-            syncShip();
-          }
-          if (payload.sheets?.[0]) {
-            charData = { ...DEFAULT_CHAR(), ...payload.sheets[0] };
-            writeCharToForm();
-            syncAll();
-          }
-          showToast("Backup aplicado localmente!");
-        }
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    window.saveCampaignSnapshot = async () => {
-      const campId = getCampanhaAtivaId();
-      if (!campId) return showToast("Selecione uma campanha ativa primeiro.");
-      if (!db) return showToast("Firestore indisponível no modo offline.");
-      const customLabel = prompt("Rótulo do snapshot (opcional):", `Snapshot ${new Date().toLocaleString("pt-BR")}`);
-      if (customLabel === null) return;
-      try {
-        const res = await createBackupSnapshot({
-          db,
-          campaignId: campId,
-          label: customLabel.trim() || "Snapshot manual",
-          actorUid: currentUser?.uid || null
-        });
-        await reloadBackupSnapshots();
-        showToast(`Snapshot criado (${res.sheetsCount} ficha(s))!`);
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    function renderBackupSnapshots() {
-      const container = document.getElementById("backupSnapshotsList");
-      const pill = document.getElementById("backupStatusPill");
-      if (!container) return;
-
-      if (!backupSnapshotsCache.length) {
-        container.innerHTML = `<p class="muted" style="font-size:0.84rem;">Nenhum snapshot salvo nesta campanha ainda.</p>`;
-        if (pill) pill.textContent = "0 snapshots";
-        return;
-      }
-
-      if (pill) pill.textContent = `${backupSnapshotsCache.length} snapshot(s)`;
-
-      container.innerHTML = backupSnapshotsCache.map((snap) => {
-        const ts = Number(snap.id);
-        const dateLabel = Number.isFinite(ts) && ts > 0 ? new Date(ts).toLocaleString("pt-BR") : snap.id;
-        return `
-          <div class="snapshot-row">
-            <div>
-              <strong>${escapeHtml(snap.label || "Snapshot")}</strong>
-              <span class="pill" style="margin-left:6px;">${safeNum(snap.sheetsCount, snap.sheets?.length || 0)} ficha(s)</span>
-              <div class="muted" style="font-size:0.78rem;">${escapeHtml(dateLabel)}</div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn sm secondary" onclick="downloadSnapshotById('${escapeHtml(snap.id)}')">Baixar .json</button>
-              <button type="button" class="btn sm" onclick="restoreSnapshotById('${escapeHtml(snap.id)}')">Restaurar</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.reloadBackupSnapshots = async () => {
-      const campId = getCampanhaAtivaId();
-      if (!db || !campId) {
-        backupSnapshotsCache = [];
-        renderBackupSnapshots();
-        return;
-      }
-      try {
-        backupSnapshotsCache = await listBackupSnapshots({ db, campaignId: campId });
-        renderBackupSnapshots();
-      } catch (err) {
-        console.error("Erro ao listar snapshots:", err);
-      }
-    };
-
-    window.downloadSnapshotById = (snapshotId) => {
-      const snap = backupSnapshotsCache.find((s) => s.id === snapshotId);
-      if (!snap) return;
-      downloadBackupJson(
-        {
-          schemaVersion: snap.schemaVersion || 1,
-          campaignId: getCampanhaAtivaId(),
-          snapshotId: snap.id,
-          label: snap.label,
-          exportedAt: new Date().toISOString(),
-          campaign: snap.campaign || null,
-          ship: snap.ship || null,
-          sheets: snap.sheets || []
-        },
-        `snapshot-${snapshotId}`
-      );
-      showToast("Snapshot baixado em .json!");
-    };
-
-    window.restoreSnapshotById = async (snapshotId) => {
-      const campId = getCampanhaAtivaId();
-      const snap = backupSnapshotsCache.find((s) => s.id === snapshotId);
-      if (!campId || !snap || !db) return;
-
-      const ok = window.confirm(`Restaurar o snapshot "${snap.label || snapshotId}" na campanha "${campId}"?`);
-      if (!ok) return;
-
-      try {
-        await restoreCampaignBackup({
-          db,
-          campaignId: campId,
-          backupPayload: snap,
-          actorUid: currentUser?.uid || null,
-          deleteMissingSheets: false
-        });
-        await loadSharedShipFromCloud();
-        await reloadCampaignRoster();
-        showToast("Snapshot restaurado com sucesso!");
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
+    // Navio
     function syncShip() {
       shipData.name = document.getElementById("shipName").value.trim() || "Navio";
       shipData.sea = document.getElementById("shipSea").value;
@@ -3244,6 +2395,7 @@
       document.getElementById("diceResultDetail").textContent = `Dados: [${rolls.join(", ")}] + Poder de Fogo (${fmtMod(shipData.fireAttr)})`;
     };
 
+    // Rolador
     function pushLog(text, isCrit = false, isFumble = false) {
       rollLogs.unshift({ text, isCrit, isFumble, time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
       rollLogs = rollLogs.slice(0, 30);
@@ -3329,6 +2481,7 @@
       pushLog(`${charData.name} encerrou o arco e rolou 1d4 = <strong>${pts} ponto(s) de melhoria</strong>!`, true, false);
     };
 
+    // Sincronização de Campanha & Auth
     function updateAuthPill() {
       const pill = document.getElementById("authStatusPill");
       const txt = document.getElementById("authStatusText");
@@ -3347,9 +2500,31 @@
       pill.classList.toggle("gm", isGmUnlocked || papel === "mestre");
     }
 
-    async function restaurarSessaoDaCampanha(user, listas) {
-      await reloadPlayerSheetsList();
+    // --- Lembrar a campanha entre reinícios de tela ---
+    // A campanha em si fica no Firestore (não some ao sair ou recarregar).
+    // Aqui guardamos só "qual mesa estava aberta", por usuário.
+    function chaveUltimaCampanha(uid) {
+      return "op_rpg_ultima_campanha_" + uid;
+    }
 
+    function guardarCampanhaAtiva(uid, id, nome, papel) {
+      localStorage.setItem("campanhaAtivaId", id);
+      localStorage.setItem("campanhaAtivaNome", nome);
+      localStorage.setItem("papelAtivo", papel);
+      if (uid) {
+        localStorage.setItem(chaveUltimaCampanha(uid), JSON.stringify({ id, nome, papel }));
+      }
+    }
+
+    function limparCampanhaAtiva() {
+      localStorage.removeItem("campanhaAtivaId");
+      localStorage.removeItem("campanhaAtivaNome");
+      localStorage.removeItem("papelAtivo");
+      isGmUnlocked = false;
+    }
+
+    async function restaurarSessaoDaCampanha(user, listas) {
+      // Se a listagem falhou (ex.: sem internet), não mexe no que está salvo.
       if (!listas) return;
 
       const todas = [
@@ -3364,26 +2539,294 @@
       const alvo = todas.find((c) => c.id === idAlvo);
 
       if (!alvo) {
+        // Nada para reabrir (ou você não faz mais parte dessa campanha).
         if (idAlvo) limparCampanhaAtiva();
         updateAuthPill();
         return;
       }
 
+      // O papel vem do servidor, não do que está no navegador.
       guardarCampanhaAtiva(user.uid, alvo.id, alvo.nome, alvo.papel);
       isGmUnlocked = alvo.papel === "mestre";
       document.getElementById("campaignCodeInput").value = alvo.id;
       updateAuthPill();
 
-      try { await loadUserCharacterFromCloud(); } catch (err) { console.error("Ficha:", err); }
+      // Cada leitura é independente: se uma falhar, o resto continua.
+      try { await loadUserCharacterFromCloud(); } catch (err) { console.error("Ficha:", err); showToast("Não foi possível carregar sua ficha da nuvem."); }
       try { await loadSharedShipFromCloud(); } catch (err) { console.error("Navio:", err); }
-      if (isGmUnlocked) {
-        assinarRosterTempoReal();
-        await reloadBackupSnapshots();
-      }
+      if (isGmUnlocked) assinarRosterTempoReal();
+      assinarMesaTempoReal();
+      await carregarBiblioteca();
 
       const aba = localStorage.getItem("op_rpg_aba");
       if (aba && document.getElementById("tab-" + aba) && (aba !== "gm" || isGmUnlocked)) {
         switchTab(aba);
+      }
+    }
+
+    // --- Tempo real: a ficha e o navio da mesa ativa atualizam sozinhos ---
+    function pararMesaTempoReal() {
+      if (unsubFicha) { unsubFicha(); unsubFicha = null; }
+      if (unsubNavio) { unsubNavio(); unsubNavio = null; }
+    }
+
+    function pararTudoTempoReal() {
+      bibliotecaFichas = [];
+      pararMesaTempoReal();
+      if (unsubCampanhas) { unsubCampanhas(); unsubCampanhas = null; }
+      if (unsubscribeRoster) { unsubscribeRoster(); unsubscribeRoster = null; }
+    }
+
+    function assinarMesaTempoReal() {
+      pararMesaTempoReal();
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId) return;
+      const uid = currentUser.uid;
+
+      // Minha ficha: quando o Mestre ajusta PV/PD ou edita a ficha, aparece na hora.
+      let primeiraFicha = true;
+      let vistoFicha = null;
+      unsubFicha = onSnapshot(
+        doc(db, "campanhas", campId, "fichas", uid),
+        (snap) => {
+          const d = snap.exists() ? snap.data() : null;
+          if (primeiraFicha) {
+            primeiraFicha = false;
+            vistoFicha = d?.updatedAt ?? null;
+            return;
+          }
+          if (!d || snap.metadata.hasPendingWrites) return;
+          if ((d.updatedAt ?? null) === vistoFicha) return;
+          vistoFicha = d.updatedAt ?? null;
+          if (d.updatedBy === uid) return;   // fui eu que salvei
+          if (editingTarget) return;         // Mestre editando a ficha de outra pessoa
+          charData = { ...DEFAULT_CHAR(), ...d, id: d.id || charData.id, campaignCode: campId };
+          writeCharToForm();
+          syncAll();
+          showToast("Sua ficha foi atualizada.");
+        },
+        (err) => console.error("Ficha ao vivo:", err)
+      );
+
+      // Navio compartilhado
+      let primeiroNavio = true;
+      let vistoNavio = null;
+      unsubNavio = onSnapshot(
+        doc(db, "campanhas", campId, "meta", "ship"),
+        (snap) => {
+          const d = snap.exists() ? snap.data() : null;
+          if (primeiroNavio) {
+            primeiroNavio = false;
+            vistoNavio = d?.updatedAt ?? null;
+            return;
+          }
+          if (!d || snap.metadata.hasPendingWrites) return;
+          if ((d.updatedAt ?? null) === vistoNavio) return;
+          vistoNavio = d.updatedAt ?? null;
+          if (d.updatedBy === uid) return;
+          shipData = { ...DEFAULT_SHIP(), ...d };
+          writeShipToForm();
+          syncShip();
+          showToast("O navio foi atualizado pela tripulação.");
+        },
+        (err) => console.error("Navio ao vivo:", err)
+      );
+    }
+
+    // --- Várias fichas por jogador ---
+    // Guardadas em users/{uid}/characters/{campanha}__{fichaId} (só o dono lê e grava).
+    // A ficha ATIVA é a que fica em campanhas/{campanha}/fichas/{uid}, que o Mestre enxerga.
+    function idBiblioteca(campId, charId) {
+      return `${campId}__${charId}`;
+    }
+
+    function fichaPayload(uid, email) {
+      const campId = getCampanhaAtivaId();
+      return {
+        ...charData,
+        campaignCode: campId,
+        playerId: uid,
+        ownerUid: uid,
+        ownerEmail: email || "",
+        updatedBy: currentUser?.uid || uid,
+        updatedAt: Date.now()
+      };
+    }
+
+    function rotuloFicha(f) {
+      const nome = (f.name || "Pirata sem nome");
+      return f.epithet ? `${nome} (${f.epithet})` : nome;
+    }
+
+    function atualizarRotuloFichaAtual() {
+      const sel = document.getElementById("charSwitcher");
+      if (!sel) return;
+      Array.from(sel.options).forEach((o) => {
+        if (o.value === charData.id) o.textContent = rotuloFicha(charData);
+      });
+    }
+
+    function atualizarMenuFichas() {
+      const card = document.getElementById("fichasMenuCard");
+      const sel = document.getElementById("charSwitcher");
+      if (!card || !sel) return;
+      const visivel = !!(db && currentUser && getCampanhaAtivaId() && !editingTarget);
+      card.style.display = visivel ? "block" : "none";
+      if (!visivel) return;
+
+      const mapa = new Map();
+      bibliotecaFichas.forEach((f) => mapa.set(f.id, f));
+      mapa.set(charData.id, { ...(mapa.get(charData.id) || {}), id: charData.id, name: charData.name, epithet: charData.epithet });
+
+      const itens = [...mapa.values()].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "pt-BR"));
+      sel.innerHTML = itens.map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(rotuloFicha(f))}</option>`).join("");
+      sel.value = charData.id;
+    }
+
+    async function carregarBiblioteca() {
+      bibliotecaFichas = [];
+      const campId = getCampanhaAtivaId();
+      if (db && currentUser && campId) {
+        try {
+          const snap = await getDocs(collection(db, "users", currentUser.uid, "characters"));
+          const prefixo = campId + "__";
+          snap.forEach((d) => {
+            if (d.id.startsWith(prefixo)) bibliotecaFichas.push({ ...d.data(), id: d.id.slice(prefixo.length) });
+          });
+        } catch (err) {
+          console.error("Biblioteca de fichas:", err);
+        }
+      }
+      atualizarMenuFichas();
+    }
+
+    function lembrarNaBiblioteca(payload) {
+      const i = bibliotecaFichas.findIndex((f) => f.id === payload.id);
+      if (i >= 0) bibliotecaFichas[i] = payload;
+      else bibliotecaFichas.push(payload);
+    }
+
+    // Guarda a ficha que está na tela na biblioteca do jogador (sem mexer na ficha ativa da campanha).
+    async function guardarFichaAtualNaBiblioteca() {
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId || editingTarget) return;
+      readFormToChar();
+      const payload = fichaPayload(currentUser.uid, currentUser.email);
+      await setDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, charData.id)), payload);
+      lembrarNaBiblioteca(payload);
+    }
+
+    // Torna a ficha da tela a ficha ativa da campanha (o Mestre passa a ver esta).
+    async function publicarFichaAtiva() {
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId) return;
+      readFormToChar();
+      const uid = currentUser.uid;
+      const payload = fichaPayload(uid, currentUser.email);
+      await setDoc(doc(db, "campanhas", campId, "fichas", uid), payload);
+      await setDoc(doc(db, "users", uid, "characters", campId), payload);
+      await setDoc(doc(db, "users", uid, "characters", idBiblioteca(campId, charData.id)), payload);
+      lembrarNaBiblioteca(payload);
+    }
+
+    async function ativarFicha(dados) {
+      charData = { ...DEFAULT_CHAR(), ...dados, campaignCode: getCampanhaAtivaId() };
+      writeCharToForm();
+      syncAll();
+      await publicarFichaAtiva();
+    }
+
+    function fichaEmBranco() {
+      const nova = DEFAULT_CHAR();
+      nova.id = "char_" + Math.random().toString(36).slice(2, 9);
+      nova.name = "Novo Pirata";
+      nova.epithet = "";
+      nova.bounty = 0;
+      nova.currentHp = 50 + nova.attrs.vig * 10;
+      nova.currentPd = Math.max(1, 2 + nova.attrs.pre * 2);
+      return nova;
+    }
+
+    window.trocarFichaAtiva = async (novoId) => {
+      const campId = getCampanhaAtivaId();
+      if (trocandoFicha || !novoId || novoId === charData.id) return;
+      if (!db || !currentUser || !campId || editingTarget) return;
+      trocandoFicha = true;
+      try {
+        await guardarFichaAtualNaBiblioteca();   // a ficha de agora fica guardada
+
+        let alvo = bibliotecaFichas.find((f) => f.id === novoId);
+        if (!alvo) {
+          const snap = await getDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, novoId)));
+          if (snap.exists()) alvo = { ...snap.data(), id: novoId };
+        }
+        if (!alvo) {
+          showToast("Não encontrei essa ficha.");
+          return;
+        }
+        await ativarFicha(alvo);
+        showToast(`Ficha ativa: ${charData.name}`);
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível trocar de ficha: " + (err.code === "permission-denied" ? "sem permissão (confira as regras do Firestore)." : err.message));
+      } finally {
+        trocandoFicha = false;
+        atualizarMenuFichas();
+      }
+    };
+
+    window.excluirFichaAtiva = async () => {
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId || editingTarget) return;
+      const nome = charData.name || "esta ficha";
+      if (!window.confirm(`Excluir a ficha "${nome}"?\n\nEla some do seu menu e não dá para desfazer.`)) return;
+      try {
+        await deleteDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, charData.id)));
+        bibliotecaFichas = bibliotecaFichas.filter((f) => f.id !== charData.id);
+        const proxima = bibliotecaFichas[0];
+        await ativarFicha(proxima ? proxima : fichaEmBranco());
+        showToast(`Ficha "${nome}" excluída.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível excluir: " + err.message);
+      } finally {
+        atualizarMenuFichas();
+      }
+    };
+
+    // --- Mestre editando a ficha de um jogador: salva sozinho e o jogador vê na hora ---
+    function jsonFichaAtual() {
+      const { updatedAt, updatedBy, ...resto } = charData;
+      return JSON.stringify(resto);
+    }
+
+    // O jogador pode trocar de ficha enquanto o Mestre edita a antiga; nesse caso não salvamos por cima.
+    function jogadorTrocouDeFicha() {
+      if (!editingTarget) return false;
+      const atual = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === editingTarget.uid);
+      return !!(atual && atual.id && charData.id && atual.id !== charData.id);
+    }
+
+    function agendarAutosaveMestre() {
+      if (!editingTarget) return;
+      clearTimeout(timerAutosaveMestre);
+      timerAutosaveMestre = setTimeout(async () => {
+        if (!editingTarget || jsonFichaAtual() === ultimoSalvoMestre) return;
+        const st = document.getElementById("gmAutosaveStatus");
+        if (jogadorTrocouDeFicha()) {
+          if (st) st.textContent = "O jogador trocou de ficha. Reabra a ficha dele pelo painel para continuar editando.";
+          return;
+        }
+        if (st) st.textContent = "Salvando...";
+        const ok = await window.saveCharacterToCloud({ silencioso: true });
+        if (st) st.textContent = ok ? "✓ Salvo e enviado ao jogador" : "Erro ao salvar";
+      }, 700);
+    }
+
+    async function salvarPendenteDoMestre() {
+      clearTimeout(timerAutosaveMestre);
+      if (editingTarget && jsonFichaAtual() !== ultimoSalvoMestre && !jogadorTrocouDeFicha()) {
+        await window.saveCharacterToCloud({ silencioso: true });
       }
     }
 
@@ -3398,15 +2841,55 @@
       }
 
       updateAuthPill();
-      await reloadPlayerSheetsList();
       await loadUserCharacterFromCloud();
       await loadSharedShipFromCloud();
       if (papel === "mestre") {
         assinarRosterTempoReal();
-        await reloadBackupSnapshots();
       }
+      assinarMesaTempoReal();
+      await carregarBiblioteca();
       switchTab("sheet");
       showToast(`Entrou em "${campanhaNome}" como ${papel === "mestre" ? "Mestre" : "Player"}!`);
+    }
+
+    function desenharListasCampanhas(comoMestre, comoPlayer) {
+      const listaMestreEl = document.getElementById("listaCampanhasMestre");
+      const listaPlayerEl = document.getElementById("listaCampanhasPlayer");
+
+      listaMestreEl.innerHTML = comoMestre.length
+        ? comoMestre.map((c) => {
+            const jogadores = Math.max(0, (Array.isArray(c.membrosIds) ? c.membrosIds.length : 1) - 1);
+            return `
+              <div class="campaign-item">
+                <div>
+                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill gold">Mestre</span></div>
+                  <div class="muted" style="font-size:0.82rem;">Código de convite: <code class="inline">${escapeHtml(c.codigoConvite || "")}</code></div>
+                  <div class="muted" style="font-size:0.8rem;">Jogadores na mesa: <strong>${jogadores}</strong></div>
+                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+                </div>
+                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
+              </div>
+            `;
+          }).join("")
+        : `<p class="muted">Você ainda não criou nenhuma campanha para mestrar.</p>`;
+
+      listaPlayerEl.innerHTML = comoPlayer.length
+        ? comoPlayer.map((c) => `
+            <div class="campaign-item">
+              <div>
+                <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill">Player</span></div>
+                ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+              </div>
+              <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="player">Jogar</button>
+            </div>
+          `).join("")
+        : `<p class="muted">Você ainda não entrou em nenhuma campanha como jogador.</p>`;
+
+      document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
+        });
+      });
     }
 
     async function renderizarCampanhas() {
@@ -3417,68 +2900,7 @@
 
       try {
         const { comoMestre, comoPlayer } = await listarMinhasCampanhas();
-
-        listaMestreEl.innerHTML = comoMestre.length
-          ? comoMestre.map((c) => `
-              <div class="campaign-item">
-                <div>
-                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill gold">Mestre</span></div>
-                  <div class="muted" style="font-size:0.82rem;">Código de convite: <code class="inline">${escapeHtml(c.codigoConvite || "")}</code></div>
-                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
-                </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
-                  <button type="button" class="btn sm danger btn-excluir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}">Excluir</button>
-                </div>
-              </div>
-            `).join("")
-          : `<p class="muted">Você ainda não criou nenhuma campanha para mestrar.</p>`;
-
-        listaPlayerEl.innerHTML = comoPlayer.length
-          ? comoPlayer.map((c) => `
-              <div class="campaign-item">
-                <div>
-                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill">Player</span></div>
-                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
-                </div>
-                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="player">Jogar</button>
-              </div>
-            `).join("")
-          : `<p class="muted">Você ainda não entrou em nenhuma campanha como jogador.</p>`;
-
-        document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
-          });
-        });
-
-        document.querySelectorAll(".btn-excluir-campanha").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const campId = btn.dataset.id;
-            const campNome = btn.dataset.nome || "Campanha";
-            const ok = window.confirm(
-              `Tem certeza de que deseja EXCLUIR permanentemente a campanha "${campNome}"?\n\nEsta ação não pode ser desfeita.`
-            );
-            if (!ok) return;
-
-            try {
-              await excluirCampanha(campId);
-              if (getCampanhaAtivaId() === campId) {
-                subs.clear();
-                limparCampanhaAtiva();
-                document.getElementById("campaignCodeInput").value = "";
-                backupSnapshotsCache = [];
-                renderBackupSnapshots();
-                updateAuthPill();
-              }
-              await renderizarCampanhas();
-              showToast(`Campanha "${campNome}" excluída.`);
-            } catch (err) {
-              showToast("Erro ao excluir campanha: " + err.message);
-            }
-          });
-        });
-
+        desenharListasCampanhas(comoMestre, comoPlayer);
         return { comoMestre, comoPlayer };
       } catch (err) {
         listaMestreEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
@@ -3489,35 +2911,45 @@
 
     async function loadUserCharacterFromCloud() {
       if (!db || !currentUser) return;
-      const campId = getCampanhaAtivaId();
+      const campId = getCampanhaAtivaId() || "default";
 
-      if (campId) {
-        const d = await loadCampaignMemberSheet({ db, campaignId: campId, memberUid: currentUser.uid });
-        if (d) {
-          charData = { ...DEFAULT_CHAR(), ...d, id: d.id || gerarFichaId(), campaignCode: campId };
-          writeCharToForm();
-          syncAll();
-          renderPlayerSheetsMenu();
-          return;
-        }
-      }
-
-      if (playerSheetsCache.length > 0) {
-        const maisRecente = playerSheetsCache[0];
-        charData = { ...DEFAULT_CHAR(), ...maisRecente, id: maisRecente.id || maisRecente._docId, campaignCode: campId };
+      // 1. Busca primeiro na coleção da campanha (campanhas/{campId}/fichas/{uid})
+      const fichaCampSnap = await getDoc(doc(db, "campanhas", campId, "fichas", currentUser.uid));
+      if (fichaCampSnap.exists()) {
+        charData = { ...DEFAULT_CHAR(), ...fichaCampSnap.data(), id: fichaCampSnap.data().id || "char_principal", campaignCode: campId };
         writeCharToForm();
         syncAll();
-        renderPlayerSheetsMenu();
+        return;
       }
+
+      // 2. Fallback para formato anterior (users/{uid}/characters/{campId})
+      const ref = doc(db, "users", currentUser.uid, "characters", campId);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        charData = { ...DEFAULT_CHAR(), ...snap.data(), id: snap.data().id || "char_principal", campaignCode: campId };
+      } else {
+        const fallbackSnap = await getDoc(doc(db, "users", currentUser.uid, "characters", "active_sheet"));
+        if (fallbackSnap.exists()) {
+          charData = { ...DEFAULT_CHAR(), ...fallbackSnap.data(), id: fallbackSnap.data().id || "char_principal", campaignCode: campId };
+        }
+      }
+      writeCharToForm();
+      syncAll();
     }
 
     async function loadSharedShipFromCloud() {
       if (!db) return;
-      const camp = getCampanhaAtivaId();
-      if (!camp) return;
-      const remoteShip = await loadSharedShip({ db, campaignId: camp });
-      if (remoteShip) {
-        shipData = { ...DEFAULT_SHIP(), ...remoteShip };
+      const camp = getCampanhaAtivaId() || "GRANDLINE-01";
+      const snap = await getDoc(doc(db, "campanhas", camp, "meta", "ship"));
+      if (snap.exists()) {
+        shipData = { ...DEFAULT_SHIP(), ...snap.data() };
+        writeShipToForm();
+        syncShip();
+        return;
+      }
+      const legacySnap = await getDoc(doc(db, "campaigns", camp, "meta", "ship"));
+      if (legacySnap.exists()) {
+        shipData = { ...DEFAULT_SHIP(), ...legacySnap.data() };
         writeShipToForm();
         syncShip();
       }
@@ -3536,49 +2968,56 @@
       document.getElementById("shipUpgrades").value = shipData.upgrades || "";
     }
 
-    window.saveCharacterToCloud = async () => {
+    window.saveCharacterToCloud = async (opts) => {
+      const silencioso = !!(opts && opts.silencioso);
       syncAll();
-      if (!charData.id) charData.id = gerarFichaId();
-
       const camp = getCampanhaAtivaId();
+      if (!camp) {
+        if (!silencioso) {
+          showToast("Selecione ou entre em uma campanha na aba Campanhas primeiro!");
+          switchTab("campaigns");
+        }
+        return false;
+      }
       charData.campaignCode = camp;
-
       if (!db || !currentUser) {
-        showToast("Ficha salva localmente.");
-        return;
+        if (!silencioso) showToast("Ficha salva localmente.");
+        return false;
       }
 
       const alvoUid = editingTarget?.uid || currentUser.uid;
+      const payload = {
+        ...charData,
+        playerId: alvoUid,
+        ownerUid: alvoUid,
+        ownerEmail: editingTarget ? (charData.ownerEmail || "") : (currentUser.email || ""),
+        updatedBy: currentUser.uid,
+        updatedAt: Date.now()
+      };
 
-      await saveCharacterSheet({
-        db,
-        charData,
-        actorUid: currentUser.uid,
-        actorEmail: editingTarget ? "" : (currentUser.email || ""),
-        targetUid: alvoUid,
-        campaignCode: camp,
-        syncToCampaign: Boolean(camp)
-      });
-
-      if (!editingTarget) {
-        await reloadPlayerSheetsList();
+      try {
+        await setDoc(doc(db, "campanhas", camp, "fichas", alvoUid), payload, { merge: true });
+        await setDoc(doc(db, "users", alvoUid, "characters", camp), payload, { merge: true });
+        if (!editingTarget) {
+          await setDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(camp, charData.id)), payload, { merge: true });
+          lembrarNaBiblioteca(payload);
+        }
+        ultimoSalvoMestre = jsonFichaAtual();
+        if (!silencioso) showToast(editingTarget ? `Ficha de ${charData.name} salva pelo Mestre!` : "Ficha salva na campanha!");
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível salvar: " + (err.code === "permission-denied" ? "sem permissão (confira as regras do Firestore)." : err.message));
+        return false;
       }
-
-      showToast(
-        editingTarget
-          ? `Ficha de ${charData.name} salva pelo Mestre!`
-          : camp
-            ? `Ficha "${charData.name}" salva e sincronizada na campanha!`
-            : `Ficha "${charData.name}" salva na sua conta!`
-      );
     };
 
     window.saveShipToCloud = async () => {
       syncShip();
       if (!db) return showToast("Navio salvo localmente.");
-      const camp = getCampanhaAtivaId();
-      if (!camp) return showToast("Selecione uma campanha na aba Campanhas primeiro.");
-      await saveSharedShip({ db, campaignId: camp, shipData, actorUid: currentUser?.uid || null });
+      const camp = getCampanhaAtivaId() || "GRANDLINE-01";
+      const payloadNavio = { ...shipData, updatedBy: currentUser?.uid || "", updatedAt: Date.now() };
+      await setDoc(doc(db, "campanhas", camp, "meta", "ship"), payloadNavio, { merge: true });
       showToast("Navio sincronizado na campanha!");
     };
 
@@ -3598,7 +3037,7 @@
         grid.innerHTML = `
           <div class="card">
             <p class="muted">Nenhuma ficha encontrada em <code class="inline">campanhas/${escapeHtml(getCampanhaAtivaId() || "...")}/fichas</code>.</p>
-            <p class="muted mt-2" style="font-size:0.82rem;">Peça para o player entrar na campanha e clicar em <strong>Salvar Ficha</strong>.</p>
+            <p class="muted mt-2" style="font-size:0.82rem;">Peça para o player entrar na campanha e clicar em <strong>Salvar Ficha na Campanha</strong>.</p>
           </div>
         `;
         return;
@@ -3616,13 +3055,12 @@
         const hpPct = Math.max(0, Math.min(100, (hpAtual / Math.max(1, maxHp)) * 100));
         const pdPct = Math.max(0, Math.min(100, (pdAtual / Math.max(1, maxPd)) * 100));
         const roleName = ROLES.find((r) => r.id === p.roleId)?.name || "Pirata";
-        const raceName = RACES.find((rc) => rc.id === p.raceId)?.name || "Humano";
 
         return `
           <div class="card gold-border" data-id="${safeId}">
             <h3>${escapeHtml(p.name || "Pirata")} <span class="pill gold">฿ ${fmtNum(safeNum(p.bounty))}</span></h3>
             <p class="muted" style="font-size:0.82rem;">
-              ${p.epithet ? `"${escapeHtml(p.epithet)}" • ` : ""}${escapeHtml(roleName)} • ${escapeHtml(raceName)}
+              ${p.epithet ? `"${escapeHtml(p.epithet)}" • ` : ""}${escapeHtml(roleName)}
               ${p.ownerEmail ? `<br><span style="font-size:0.75rem;">Player: ${escapeHtml(p.ownerEmail)}</span>` : ""}
             </p>
 
@@ -3652,7 +3090,7 @@
               <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, 0, -1)">-1 PD</button>
               <button class="btn sm secondary" onclick="gmQuickAdjust(this.closest('[data-id]').dataset.id, 0, 1)">+1 PD</button>
               <button class="btn sm" onclick="gmOpenSheet(this.closest('[data-id]').dataset.id)">Abrir & Editar</button>
-              <button class="btn sm danger" onclick="gmDeleteSheet(this.closest('[data-id]').dataset.id)">Excluir</button>
+              <button class="btn sm secondary" style="color:#ff6b6b; border-color:#ff6b6b;" onclick="gmDeleteSheet(this.closest('[data-id]').dataset.id)">Excluir</button>
             </div>
           </div>
         `;
@@ -3660,7 +3098,11 @@
     }
 
     function assinarRosterTempoReal() {
-      subs.stop("roster");
+      if (unsubscribeRoster) {
+        unsubscribeRoster();
+        unsubscribeRoster = null;
+      }
+
       const campId = getCampanhaAtivaId();
       const grid = document.getElementById("gmRosterGrid");
       if (!db || !campId) {
@@ -3668,18 +3110,19 @@
         return;
       }
 
-      subs.replace("roster", () =>
-        watchCampaignRoster({
-          db,
-          campaignId: campId,
-          onChange: (items) => renderRosterCards(items),
-          onError: (err) => {
-            console.error("Erro ao escutar fichas:", err);
-            if (grid) {
-              grid.innerHTML = `<div class="card"><p style="color:#fda4af;">Erro ao carregar fichas: ${escapeHtml(err.message)}</p></div>`;
-            }
+      unsubscribeRoster = onSnapshot(
+        collection(db, "campanhas", campId, "fichas"),
+        (snap) => {
+          const items = [];
+          snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
+          renderRosterCards(items);
+        },
+        (err) => {
+          console.error("Erro ao escutar fichas:", err);
+          if (grid) {
+            grid.innerHTML = `<div class="card"><p style="color:#fda4af;">Erro ao carregar fichas: ${escapeHtml(err.message)}</p></div>`;
           }
-        })
+        }
       );
     }
 
@@ -3697,7 +3140,9 @@
         return;
       }
       try {
-        const items = await listCampaignRosterOnce({ db, campaignId: campId });
+        const snap = await getDocs(collection(db, "campanhas", campId, "fichas"));
+        const items = [];
+        snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
         renderRosterCards(items);
         showToast("Lista de fichas atualizada!");
       } catch (err) {
@@ -3716,15 +3161,16 @@
       const nextPd = Math.max(0, Math.min(maxPd, (p.currentPd ?? maxPd) + dPd));
 
       if (db && playerId !== "local") {
-        await updateSheetVitals({
-          db,
-          campaignId: campId,
-          memberUid: playerId,
-          characterId: p.id,
-          currentHp: nextHp,
-          currentPd: nextPd,
-          actorUid: currentUser?.uid || null
-        });
+        await setDoc(
+          doc(db, "campanhas", campId, "fichas", playerId),
+          { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() },
+          { merge: true }
+        );
+        await setDoc(
+          doc(db, "users", playerId, "characters", campId),
+          { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() },
+          { merge: true }
+        );
       } else {
         charData.currentHp = nextHp;
         charData.currentPd = nextPd;
@@ -3734,17 +3180,22 @@
       }
     };
 
-    window.gmOpenSheet = (playerId) => {
+    window.gmOpenSheet = async (playerId) => {
+      await salvarPendenteDoMestre();
       const p = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === playerId);
       if (!p) return;
       charData = { ...DEFAULT_CHAR(), ...p };
       editingTarget = playerId !== "local" ? { uid: playerId, label: p.name } : null;
       if (editingTarget) {
         document.getElementById("gmEditingBanner").style.display = "flex";
-        document.getElementById("gmEditingLabel").textContent = `Editando ficha de ${p.name} (salva direto no jogador)`;
+        document.getElementById("gmEditingLabel").textContent = `Editando ficha de ${p.name} (salva sozinha e aparece na hora para o jogador)`;
       }
       writeCharToForm();
       syncAll();
+      ultimoSalvoMestre = jsonFichaAtual();
+      const st = document.getElementById("gmAutosaveStatus");
+      if (st) st.textContent = "As alterações são salvas automaticamente.";
+      atualizarMenuFichas();
       switchTab("sheet");
       showToast(`Ficha de ${p.name} carregada!`);
     };
@@ -3760,33 +3211,40 @@
 
       const nome = p.name || "este pirata";
       const ok = window.confirm(
-        `Excluir a ficha de "${nome}" da campanha?\n\nIsso remove a ficha da mesa atual.`
+        `Excluir a ficha de "${nome}" da campanha?\n\nIsso remove a ficha ativa dele no bando. As outras fichas do jogador continuam guardadas com ele.`
       );
       if (!ok) return;
 
       try {
-        await removeSheetFromCampaign({ db, campaignId: campId, memberUid: playerId });
+        await deleteDoc(doc(db, "campanhas", campId, "fichas", playerId));
+        await deleteDoc(doc(db, "users", playerId, "characters", campId));
+
         if (editingTarget?.uid === playerId) {
           editingTarget = null;
           document.getElementById("gmEditingBanner").style.display = "none";
         }
+
         renderRosterCards((window._gmRosterCache || []).filter((x) => (x.playerId || x.ownerUid || x.id) !== playerId));
-        showToast(`Ficha de ${nome} excluída da campanha.`);
+        showToast(`Ficha de ${nome} excluída.`);
       } catch (err) {
-        showToast("Erro ao excluir ficha: " + err.message);
+        showToast("Erro ao excluir ficha: " + (err.code === "permission-denied" ? "sem permissão (confira as regras do Firestore)." : err.message));
       }
     };
 
-    window.exitGmEditMode = () => {
+    window.exitGmEditMode = async () => {
+      await salvarPendenteDoMestre();
       editingTarget = null;
       document.getElementById("gmEditingBanner").style.display = "none";
-      if (db && currentUser) loadUserCharacterFromCloud();
-      else {
+      if (db && currentUser) {
+        try { await loadUserCharacterFromCloud(); } catch (err) { console.error(err); }
+        await carregarBiblioteca();
+      } else {
         const raw = localStorage.getItem("op_rpg_char_local");
         if (raw) charData = { ...DEFAULT_CHAR(), ...JSON.parse(raw) };
         writeCharToForm();
         syncAll();
       }
+      atualizarMenuFichas();
     };
 
     window.gmPartyBanquet = async () => {
@@ -3799,15 +3257,8 @@
         const nextHp = Math.min(maxHp, (p.currentHp ?? maxHp) + 25);
         const nextPd = Math.min(maxPd, (p.currentPd ?? maxPd) + 1);
         if (db && docId && docId !== "local") {
-          await updateSheetVitals({
-            db,
-            campaignId: campId,
-            memberUid: docId,
-            characterId: p.id,
-            currentHp: nextHp,
-            currentPd: nextPd,
-            actorUid: currentUser?.uid || null
-          });
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
         }
       }
       showToast("Banquete aplicado: +25 PV e +1 PD para o bando!");
@@ -3821,60 +3272,44 @@
         const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10);
         const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2));
         if (db && docId && docId !== "local") {
-          await updateSheetVitals({
-            db,
-            campaignId: campId,
-            memberUid: docId,
-            characterId: p.id,
-            currentHp: maxHp,
-            currentPd: maxPd,
-            actorUid: currentUser?.uid || null
-          });
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: maxHp, currentPd: maxPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: maxHp, currentPd: maxPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
         }
       }
       showToast("PV e PD máximos restaurados para a nova sessão!");
     };
 
-    async function executarAutenticacao(acao) {
+    // Eventos de Login e Campanhas
+    document.getElementById("btnLoginEntrar")?.addEventListener("click", async () => {
       const errEl = document.getElementById("loginErrorMsg");
-      const btnEntrar = document.getElementById("btnLoginEntrar");
-      const btnCadastrar = document.getElementById("btnLoginCadastrar");
-      const email = document.getElementById("loginEmailInput").value;
-      const senha = document.getElementById("loginPasswordInput").value;
-
       errEl.textContent = "";
-      btnEntrar.disabled = true;
-      btnCadastrar.disabled = true;
-
       try {
-        const user = await acao(email, senha);
-        if (user) {
-          currentUser = user;
-          alternarTelaAutenticacao(user);
-          updateAuthPill();
-        }
+        await entrarComEmail(
+          document.getElementById("loginEmailInput").value,
+          document.getElementById("loginPasswordInput").value
+        );
       } catch (err) {
-        errEl.textContent = err?.message || "Não foi possível autenticar.";
-      } finally {
-        btnEntrar.disabled = false;
-        btnCadastrar.disabled = false;
+        errEl.textContent = err.message;
       }
-    }
-
-    document.getElementById("loginForm")?.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      await executarAutenticacao(entrarComEmail);
     });
 
     document.getElementById("btnLoginCadastrar")?.addEventListener("click", async () => {
-      await executarAutenticacao(cadastrarComEmail);
+      const errEl = document.getElementById("loginErrorMsg");
+      errEl.textContent = "";
+      try {
+        await cadastrarComEmail(
+          document.getElementById("loginEmailInput").value,
+          document.getElementById("loginPasswordInput").value
+        );
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
     });
 
     document.getElementById("btnLogout")?.addEventListener("click", async () => {
-      subs.clear();
+      pararTudoTempoReal();
       limparCampanhaAtiva();
       await sairDaConta();
-      alternarTelaAutenticacao(null);
     });
 
     document.getElementById("btnCriarCampanha")?.addEventListener("click", async () => {
@@ -3911,6 +3346,7 @@
       }
     });
 
+    // Boot
     initSelectors();
     const localCharRaw = localStorage.getItem("op_rpg_char_local");
     if (localCharRaw) {
@@ -3920,47 +3356,31 @@
     if (localShipRaw) {
       try { shipData = { ...DEFAULT_SHIP(), ...JSON.parse(localShipRaw) }; } catch {}
     }
-    const localCombatRaw = localStorage.getItem("op_rpg_combat_local");
-    if (localCombatRaw) {
-      try { combatState = { ...DEFAULT_COMBAT(), ...JSON.parse(localCombatRaw) }; } catch {}
-    }
     writeCharToForm();
     writeShipToForm();
     syncAll();
     syncShip();
-    renderCombatTracker();
     renderLogs();
-    renderBackupSnapshots();
 
-    observarUsuario((user) => {
+    observarUsuario(async (user) => {
       currentUser = user;
-
-      if (!user) {
-        subs.clear();
-        playerSheetsCache = [];
-        backupSnapshotsCache = [];
-        alternarTelaAutenticacao(null);
-        return;
+      if (user) {
+        document.getElementById("tela-login").style.display = "none";
+        document.getElementById("app-autenticado").style.display = "block";
+        updateAuthPill();
+        const listas = await renderizarCampanhas();
+        // Lista de campanhas ao vivo (ex.: o Mestre vê na hora quando um amigo entra)
+        if (unsubCampanhas) unsubCampanhas();
+        unsubCampanhas = observarMinhasCampanhas(
+          ({ comoMestre, comoPlayer }) => desenharListasCampanhas(comoMestre, comoPlayer),
+          (err) => console.error("Campanhas ao vivo:", err)
+        );
+        await restaurarSessaoDaCampanha(user, listas);
+      } else {
+        pararTudoTempoReal();
+        document.getElementById("tela-login").style.display = "flex";
+        document.getElementById("app-autenticado").style.display = "none";
       }
-
-      // Libera a interface imediatamente sem bloquear na leitura do Firestore
-      alternarTelaAutenticacao(user);
-      updateAuthPill();
-
-      void (async () => {
-        let listas = null;
-        try {
-          listas = await renderizarCampanhas();
-        } catch (err) {
-          console.error("Erro ao renderizar campanhas:", err);
-        }
-
-        try {
-          await restaurarSessaoDaCampanha(user, listas);
-        } catch (err) {
-          console.error("Erro ao restaurar sessão da campanha:", err);
-        }
-      })();
     });
   </script>
 </body>
