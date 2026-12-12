@@ -22,12 +22,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "SUA_API_KEY",
+  apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
   authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
   projectId: "one-piece-rpg-8dbd2",
   storageBucket: "one-piece-rpg-8dbd2.firebasestorage.app",
-  messagingSenderId: "SEU_SENDER_ID",
-  appId: "SEU_APP_ID"
+  messagingSenderId: "867712919066",
+  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3",
+  measurementId: "G-1LE6V3EQTF"
 };
 
 const app = initializeApp(firebaseConfig);
