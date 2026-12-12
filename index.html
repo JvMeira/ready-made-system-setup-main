@@ -22,6 +22,7 @@
       --sea: #38bdf8;
       --sea-soft: rgba(56, 189, 248, 0.14);
       --emerald: #10b981;
+      --purple: #a855f7;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
@@ -55,6 +56,7 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
+    /* TELA DE LOGIN */
     .login-screen {
       min-height: 100vh;
       display: flex;
@@ -65,7 +67,7 @@
 
     .login-card {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: var(--bg-card);
       border: 1px solid var(--border-gold);
       border-radius: var(--radius);
@@ -75,7 +77,7 @@
 
     header {
       border-bottom: 1px solid var(--border-gold);
-      background: rgba(7, 17, 30, 0.88);
+      background: rgba(7, 17, 30, 0.9);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
@@ -83,7 +85,7 @@
     }
 
     .header-inner {
-      max-width: 1260px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -109,6 +111,7 @@
       place-items: center;
       font-size: 22px;
       box-shadow: 0 0 20px rgba(225, 29, 72, 0.35);
+      flex-shrink: 0;
     }
 
     .brand h1 {
@@ -141,8 +144,8 @@
     }
 
     .auth-pill.gm {
-      border-color: rgba(245, 194, 66, 0.6);
-      background: rgba(245, 194, 66, 0.12);
+      border-color: rgba(245, 194, 66, 0.65);
+      background: rgba(245, 194, 66, 0.14);
       color: var(--gold);
     }
 
@@ -151,12 +154,15 @@
       height: 8px;
       border-radius: 50%;
       background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
     }
 
     .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      width: 100%;
+      padding-top: 6px;
     }
 
     .tab-btn {
@@ -184,14 +190,14 @@
     }
 
     main {
-      max-width: 1260px;
+      max-width: 1320px;
       margin: 24px auto 0;
       padding: 0 20px;
     }
 
     .tab-panel {
       display: none;
-      animation: fadeIn 0.25s ease;
+      animation: fadeIn 0.22s ease;
     }
 
     .tab-panel.active {
@@ -199,7 +205,7 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -252,7 +258,7 @@
     }
 
     .card h2 {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       color: var(--gold);
       margin-bottom: 12px;
       display: flex;
@@ -291,36 +297,6 @@
       gap: 10px;
     }
 
-    .sheet-selector-bar {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-gold);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .sheet-mini-card {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .sheet-mini-card.active-sheet {
-      border-color: var(--gold);
-      background: rgba(245, 194, 66, 0.08);
-    }
-
     .campaign-item {
       background: var(--bg-card-alt);
       border: 1px solid var(--border-subtle);
@@ -331,48 +307,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .snapshot-row {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .combatant-row {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .combatant-row.active-turn {
-      border-color: var(--gold);
-      background: rgba(245, 194, 66, 0.11);
-      box-shadow: 0 0 18px rgba(245, 194, 66, 0.14);
-    }
-
-    .monster-preset-card {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -418,6 +352,18 @@
       background: var(--crimson-soft);
       color: #fda4af;
       border-color: rgba(225, 29, 72, 0.4);
+    }
+
+    .pill.purple {
+      background: rgba(168, 85, 247, 0.16);
+      color: #e9d5ff;
+      border-color: rgba(168, 85, 247, 0.4);
+    }
+
+    .pill.emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
     }
 
     .form-grid {
@@ -623,7 +569,7 @@
     }
 
     .log-list {
-      max-height: 260px;
+      max-height: 280px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -811,9 +757,66 @@
       color: var(--gold);
       font-size: 0.84rem;
     }
+
+    .combatant-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .combatant-card.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(245, 194, 66, 0.45), 0 10px 24px rgba(245, 194, 66, 0.14);
+    }
+
+    .combatant-card.enemy {
+      border-left: 4px solid var(--crimson);
+    }
+
+    .combatant-card.ally {
+      border-left: 4px solid var(--sea);
+    }
+
+    .combatant-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .init-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    @media print {
+      header, .tabs, .btn, #fichasMenuCard, #gmEditingBanner, .toast {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #111 !important;
+        padding-bottom: 0;
+      }
+      .wanted-poster {
+        box-shadow: none !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- TELA DE LOGIN OBRIGATÓRIA -->
   <section id="tela-login" class="login-screen">
     <div class="login-card">
       <div class="brand" style="margin-bottom: 18px;">
@@ -843,6 +846,7 @@
     </div>
   </section>
 
+  <!-- APLICAÇÃO AUTENTICADA -->
   <div id="app-autenticado" style="display: none;">
     <header>
       <div class="header-inner">
@@ -856,30 +860,30 @@
 
         <div class="header-right">
           <div class="auth-pill" id="authStatusPill">
-            <span class="status-dot"></span>
+            <span class="status-dot" id="cloudDot"></span>
             <span id="authStatusText">Conectado</span>
           </div>
+          <button class="btn sm secondary" onclick="copyInviteCodeActiveCampaign()" title="Copiar código de convite da campanha atual">Copiar Convite</button>
           <button class="btn sm danger" id="btnLogout">Sair</button>
-
-          <nav class="tabs" role="tablist">
-            <button class="tab-btn active" data-tab="campaigns">Campanhas</button>
-            <button class="tab-btn" data-tab="sheet">Ficha Pirata</button>
-            <button class="tab-btn" data-tab="overview">Sistema Geral</button>
-            <button class="tab-btn" data-tab="roles">Funções & Estilos</button>
-            <button class="tab-btn" data-tab="races">Raças & Linhagens</button>
-            <button class="tab-btn" data-tab="economy">Economia & Meito</button>
-            <button class="tab-btn" data-tab="powers">Akuma & Haki</button>
-            <button class="tab-btn" data-tab="ship">Navio</button>
-            <button class="tab-btn" data-tab="gm">Painel do Mestre</button>
-            <button class="tab-btn" data-tab="roller">Rolador & Arcos</button>
-            <button class="tab-btn" data-tab="wanted">Cartaz Wanted</button>
-          </nav>
         </div>
+
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="campaigns">Campanhas</button>
+          <button class="tab-btn" data-tab="sheet">Ficha Pirata</button>
+          <button class="tab-btn" data-tab="overview">Sistema Geral</button>
+          <button class="tab-btn" data-tab="roles">Funções & Estilos</button>
+          <button class="tab-btn" data-tab="races">Raças & Famílias</button>
+          <button class="tab-btn" data-tab="powers">Akuma & Haki</button>
+          <button class="tab-btn" data-tab="ship">Navio</button>
+          <button class="tab-btn" data-tab="gm">Painel do Mestre</button>
+          <button class="tab-btn" data-tab="roller">Rolador & Arcos</button>
+          <button class="tab-btn" data-tab="wanted">Cartaz Wanted</button>
+        </nav>
       </div>
     </header>
 
     <main>
-      <!-- ABA 0: CAMPANHAS -->
+      <!-- ABA 0: CAMPANHAS (MESTRE & PLAYER) -->
       <section id="tab-campaigns" class="tab-panel active">
         <div class="grid-2">
           <div class="card gold-border">
@@ -899,10 +903,10 @@
 
           <div class="card gold-border">
             <h2>Entrar em Campanha (Modo Player)</h2>
-            <p class="muted mb-2">Insira o código compartilhado pelo Mestre (ex.: <code class="inline">OP-A7K9M2X4</code>) para entrar na tripulação.</p>
+            <p class="muted mb-2">Insira o código compartilhado pelo Mestre (ex.: <code class="inline">OP-K7M2X9QD</code>) para entrar na tripulação.</p>
             <div class="field mb-2">
               <label for="inputCodigoCampanha">Código de Convite</label>
-              <input id="inputCodigoCampanha" type="text" placeholder="Ex.: OP-A7K9M2X4" style="text-transform: uppercase;" />
+              <input id="inputCodigoCampanha" type="text" placeholder="Ex.: OP-K7M2X9QD" style="text-transform: uppercase;" />
             </div>
             <button id="btnEntrarCampanha" type="button" class="btn">Entrar na Campanha</button>
             <p id="msgEntrarCampanha" class="muted mt-2"></p>
@@ -920,6 +924,7 @@
             <div id="listaCampanhasPlayer"><p class="muted">Carregando...</p></div>
           </div>
         </div>
+        <p class="muted mt-3" style="font-size:0.74rem; text-align:center;">Versão: convites-v6 • várias fichas • tempo real • bestiário & combate • banco: oprpg</p>
       </section>
 
       <!-- ABA 1: SISTEMA GERAL -->
@@ -974,7 +979,7 @@
           <div class="card gold-border">
             <h2>PV, Determinação & Dano</h2>
             <ul class="clean-list">
-              <li><strong>Pontos de Vigor (PV):</strong> <code class="inline">50 + (Vigor × 10)</code>. Ao chegar a <code class="inline">0 PV</code>, fica Nocauteado (salvo gasto de Determinação).</li>
+              <li><strong>Pontos de Vigor (PV):</strong> <code class="inline">50 + (Vigor × 10)</code> (+ bônus racial). Ao chegar a <code class="inline">0 PV</code>, fica Nocauteado (salvo gasto de Determinação).</li>
               <li><strong>Pontos de Determinação (PD):</strong> <code class="inline">2 + (Presença × 2)</code> (mínimo <code class="inline">1</code>). Gasta <code class="inline">1 PD</code> para refazer um teste de <code class="inline">1d20</code>, ativar Técnica Assinatura ou ficar de pé com <code class="inline">10 PV</code> ao cair a <code class="inline">0 PV</code>.</li>
               <li><strong>Defesa (CA) e Iniciativa:</strong> Defesa <code class="inline">10 + Agilidade</code> (ou <code class="inline">10 + Vigor</code>) e Iniciativa <code class="inline">1d20 + Agilidade</code>.</li>
               <li><strong>Golpe Comum:</strong> <code class="inline">1d8 + Atributo</code>.</li>
@@ -986,8 +991,8 @@
 
         <div class="grid-2 mt-4">
           <div class="card">
-            <h2>Os 6 Atributos (+1, 0, 0, 0, 0, -1)</h2>
-            <p class="muted mb-2">Distribuição inicial nos 6 atributos (limite máximo: <code class="inline">+5</code>):</p>
+            <h2>Os 6 Atributos (+3, +2, +1, +1, 0, -1)</h2>
+            <p class="muted mb-2">Distribuição inicial sugerida nos 6 atributos (limite máximo: <code class="inline">+5</code>):</p>
             <ul class="clean-list">
               <li><strong>Força:</strong> Potência física, golpes pesados, erguer peso e quebrar barreiras.</li>
               <li><strong>Vigor:</strong> Resistência física, fôlego, venenos e cálculo de <code class="inline">PV</code>.</li>
@@ -1033,6 +1038,58 @@
             </table>
           </div>
         </div>
+
+        <!-- CALCULADORA RÁPIDA DE RECOMPENSA PÓS-ARCO -->
+        <div class="card gold-border mt-4">
+          <h2>
+            <span>Calculadora de Recompensa Pós-Arco (Berries ฿)</span>
+            <span class="pill gold" id="bountyRankBadge">Faixa: Novato (1M–29M)</span>
+          </h2>
+          <p class="muted mb-2">Simule o aumento de recompensa ao encerrar um arco e aplique direto na ficha ativa.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="bountyBaseSel">Feito Base do Arco</label>
+              <select id="bountyBaseSel" onchange="calcBountyPreview()">
+                <option value="0">Nenhum feito oficial (0 ฿)</option>
+                <option value="5000000" selected>Sobreviveu a Incidente / Marinha (+5.000.000 ฿)</option>
+                <option value="15000000">Confronto Direto com Oficial / Pirata (+15.000.000 ฿)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bountyBossSel">Alvo / Chefe Derrotado</label>
+              <select id="bountyBossSel" onchange="calcBountyPreview()">
+                <option value="0" selected>Nenhum (0 ฿)</option>
+                <option value="15000000">Capitão da Marinha / Líder Local (+15.000.000 ฿)</option>
+                <option value="35000000">Chefe de Arco / Supernova (+35.000.000 ฿)</option>
+                <option value="120000000">Vice-Almirante / Shichibukai (+120.000.000 ฿)</option>
+                <option value="300000000">Comandante de Yonkou / Lenda (+300.000.000 ฿)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bountyCrimeSel">Afronta ao Governo Mundial</label>
+              <select id="bountyCrimeSel" onchange="calcBountyPreview()">
+                <option value="0" selected>Nenhuma (0 ฿)</option>
+                <option value="20000000">Destruir Instalação / Libertar Prisioneiros (+20.000.000 ฿)</option>
+                <option value="100000000">Agredir Tenryuubito / Decifrar Poneglyph (+100.000.000 ฿)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bountyVisSel">Alcance da Notícia (Morgans / Marinha)</label>
+              <select id="bountyVisSel" onchange="calcBountyPreview()">
+                <option value="1" selected>Notícia Pública (100%)</option>
+                <option value="0.5">Rumores Locais (50%)</option>
+                <option value="0">Sem Testemunhas / Encoberto (0%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div class="muted">
+              Aumento estimado: <strong class="mono" style="color:var(--gold);" id="bountyGainPreview">+5.000.000 ฿</strong>
+              • Novo total: <strong class="mono" style="color:var(--sea);" id="bountyNewTotalPreview">35.000.000 ฿</strong>
+            </div>
+            <button type="button" class="btn sm" onclick="applyBountyPreviewToSheet()">Aplicar na Ficha Ativa</button>
+          </div>
+        </div>
       </section>
 
       <!-- ABA 2: FUNÇÕES & ESTILOS -->
@@ -1050,234 +1107,19 @@
         <div class="grid-2" id="stylesCompendium"></div>
       </section>
 
-      <!-- ABA 2B: RAÇAS & LINHAGENS -->
+      <!-- ABA 2.5: RAÇAS & FAMÍLIAS -->
       <section id="tab-races" class="tab-panel">
         <div class="card gold-border mb-2">
-          <h2>Raças Jogáveis (7 Raças)</h2>
-          <p class="muted">Cada personagem escolhe <code class="inline">1 Raça</code> na criação, definindo biologia, passiva, habilidade ativa e atrito de mundo sem quebrar o teto de atributos.</p>
+          <h2>Raças & Linhagens do Mundo (8 Raças)</h2>
+          <p class="muted">Cada raça concede bônus iniciais de atributos (respeitando o limite máximo de <code class="inline">+5</code> na criação), uma habilidade racial ativa ou passiva e um traço de mundo.</p>
         </div>
         <div class="grid-2" id="racesCompendium"></div>
 
         <div class="card gold-border mt-4 mb-2">
-          <h2>Origens & Linhagens (6 Escolhas)</h2>
-          <p class="muted">Define o passado e o sangue do personagem — incluindo <code class="inline">Filho do Mar</code> para quem quer começar sem vínculo nobre ou familiar famoso.</p>
+          <h2>Famílias & Clãs Lendários (8 Linhagens)</h2>
+          <p class="muted">A linhagem representa o sangue, o legado ou a criação do personagem, concedendo uma dádiva narrativa/mecânica e um fardo no mundo.</p>
         </div>
-        <div class="grid-2" id="lineagesCompendium"></div>
-      </section>
-
-      <!-- ABA 2C: ECONOMIA, RECOMPENSAS & MEITO -->
-      <section id="tab-economy" class="tab-panel">
-        <div class="grid-2">
-          <div class="card gold-border">
-            <h2>Faixas de Recompensa & Reação do Mundo</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Faixa</th>
-                  <th>Patente</th>
-                  <th>Efeito na Mesa</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="mono">0 ฿</td>
-                  <td>Desconhecido</td>
-                  <td>Sem fama; infiltração simples, zero intimidação.</td>
-                </tr>
-                <tr>
-                  <td class="mono">1M – 29M ฿</td>
-                  <td>Novato dos Blues</td>
-                  <td>Caçadores locais surgem; tavernas comentam feitos.</td>
-                </tr>
-                <tr>
-                  <td class="mono">30M – 99M ฿</td>
-                  <td>Supernova</td>
-                  <td>Capitães da Marinha perseguem; <code class="inline">+1</code> Presença para intimidar.</td>
-                </tr>
-                <tr>
-                  <td class="mono">100M – 299M ฿</td>
-                  <td>Pirata Notório</td>
-                  <td>Vice-Almirantes entram na rota; aliados ocultos ajudam.</td>
-                </tr>
-                <tr>
-                  <td class="mono">300M – 999M ฿</td>
-                  <td>Comandante</td>
-                  <td>Almirantes podem ser enviados; <code class="inline">+2</code> Presença para intimidar.</td>
-                </tr>
-                <tr>
-                  <td class="mono">1B+ ฿</td>
-                  <td>Imperador / Lenda</td>
-                  <td>Buster Call ou CP0 em alerta máximo; peso político global.</td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="muted mt-3" style="font-size:0.82rem;"><strong>Vivo ou Morto:</strong> Padrão <em>Dead or Alive</em>. Alvos estratégicos ou nobres podem receber <em>Only Alive</em> (golpes não-letais).</p>
-          </div>
-
-          <div class="card gold-border">
-            <h2>Calculadora de Recompensa Pós-Arco</h2>
-            <p class="muted mb-2">Some os feitos do arco e envie o novo valor direto para a Ficha Pirata.</p>
-            <div class="form-grid">
-              <div class="field">
-                <label for="bountyBaseCheck">Sobreviveu ao Arco / Marinha</label>
-                <select id="bountyBaseCheck" onchange="calcPostArcBounty()">
-                  <option value="5000000" selected>Sim (+5.000.000 ฿)</option>
-                  <option value="0">Não (0 ฿)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="bountyBossSelect">Chefe / Oficial Derrotado</label>
-                <select id="bountyBossSelect" onchange="calcPostArcBounty()">
-                  <option value="0">Nenhum (0 ฿)</option>
-                  <option value="15000000">Chefe Local / Pirata Menor (+15.000.000 ฿)</option>
-                  <option value="35000000" selected>Chefe de Arco / Capitão (+35.000.000 ฿)</option>
-                  <option value="50000000">Chefe de Arco Pesado (+50.000.000 ฿)</option>
-                  <option value="150000000">Vice-Almirante / Shichibukai (+150.000.000 ฿)</option>
-                  <option value="300000000">Comandante de Yonkou / Elite (+300.000.000 ฿)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="bountyCrimeSelect">Afronta ao Governo Mundial</label>
-                <select id="bountyCrimeSelect" onchange="calcPostArcBounty()">
-                  <option value="0" selected>Nenhuma (0 ฿)</option>
-                  <option value="20000000">Destruir Base / Libertar Presos (+20.000.000 ฿)</option>
-                  <option value="100000000">Agredir Tenryuubito / Ler Poneglyph (+100.000.000 ฿)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="bountyWitnessSelect">Divulgação / Testemunhas</label>
-                <select id="bountyWitnessSelect" onchange="calcPostArcBounty()">
-                  <option value="1" selected>Público / Marinha / Morgans (100%)</option>
-                  <option value="0.5">Poucos Rumores (Metade / 50%)</option>
-                  <option value="0">Sem Testemunhas / Oculto (0%)</option>
-                </select>
-              </div>
-            </div>
-            <label class="skill-item mt-3" style="display:flex;">
-              <input type="checkbox" id="bountyCaptainBonus" onchange="calcPostArcBounty()" />
-              <span>É o Capitão do Bando (+20% no ganho do arco)</span>
-            </label>
-            <div class="dice-result-box mt-3">
-              <div class="muted">Aumento Calculado para Este Arco</div>
-              <div class="dice-big" style="font-size:1.85rem;" id="postArcGainText">+40.000.000 ฿</div>
-              <div class="muted mt-2" id="postArcNewTotalText">Nova Recompensa Estimada: 70.000.000 ฿</div>
-              <button type="button" class="btn sm mt-3" onclick="applyPostArcBountyToSheet()">Aplicar na Ficha Pirata</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-2 mt-4">
-          <div class="card">
-            <h2>Suprimentos & Ferramentas da Grand Line</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th>Custo</th>
-                  <th>Efeito</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Ração & Água (1 sem.)</td>
-                  <td class="mono">50k ฿</td>
-                  <td>Evita <code class="inline">-2</code> em testes por fome/sede.</td>
-                </tr>
-                <tr>
-                  <td>Banquete do Cozinheiro</td>
-                  <td class="mono">150k ฿</td>
-                  <td><code class="inline">+15 PV</code> temp. ou <code class="inline">+1 PD</code> (1x/arco).</td>
-                </tr>
-                <tr>
-                  <td>Kit Médico Avançado (5x)</td>
-                  <td class="mono">200k ฿</td>
-                  <td>Cura <code class="inline">2d10 + INT</code> PV fora de combate.</td>
-                </tr>
-                <tr>
-                  <td>Munição & Pólvora (10x)</td>
-                  <td class="mono">300k ฿</td>
-                  <td>Necessária p/ Salva de Canhão (<code class="inline">3d10 + Fogo</code>).</td>
-                </tr>
-                <tr>
-                  <td>Madeira Adam / Reforço</td>
-                  <td class="mono">2M ฿</td>
-                  <td><code class="inline">+50 PC</code> ou <code class="inline">+1</code> Casco (c/ Carpinteiro).</td>
-                </tr>
-                <tr>
-                  <td>Log Pose / Eternal Pose</td>
-                  <td class="mono">500k–1.5M ฿</td>
-                  <td>Sem Log Pose, Navegação tem Desvantagem.</td>
-                </tr>
-                <tr>
-                  <td>Den Den Mushi / Vivre Card</td>
-                  <td class="mono">100k–500k ฿</td>
-                  <td>Comunicação à distância / rastreio vital.</td>
-                </tr>
-                <tr>
-                  <td>Dials (Impact / Jet)</td>
-                  <td class="mono">1.2M ฿</td>
-                  <td>Impact devolve <code class="inline">2d10</code>; Jet dá <code class="inline">+3</code> mov./esquiva.</td>
-                </tr>
-                <tr>
-                  <td>Algema / Rede Kairoseki</td>
-                  <td class="mono">4M ฿</td>
-                  <td>Anula Akuma no Mi e impõe <code class="inline">-3</code> em testes físicos.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="card">
-            <h2>Armas & Espadas Graduadas (Meito)</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Grau / Arma</th>
-                  <th>Valor</th>
-                  <th>Bônus & Propriedade</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Arma Reforçada</td>
-                  <td class="mono">1M ฿</td>
-                  <td><code class="inline">+1</code> ataque/dano; resiste a quebras normais.</td>
-                </tr>
-                <tr>
-                  <td>Wazamono</td>
-                  <td class="mono">5M ฿</td>
-                  <td><code class="inline">+1</code> ataque/dano; crítico natural em <code class="inline">19–20</code>.</td>
-                </tr>
-                <tr>
-                  <td>Ryo Wazamono (50)</td>
-                  <td class="mono">15M ฿</td>
-                  <td><code class="inline">+2</code> ataque/dano; corte à distância (até 9m).</td>
-                </tr>
-                <tr>
-                  <td>O Wazamono (21)</td>
-                  <td class="mono">50M ฿</td>
-                  <td><code class="inline">+3</code> ataque/dano; <code class="inline">+1d8</code> em Técnica Assinatura.</td>
-                </tr>
-                <tr>
-                  <td>Saijo O Wazamono (12)</td>
-                  <td class="mono">Lendária</td>
-                  <td><code class="inline">+4</code> ataque/dano; exige <code class="inline">PRE CD 20</code> p/ domar.</td>
-                </tr>
-                <tr>
-                  <td>Rifle / Pistola Custom</td>
-                  <td class="mono">2.5M ฿</td>
-                  <td><code class="inline">+2</code> ataque; suporta munição elemental/Kairoseki.</td>
-                </tr>
-                <tr>
-                  <td>Manoplas / Botas Jet</td>
-                  <td class="mono">2M ฿</td>
-                  <td><code class="inline">+2</code> dano; bloqueia cortes sem perder defesa.</td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="muted mt-3" style="font-size:0.82rem;"><strong>Lâmina Negra (Kokuto):</strong> Haki do Armamento Nv.3 + 3 vitórias épicas com a mesma espada graduada sobem seu grau permanentemente.</p>
-          </div>
-        </div>
+        <div class="grid-2" id="familiesCompendium"></div>
       </section>
 
       <!-- ABA 3: AKUMA NO MI & HAKI -->
@@ -1354,44 +1196,39 @@
           <div>
             <span class="pill gold">MODO MESTRE EDITANDO</span>
             <strong id="gmEditingLabel" class="mt-2" style="display:block;">Editando ficha de jogador</strong>
+            <span id="gmAutosaveStatus" class="muted" style="font-size:0.78rem;"></span>
           </div>
           <button class="btn sm secondary" onclick="exitGmEditMode()">Voltar para Minha Ficha</button>
         </div>
 
-        <div class="card gold-border mb-2" id="playerSheetsManagerCard">
-          <h2>
-            <span>Menu de Fichas do Jogador</span>
-            <span class="pill gold" id="playerSheetsCountBadge">0 fichas salvas</span>
-          </h2>
-          <p class="muted mb-2">Escolha qualquer ficha que você já criou para visualizar, editar e salvar quando quiser, ou crie uma nova ficha.</p>
-
-          <div class="sheet-selector-bar">
-            <div class="field" style="flex: 1; min-width: 240px;">
-              <label for="playerSheetsSelect">Selecionar Ficha Criada</label>
-              <select id="playerSheetsSelect" onchange="onPlayerSheetSelectChange(this.value)">
-                <option value="">Carregando fichas...</option>
-              </select>
+        <div class="card gold-border" id="fichasMenuCard" style="display:none; margin-bottom:16px;">
+          <h2><span>Minhas Fichas nesta Campanha</span></h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="charSwitcher">Ficha ativa (o Mestre vê esta)</label>
+              <select id="charSwitcher" onchange="trocarFichaAtiva(this.value)"></select>
             </div>
-
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
-              <button type="button" class="btn sm secondary" onclick="reloadPlayerSheetsList()">Atualizar Lista</button>
-              <button type="button" class="btn sm" onclick="createNewCharacterSlot()">+ Nova Ficha</button>
-              <button type="button" class="btn sm danger" id="btnDeleteSelectedSheet" onclick="deleteSelectedPlayerSheet()">Excluir Ficha</button>
+            <div class="field">
+              <label>Ações</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn sm" onclick="createNewCharacterSlot()">+ Nova Ficha</button>
+                <button class="btn sm danger" onclick="excluirFichaAtiva()">Excluir esta ficha</button>
+              </div>
             </div>
           </div>
-
-          <div id="playerSheetsCardsList" class="grid-2"></div>
+          <p class="muted mt-2" style="font-size:0.8rem;">Ao trocar de ficha ou criar uma nova, a atual é guardada automaticamente e você pode voltar a ela quando quiser.</p>
         </div>
 
         <div class="card gold-border">
           <h2>
             <span>1. Identidade & Cartaz</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn sm" onclick="saveCharacterToCloud()">Salvar Ficha</button>
-              <button type="button" class="btn sm secondary" onclick="createNewCharacterSlot()">Nova Ficha</button>
-              <button type="button" class="btn sm secondary" onclick="copySheetText()">Copiar Ficha</button>
-              <button type="button" class="btn sm secondary" onclick="exportSingleCharacterJson()">Exportar JSON</button>
-              <button type="button" class="btn sm secondary" onclick="triggerImportFileInput('character')">Importar JSON</button>
+              <button class="btn sm" onclick="saveCharacterToCloud()">Salvar Ficha na Campanha</button>
+              <button class="btn sm secondary" onclick="createNewCharacterSlot()">Nova Ficha</button>
+              <button class="btn sm secondary" onclick="copySheetText()">Copiar Ficha</button>
+              <button class="btn sm secondary" onclick="exportCharacterJson()">Exportar JSON</button>
+              <button class="btn sm secondary" onclick="document.getElementById('importCharFileInput').click()">Importar JSON</button>
+              <input type="file" id="importCharFileInput" accept="application/json,.json" style="display:none;" onchange="importCharacterJson(event)" />
             </div>
           </h2>
 
@@ -1413,30 +1250,20 @@
               <input id="charBounty" type="number" min="0" step="1000000" value="30000000" oninput="syncAll()" />
             </div>
             <div class="field">
+              <label for="charRace">Raça / Linhagem</label>
+              <select id="charRace" onchange="onRaceChange()"></select>
+            </div>
+            <div class="field">
+              <label for="charFamily">Família / Clã</label>
+              <select id="charFamily" onchange="onFamilyChange()"></select>
+            </div>
+            <div class="field">
               <label for="charRole">Função no Bando</label>
               <select id="charRole" onchange="onRoleChange()"></select>
             </div>
             <div class="field">
               <label for="charStyle">Estilo de Luta</label>
               <select id="charStyle" onchange="onStyleChange()"></select>
-            </div>
-            <div class="field">
-              <label for="charRace">Raça</label>
-              <select id="charRace" onchange="onRaceChange()"></select>
-            </div>
-            <div class="field">
-              <label for="charLineage">Origem / Linhagem</label>
-              <select id="charLineage" onchange="onLineageChange()"></select>
-            </div>
-            <div class="field full">
-              <div class="tech-card" style="margin-bottom:0;">
-                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;" class="mb-2">
-                  <span class="pill gold" id="raceBonusBadge">Raça</span>
-                  <span class="pill" id="lineageBonusBadge">Origem</span>
-                </div>
-                <p class="muted" id="raceSummaryText" style="font-size:0.84rem;"></p>
-                <p class="muted mt-2" id="lineageSummaryText" style="font-size:0.84rem;"></p>
-              </div>
             </div>
             <div class="field full">
               <label for="charDream">Sonho / Ambição</label>
@@ -1448,7 +1275,7 @@
         <div class="card gold-border mt-4">
           <h2>
             <span>2. Os 6 Atributos</span>
-            <span class="pill" id="attrDistStatus">Inicial: +1, 0, 0, 0, 0, -1</span>
+            <span class="pill" id="attrDistStatus">Inicial: +3, +2, +1, +1, 0, -1</span>
           </h2>
           <div class="grid-6">
             <div class="attr-box">
@@ -1487,7 +1314,7 @@
             <div class="stat-card">
               <div class="stat-label">Pontos de Vigor (PV)</div>
               <div class="stat-value" id="statMaxHp">70</div>
-              <div class="stat-formula">50 + (VIG × 10)</div>
+              <div class="stat-formula" id="hpFormulaText">50 + (VIG × 10)</div>
               <div class="mt-2" style="display:flex; gap:6px; justify-content:center; align-items:center;">
                 <button class="btn sm secondary" onclick="adjustHp(-10)">-10</button>
                 <input type="number" id="currentHp" value="70" style="width:74px; text-align:center; padding:5px;" oninput="syncAll()" />
@@ -1498,7 +1325,7 @@
             <div class="stat-card">
               <div class="stat-label">Determinação (PD)</div>
               <div class="stat-value" id="statMaxPd">4</div>
-              <div class="stat-formula">2 + (PRE × 2) • mín. 1</div>
+              <div class="stat-formula" id="pdFormulaText">2 + (PRE × 2) • mín. 1</div>
               <div class="mt-2" style="display:flex; gap:6px; justify-content:center; align-items:center;">
                 <button class="btn sm secondary" onclick="adjustPd(-1)">-1</button>
                 <input type="number" id="currentPd" value="4" style="width:74px; text-align:center; padding:5px;" oninput="syncAll()" />
@@ -1522,7 +1349,15 @@
 
         <div class="grid-2 mt-4">
           <div class="card">
-            <h2>3. Benefício da Função & Perícias (+2)</h2>
+            <h2>3. Raça, Família, Função & Perícias (+2)</h2>
+            <div class="tech-card">
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                <span class="pill" id="raceBonusBadge">Raça: Humano</span>
+                <span class="pill purple" id="familyBonusBadge">Família: Sem Clã</span>
+              </div>
+              <p class="muted" id="raceTraitText"></p>
+              <p class="muted mt-2" id="familyTraitText" style="font-size:0.84rem;"></p>
+            </div>
             <div class="tech-card">
               <div class="pill gold mb-2" id="roleKeySkillLabel">Perícia Chave: +2</div>
               <p class="muted" id="roleBenefitText"></p>
@@ -1733,10 +1568,10 @@
           <div class="form-grid mt-2">
             <div class="field">
               <label for="campaignCodeInput">ID da Campanha Ativa</label>
-              <input id="campaignCodeInput" type="text" value="" onchange="assinarRosterTempoReal(); reloadCampaignRoster(); reloadBackupSnapshots();" />
+              <input id="campaignCodeInput" type="text" value="GRANDLINE-01" onchange="assinarRosterTempoReal(); reloadCampaignRoster();" />
             </div>
             <div class="field">
-              <label for="gmPasscodeSetting">Senha Extra do Mestre</label>
+              <label for="gmPasscodeSetting">Senha Extra do Mestre (para campanhas locais)</label>
               <div style="display:flex; gap:8px;">
                 <input id="gmPasscodeSetting" type="text" value="GRANDLINE" />
                 <button class="btn sm secondary" onclick="updateGmPasscode()">Salvar</button>
@@ -1748,80 +1583,123 @@
             <button class="btn sm" onclick="gmPartyBanquet()">Banquete do Bando (+25 PV e +1 PD Todos)</button>
             <button class="btn sm secondary" onclick="gmPartyFullReset()">Nova Sessão (Restaurar PV e PD Máx.)</button>
             <button class="btn sm secondary" onclick="reloadCampaignRoster()">Atualizar Lista</button>
+            <button class="btn sm secondary" onclick="exportCampaignSnapshot()">Backup da Campanha (.json)</button>
           </div>
-        </div>
-
-        <!-- RASTREADOR DE INICIATIVA, TURNOS & BESTIÁRIO RÁPIDO -->
-        <div class="grid-2 mt-4">
-          <div class="card gold-border">
-            <h2>
-              <span>Rastreador de Iniciativa & Turnos</span>
-              <span class="pill gold" id="combatRoundBadge">Rodada 1 • Sem Combate</span>
-            </h2>
-
-            <div class="form-grid">
-              <div class="field">
-                <label for="combatEnemyName">Nome do Inimigo / NPC</label>
-                <input id="combatEnemyName" type="text" placeholder="Ex.: Capitão Morgan ou Caçador" />
-              </div>
-              <div class="field">
-                <label for="combatEnemyInit">Iniciativa (ou 1d20+AGI)</label>
-                <input id="combatEnemyInit" type="number" value="12" />
-              </div>
-              <div class="field">
-                <label for="combatEnemyHp">PV Máximos / Iniciais</label>
-                <input id="combatEnemyHp" type="number" min="1" value="45" />
-              </div>
-              <div class="field">
-                <label for="combatEnemyCa">Defesa (CA)</label>
-                <input id="combatEnemyCa" type="number" min="1" value="13" />
-              </div>
-              <div class="field full">
-                <label for="combatEnemyAttack">Ataque / Habilidade Rápida</label>
-                <input id="combatEnemyAttack" type="text" placeholder="Ex.: Machado de Ferro (1d8+2) • Recompensa: 5M ฿" />
-              </div>
-            </div>
-
-            <div class="mt-3" style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" class="btn sm" onclick="addEnemyToCombat()">+ Add Inimigo</button>
-              <button type="button" class="btn sm secondary" onclick="pullPartyToCombat()">Puxar Bando (1d20+AGI)</button>
-              <button type="button" class="btn sm secondary" onclick="sortCombatByInit()">Ordenar Iniciativa</button>
-              <button type="button" class="btn sm" onclick="nextCombatTurn()">Próximo Turno →</button>
-              <button type="button" class="btn sm danger" onclick="clearCombatTracker()">Limpar Combate</button>
-            </div>
-
-            <div id="combatTrackerList" class="mt-3" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-
-          <div class="card gold-border">
-            <h2>
-              <span>Bestiário Rápido (1-Clique)</span>
-              <span class="pill">Modelos Prontos</span>
-            </h2>
-            <p class="muted mb-2">Adicione inimigos padrão direto na iniciativa e ajuste PV/CA conforme a cena.</p>
-            <div id="monsterPresetsList" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-        </div>
-
-        <!-- CARD DE BACKUP & SNAPSHOTS DA CAMPANHA -->
-        <div class="card gold-border mt-4">
-          <h2>
-            <span>Backup da Campanha & Pontos de Restauração</span>
-            <span class="pill" id="backupStatusPill">0 snapshots</span>
-          </h2>
-          <p class="muted mb-2">Exporte toda a campanha (fichas do bando + navio) em arquivo <code class="inline">.json</code> ou crie snapshots na nuvem antes de finalizar um arco.</p>
-
-          <div style="display:flex; flex-wrap:wrap; gap:10px;" class="mb-2">
-            <button type="button" class="btn sm" onclick="exportFullCampaignJson()">Exportar Campanha (.json)</button>
-            <button type="button" class="btn sm secondary" onclick="triggerImportFileInput('campaign')">Restaurar de Arquivo (.json)</button>
-            <button type="button" class="btn sm secondary" onclick="saveCampaignSnapshot()">Criar Snapshot na Nuvem</button>
-            <button type="button" class="btn sm secondary" onclick="reloadBackupSnapshots()">Atualizar Snapshots</button>
-          </div>
-
-          <div id="backupSnapshotsList" class="mt-3" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
         <div class="grid-3 mt-4" id="gmRosterGrid"></div>
+
+        <!-- BESTIÁRIO DO MESTRE -->
+        <div id="gmBestiarySection" class="card gold-border mt-4">
+          <h2>
+            <span>Bestiário de One Piece — Invocação Rápida no Combate</span>
+            <span class="pill gold" id="bestiaryCountBadge">12 Criaturas</span>
+          </h2>
+          <p class="muted mb-2">Filtre por facção ou patamar e clique em <strong>Invocar (+1)</strong> ou <strong>+3 Horda</strong> para lançar diretamente na ordem de iniciativa do combate.</p>
+
+          <div class="form-grid mt-2">
+            <div class="field">
+              <label for="bestiarySearchInput">Buscar Criatura ou Habilidade</label>
+              <input id="bestiarySearchInput" type="text" placeholder="Ex.: Pacifista, Kairoseki, Rei dos Mares, Haki..." oninput="renderBestiary()" />
+            </div>
+            <div class="field">
+              <label for="bestiaryCategoryFilter">Facção / Categoria</label>
+              <select id="bestiaryCategoryFilter" onchange="renderBestiary()">
+                <option value="all">Todas as Facções</option>
+                <option value="Marinha">Marinha</option>
+                <option value="Piratas & Submundo">Piratas & Submundo</option>
+                <option value="Governo Mundial">Governo Mundial</option>
+                <option value="Feras & Reis dos Mares">Feras & Reis dos Mares</option>
+                <option value="Customizado">Meus Customizados</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bestiaryTierFilter">Patamar de Ameaça</label>
+              <select id="bestiaryTierFilter" onchange="renderBestiary()">
+                <option value="all">Todos os Patamares</option>
+                <option value="Capanga">Capanga</option>
+                <option value="Elite">Elite</option>
+                <option value="Chefe">Chefe</option>
+                <option value="Colosso">Colosso / Supremo</option>
+              </select>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button class="btn sm secondary" onclick="resetBestiaryFilters()">Limpar Filtros</button>
+            </div>
+          </div>
+
+          <div class="grid-3 mt-3" id="gmBestiaryGrid"></div>
+        </div>
+
+        <!-- CONTROLE DE COMBATE (TURNOS, INICIATIVA & ATAQUES) -->
+        <div id="gmCombatSection" class="mt-4">
+          <div class="card gold-border">
+            <h2>
+              <span>Controle de Combate (Exclusivo do Mestre) • Rodada <span class="mono" id="combatRoundNum">1</span></span>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn sm" onclick="rollAllInitiatives()">Rolar Iniciativas (1d20)</button>
+                <button class="btn sm secondary" onclick="nextCombatTurn()">Próximo Turno</button>
+                <button class="btn sm secondary" onclick="importPartyToCombat()">Puxar Bando da Campanha</button>
+                <button class="btn sm danger" onclick="resetCombatTracker()">Limpar Combate</button>
+              </div>
+            </h2>
+
+            <div class="form-grid mt-2">
+              <div class="field">
+                <label for="enemyNameInput">Nome do Inimigo / NPC</label>
+                <input id="enemyNameInput" type="text" placeholder="Ex.: Capitão da Marinha / Pacifista / Pirata Rival" />
+              </div>
+              <div class="field">
+                <label for="enemySideSelect">Lado</label>
+                <select id="enemySideSelect">
+                  <option value="enemy">Inimigo / Rival</option>
+                  <option value="ally">Aliado / NPC</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="enemyHpInput">PV Máximo / Inicial</label>
+                <input id="enemyHpInput" type="number" min="1" value="60" />
+              </div>
+              <div class="field">
+                <label for="enemyCaInput">Defesa (CA)</label>
+                <input id="enemyCaInput" type="number" min="1" value="14" />
+              </div>
+              <div class="field">
+                <label for="enemyInitModInput">Mod. Iniciativa (AGI)</label>
+                <input id="enemyInitModInput" type="number" min="-5" max="10" value="1" />
+              </div>
+              <div class="field">
+                <label for="enemyAtkBonusInput">Bônus de Ataque (1d20 + X)</label>
+                <input id="enemyAtkBonusInput" type="number" min="-5" max="15" value="4" />
+              </div>
+              <div class="field">
+                <label for="enemyDmgExprInput">Dano do Inimigo</label>
+                <input id="enemyDmgExprInput" type="text" value="1d8+3" placeholder="Ex.: 1d8+3, 1d12+4, 2d10+2" />
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn" style="flex:1;" onclick="addCombatantFromForm()">+ Adicionar ao Combate</button>
+                  <button class="btn secondary" onclick="saveEnemyFormToBestiary()" title="Salvar este inimigo no Bestiário do Mestre">+ Salvar no Bestiário</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-4">
+            <div class="card gold-border">
+              <h2><span>Ordem de Turnos & Ações</span></h2>
+              <div id="combatTrackerList" style="display:flex; flex-direction:column; gap:12px;"></div>
+            </div>
+
+            <div class="card">
+              <h2>
+                <span>Registro de Combate</span>
+                <button class="btn sm secondary" onclick="clearCombatLog()">Limpar</button>
+              </h2>
+              <div class="log-list" id="combatLogList"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- ABA 7: ROLADOR & ARCOS -->
@@ -1896,43 +1774,250 @@
             <span class="wanted-bounty" id="posterBounty">30.000.000</span>
           </div>
         </div>
+        <div class="mt-3" style="text-align:center;">
+          <button type="button" class="btn sm secondary" onclick="window.print()">Imprimir / Salvar Cartaz em PDF</button>
+        </div>
       </section>
     </main>
   </div>
 
-  <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;" />
   <div class="toast" id="toast"></div>
 
   <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      db,
-      observarUsuario,
-      entrarComEmail,
-      cadastrarComEmail,
-      sairDaConta,
-      criarNovaCampanha,
-      entrarNaCampanhaPorCodigo,
-      listarMinhasCampanhas
-    } from "./campanhaService.js";
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      createSubscriptionManager,
-      listUserCharacters,
-      deleteUserCharacter,
-      loadCampaignMemberSheet,
-      saveCharacterSheet,
-      updateSheetVitals,
-      removeSheetFromCampaign,
-      watchCampaignRoster,
-      listCampaignRosterOnce,
-      loadSharedShip,
-      saveSharedShip,
-      exportCampaignBackup,
-      downloadBackupJson,
-      readBackupFile,
-      createBackupSnapshot,
-      listBackupSnapshots,
-      restoreCampaignBackup
-    } from "./firebase-sync.js";
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      writeBatch,
+      collection,
+      getDocs,
+      onSnapshot,
+      query,
+      where,
+      serverTimestamp,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
+      authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
+      projectId: "one-piece-rpg-8dbd2",
+      messagingSenderId: "867712919066",
+      appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const FIRESTORE_DATABASE_ID = "oprpg";
+    const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+
+    function observarUsuario(callback) {
+      return onAuthStateChanged(auth, callback);
+    }
+
+    function traduzirErroAuth(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/invalid-email":
+          return "E-mail inválido.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "E-mail ou senha incorretos.";
+        case "auth/email-already-in-use":
+          return "Este e-mail já está cadastrado.";
+        case "auth/weak-password":
+          return "A senha deve ter pelo menos 6 caracteres.";
+        case "auth/network-request-failed":
+          return "Falha de rede. Verifique sua conexão e tente novamente.";
+        case "auth/too-many-requests":
+          return "Muitas tentativas seguidas. Aguarde um pouco e tente novamente.";
+        case "auth/unauthorized-domain":
+          return "Este endereço não está autorizado no Firebase. Adicione o domínio em Authentication > Configurações > Domínios autorizados.";
+        case "auth/operation-not-allowed":
+        case "auth/configuration-not-found":
+          return "O login por e-mail e senha não está ativado. Ative em Firebase > Authentication > Método de login.";
+        case "auth/invalid-api-key":
+          return "A chave de API do Firebase está incorreta.";
+        default:
+          return err?.message || "Erro ao autenticar.";
+      }
+    }
+
+    async function entrarComEmail(email, senha) {
+      if (!email?.trim() || !senha) throw new Error("Preencha e-mail e senha.");
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), senha);
+        return cred.user;
+      } catch (err) {
+        throw new Error(traduzirErroAuth(err));
+      }
+    }
+
+    async function cadastrarComEmail(email, senha) {
+      if (!email?.trim() || !senha || senha.length < 6) {
+        throw new Error("Informe um e-mail válido e senha com pelo menos 6 caracteres.");
+      }
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), senha);
+        return cred.user;
+      } catch (err) {
+        throw new Error(traduzirErroAuth(err));
+      }
+    }
+
+    async function sairDaConta() {
+      await signOut(auth);
+    }
+
+    const ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const ALFABETO_HEX = "0123456789abcdef";
+
+    function sortear(tamanho, alfabeto) {
+      const bytes = new Uint8Array(tamanho);
+      crypto.getRandomValues(bytes);
+      let out = "";
+      for (const b of bytes) out += alfabeto[b % alfabeto.length];
+      return out;
+    }
+
+    function gerarCodigoConvite() {
+      return "OP-" + sortear(8, ALFABETO_CODIGO);
+    }
+
+    function gerarIdCampanha() {
+      return "camp_" + sortear(24, ALFABETO_HEX);
+    }
+
+    const MAX_TENTATIVAS_CODIGO = 5;
+
+    async function criarNovaCampanha(nome, descricao = "") {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado para criar uma campanha.");
+      if (!nome?.trim()) throw new Error("Digite o nome da campanha.");
+
+      const campanhaId = gerarIdCampanha();
+      let ultimoErro = null;
+
+      for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
+        const codigoConvite = gerarCodigoConvite();
+        const payload = {
+          id: campanhaId,
+          nome: nome.trim(),
+          descricao: (descricao || "").trim(),
+          codigoConvite,
+          mestreId: user.uid,
+          mestreEmail: user.email || "",
+          membrosIds: [user.uid],
+          criadaEm: serverTimestamp()
+        };
+
+        const batch = writeBatch(db);
+        batch.set(doc(db, "campanhas", campanhaId), payload);
+        batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
+
+        try {
+          await batch.commit();
+          return { id: campanhaId, ...payload };
+        } catch (err) {
+          ultimoErro = err;
+          if (err?.code !== "permission-denied") throw err;
+        }
+      }
+      throw ultimoErro || new Error("Não foi possível criar a campanha. Tente novamente.");
+    }
+
+    async function entrarNaCampanhaPorCodigo(codigoDigitado) {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado para entrar em uma campanha.");
+      const codigo = (codigoDigitado || "").trim().toUpperCase();
+      if (!codigo) throw new Error("Digite o código de convite.");
+
+      const conviteSnap = await getDoc(doc(db, "convites", codigo));
+      if (!conviteSnap.exists()) {
+        throw new Error("Nenhuma campanha encontrada com esse código.");
+      }
+      const campanhaId = conviteSnap.data().campId;
+
+      try {
+        await updateDoc(doc(db, "campanhas", campanhaId), { membrosIds: arrayUnion(user.uid) });
+      } catch (err) {
+        if (err?.code === "permission-denied" || err?.code === "not-found") {
+          throw new Error("Esse convite não está mais disponível.");
+        }
+        throw err;
+      }
+
+      const campSnap = await getDoc(doc(db, "campanhas", campanhaId));
+      const data = campSnap.data();
+      const papel = data.mestreId === user.uid ? "mestre" : "player";
+      return {
+        id: campanhaId,
+        nome: data.nome,
+        codigoConvite: data.codigoConvite,
+        mestreId: data.mestreId,
+        papel
+      };
+    }
+
+    async function listarMinhasCampanhas() {
+      const user = auth.currentUser;
+      if (!user) return { comoMestre: [], comoPlayer: [] };
+
+      const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
+      const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
+
+      const [snapMestre, snapMembro] = await Promise.all([getDocs(qMestre), getDocs(qMembro)]);
+
+      const comoMestre = [];
+      snapMestre.forEach((d) => comoMestre.push({ id: d.id, ...d.data() }));
+
+      const idsMestre = new Set(comoMestre.map((c) => c.id));
+      const comoPlayer = [];
+      snapMembro.forEach((d) => {
+        if (!idsMestre.has(d.id)) {
+          comoPlayer.push({ id: d.id, ...d.data() });
+        }
+      });
+
+      return { comoMestre, comoPlayer };
+    }
+
+    function observarMinhasCampanhas(callback, onError) {
+      const user = auth.currentUser;
+      if (!user) return () => {};
+
+      let docsMestre = null;
+      let docsMembro = null;
+
+      const emitir = () => {
+        if (!docsMestre || !docsMembro) return;
+        const comoMestre = docsMestre.map((d) => ({ id: d.id, ...d.data() }));
+        const idsMestre = new Set(comoMestre.map((c) => c.id));
+        const comoPlayer = docsMembro
+          .filter((d) => !idsMestre.has(d.id))
+          .map((d) => ({ id: d.id, ...d.data() }));
+        callback({ comoMestre, comoPlayer });
+      };
+
+      const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
+      const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
+
+      const un1 = onSnapshot(qMestre, (snap) => { docsMestre = snap.docs; emitir(); }, onError);
+      const un2 = onSnapshot(qMembro, (snap) => { docsMembro = snap.docs; emitir(); }, onError);
+      return () => { un1(); un2(); };
+    }
 
     const ROLES = [
       { id: "capitao", name: "Capitão", keySkill: "Liderança / Persuasão", attr: "pre", benefit: "Vontade que Arrasta: 1x/cena, gaste 1 PD para 1 aliado refazer 1d20 ou mover-se até você.", friction: "Assume decisões difíceis e é alvo prioritário de rivais e Marinha." },
@@ -1957,22 +2042,25 @@
     ];
 
     const RACES = [
-      { id: "humano", name: "Humano", bonusLabel: "+1 Atributo & +1 PD", passive: "Adaptação Pirata: +2 em uma perícia extra à escolha.", active: "Determinação Pura: 1x/combate, refaz teste falho sem gastar PD.", friction: "Sem atrito racial." },
-      { id: "homem-peixe", name: "Homem-Peixe / Sereiano", bonusLabel: "+1 FOR ou VIG", passive: "Filho dos Mares: respira na água, nado em dobro e vantagem submerso.", active: "Golpe das Profundezas: +1d6 de dano desarmado ou com água.", friction: "Preconceito severo em ilhas ligadas ao Governo Mundial." },
-      { id: "mink", name: "Mink", bonusLabel: "+1 AGI", passive: "Electro Natural: +1d4 de dano elétrico corpo a corpo (+1d6 p/ artes marciais).", active: "Forma Sulong (Lua Cheia): dobra bônus de FOR, VIG e AGI por 3 rodadas; depois SAB CD 15 ou Exausto.", friction: "Depende da lua visível no céu." },
-      { id: "tribo-ceu", name: "Tribo do Céu", bonusLabel: "+1 SAB ou INT", passive: "Afinidade Celestial: +2 com Dials/engenharia aérea e metade do dano de queda.", active: "Eco do Mantra: desperta Haki da Observação Nv.1 pela metade do custo (ou +2 Iniciativa).", friction: "Desconhecimento cultural do Mar Azul." },
-      { id: "membros-longos", name: "Braços-Longos / Pernas-Longas", bonusLabel: "+1 FOR ou AGI", passive: "Membros Estendidos: alcance corpo a corpo +1,5m e +2 em agarre ou acrobacia.", active: "Chicote de Articulações: 1x/turno, golpe comum pode empurrar ou derrubar.", friction: "Destaca-se facilmente em multidões." },
-      { id: "meio-gigante", name: "Meio-Gigante / Bucaneiro", bonusLabel: "+25 PV Iniciais", passive: "Corpo Colossal: vantagem p/ erguer/quebrar estruturas e resistir a empurrões.", active: "Impacto Titânico: 1x/combate, Golpe Comum atinge até 2 inimigos adjacentes.", friction: "Alvo grande (-1 CA à distância) e dobro de rações." },
-      { id: "ciborgue", name: "Ciborgue / Modificado", bonusLabel: "+2 CA Natural", passive: "Chassi Blindado: imune a venenos comuns e 1 compartimento oculto integrado.", active: "Descarga de Combustível: gasta 1 carga p/ +2d6 dano ou +3 CA por 1 turno.", friction: "Cura via reparo de Carpinteiro/Engenheiro (não medicina comum)." }
+      { id: "humano", name: "Humano", bonusText: "+1 PD Inicial & +2 em Perícia", bonusAttrs: {}, trait: "Determinação Adaptável: 1x/sessão, ganha +2 em qualquer teste de 1d20 após ver o dado e inicia com +1 PD máximo extra.", worldNote: "Versáteis e imprevisíveis, dominam a maioria dos mares e organizações." },
+      { id: "tritao", name: "Tritão / Sereiano", bonusText: "+2 FOR, +1 VIG", bonusAttrs: { for: 2, vig: 1 }, trait: "Filho dos Mares & Karatê Tritão: Respira debaixo d'água, deslocamento duplo nadando e ataques desarmados causam +1d6 de dano de onda de choque.", worldNote: "Força natural 10x superior à humana em terra e invencível no oceano (salvo usuários de Akuma no Mi)." },
+      { id: "mink", name: "Mink", bonusText: "+2 AGI, +1 SAB", bonusAttrs: { agi: 2, sab: 1 }, trait: "Electro & Forma Sulong: Golpes adicionam +1d6 de dano elétrico. Sob lua cheia, ativa Sulong (+2 AGI, +2 FOR e +1d8 de dano; ao fim da cena sofre exaustão).", worldNote: "Guerreiros natos de Zou com forte senso de lealdade e irmandade." },
+      { id: "skypiean", name: "Povo do Céu (Skypiean / Shandia)", bonusText: "+2 SAB, +1 AGI", bonusAttrs: { sab: 2, agi: 1 }, trait: "Mantra Natural & Uso de Dials: +2 em Percepção, começa com 1 Dial funcional e reduz em 1 o custo de melhoria para Haki da Observação.", worldNote: "Habituados às altitudes das Ilhas do Céu e à leitura de intenções." },
+      { id: "gigante", name: "Gigante (Elbaf)", bonusText: "+3 FOR, +2 VIG, -1 AGI", bonusAttrs: { for: 3, vig: 2, agi: -1 }, trait: "Colosso de Elbaf: +25 PV máximos extras, alcance corpo a corpo estendido (4,5m) e ataques pesados causam +1d8 de dano extra.", worldNote: "Temidos em todos os mares pelo porte colossal e honra guerreira." },
+      { id: "ciborgue_raca", name: "Ciborgue Modificado", bonusText: "+2 INT, +1 VIG", bonusAttrs: { int: 2, vig: 1 }, trait: "Chassi Reforçado: Reduz em 3 todo dano físico comum recebido e possui compartimento oculto no corpo para 2 armas/ferramentas.", worldNote: "Corpo aprimorado por engenharia naval ou tecnologia científica." },
+      { id: "bracos_longos", name: "Tribo dos Braços / Pernas Longas", bonusText: "+2 AGI, +1 FOR", bonusAttrs: { agi: 2, for: 1 }, trait: "Alcance Estendido: +1,5m de alcance corpo a corpo, +2 em Atletismo/Acrobacia e vantagem para desarmar ou agarrar alvos.", worldNote: "Articulação dupla ou membros alongados que geram chicotadas devastadoras." },
+      { id: "lunaria", name: "Lunaria / Linhagem Extinta", bonusText: "+2 VIG, +1 PRE", bonusAttrs: { vig: 2, pre: 1 }, trait: "Chama das Costas: Enquanto a chama está acesa, ganha +3 na CA e reduz dano em 5; pode apagar a chama para ganhar +2 AGI e dobrar deslocamento.", worldNote: "Raríssimos sobreviventes da Red Line caçados pelo Governo Mundial." }
     ];
 
-    const LINEAGES = [
-      { id: "filho-do-mar", name: "Filho do Mar (Sem Linhagem)", benefitLabel: "+1 Ponto Livre", ability: "Forjado na Prática: começa com 1 Técnica Assinatura extra.", risk: "Sem peso político inicial; constrói seu nome do zero." },
-      { id: "vontade-d", name: 'Vontade dos "D."', benefitLabel: "+1 PD Máximo", ability: "Sorriso Diante da Morte: ao gastar 1 PD p/ evitar 0 PV, volta com 20 PV e vantagem.", risk: "Alvo prioritário de Gorosei, CP0 e Almirantes se o nome for revelado." },
-      { id: "nobre", name: "Nobre / Ex-Tenryuubito", benefitLabel: "+2 PRE & +2M ฿", ability: "Autoridade & Contatos: conhece leis secretas e acessa áreas restritas.", risk: "Desertores podem ser caçados por assassinos da CP0." },
-      { id: "ferreiros", name: "Clã de Ferreiros / Artesãos", benefitLabel: "+2 Forja / Reparo", ability: "Alma da Lâmina: começa com arma reforçada (+1) ou leitura de Poneglyphs (c/ Mestre).", risk: "Visado por colecionadores ou agentes atrás de segredos proibidos." },
-      { id: "submundo", name: "Família do Submundo", benefitLabel: "+2 Intimidação / Furtividade", ability: "Mercado Negro: acha informantes e itens ilegais na metade do tempo.", risk: "Dívidas antigas ou rivais de sindicatos criminosos." },
-      { id: "marinha-rev", name: "Linhagem Marinha / Revolucionário", benefitLabel: "+2 Tática / Investigação", ability: "Código de Campo: conhece protocolos, patrulhas e sinais secretos.", risk: "Encarado como traidor ou infiltrado conforme a situação." }
+    const FAMILIES = [
+      { id: "nenhuma", name: "Sem Clã / Origem Comum", tag: "Livre de Amarras", gift: "Espírito Livre: Começa com +200.000 Berries extras e +2 em uma perícia à sua escolha.", burden: "Precisa construir seu próprio nome e reputação do zero nos mares." },
+      { id: "vontade_d", name: "Vontade dos D.", tag: "Inimigos Naturais dos Deuses", gift: "Sorriso Diante da Morte: 1x/sessão, ao cair a 0 PV, permanece consciente com 15 PV sem gastar PD e ganha +2 no próximo ataque.", burden: "Atrai o olhar direto dos Gorosei, Almirantes e grandes reviravoltas do destino." },
+      { id: "vinsmoke", name: "Família Vinsmoke (Germa 66)", tag: "Exoesqueleto Científico", gift: "Fator de Linhagem: Ganha +2 CA natural (exoesqueleto), regenera +10 PV ao gastar PD e tem acesso a um Raid Suit básico.", burden: "Rivalidades políticas no North Blue e expectativa de frieza militar." },
+      { id: "charlotte", name: "Família Charlotte (Totto Land)", tag: "Dinastia de Big Mom", gift: "Rede de Informações & Homies: +2 em Intimidação ou Liderança e começa com 1 pequeno Homie auxiliar não-combatente.", burden: "Cobranças familiares constantes e inimigos jurados de Totto Land." },
+      { id: "donquixote", name: "Família Donquixote", tag: "Sangue Nobre Caído", gift: "Autoridade & Frieza: +2 em Persuasão/Enganação e conhece protocolos secretos da Marinha e do Submundo.", burden: "Alvo de vingança tanto de antigos escravos quanto de Tenryuubitos." },
+      { id: "kozuki", name: "Clã Kozuki (Wano)", tag: "Mestres Cantores & Samurais", gift: "Arte Ryuo & Poneglyphs: +2 em História/Poneglyphs ou Espadachim e reduz em 1 ponto o custo para aprender Haki do Armamento.", burden: "Juramento de honra inquebrável e perseguição por agentes do Governo." },
+      { id: "figarland", name: "Linhagem Figarland / Nobreza Mundial", tag: "Sangue de Mary Geoise", gift: "Presença Soberana: +2 em Presença para comandos/intimidação e facilidade para despertar Haki do Rei.", burden: "Se sua origem vier à tona, desperta atenção imediata dos Cavaleiros Sagrados." },
+      { id: "nefertari", name: "Casa Nefertari (Alabasta)", tag: "Guardiões do Deserto", gift: "Coração do Reino: Aliados próximos ganham +2 em testes contra medo/exaustão e +2 em Diplomacia/Sobrevivência.", burden: "Responsabilidade sobre segredos antigos ligados às Armas Ancestrais." }
     ];
 
     const SKILLS = [
@@ -1990,38 +2078,17 @@
       { id: "lideranca", label: "Liderança / Persuasão (PRE)", attr: "pre" }
     ];
 
-    const MONSTER_PRESETS = [
-      { name: "Marinheiro Recruta", init: 10, hp: 35, ca: 11, side: "enemy", attack: "Sabre da Marinha (1d8+0) • Recompensa: 0 ฿" },
-      { name: "Oficial / Capitão da Marinha", init: 13, hp: 65, ca: 14, side: "enemy", attack: "Golpe de Justiça (1d12+2) • Recompensa: 15M ฿" },
-      { name: "Caçador de Recompensas", init: 15, hp: 55, ca: 14, side: "enemy", attack: "Rifle / Lâmina (1d8+3) • Recompensa: 10M ฿" },
-      { name: "Chefe Pirata Local", init: 14, hp: 90, ca: 15, side: "enemy", attack: "Golpe Pesado (1d12+3) • Recompensa: 35M ฿" },
-      { name: "Rei dos Mares / Fera", init: 9, hp: 130, ca: 13, side: "enemy", attack: "Mordida / Cauda (2d10+4) • Recompensa: 50M ฿" }
-    ];
-
-    const COMBAT_CONDITIONS = [
-      "Normal",
-      "Sangrando",
-      "Desequilibrado (-2 CA)",
-      "Nocauteado",
-      "Submerso",
-      "Exausto"
-    ];
-
-    function gerarFichaId() {
-      return "ficha_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
-    }
-
     const DEFAULT_CHAR = () => ({
-      id: gerarFichaId(),
-      campaignCode: localStorage.getItem("campanhaAtivaId") || "",
+      id: "char_" + Math.random().toString(36).slice(2, 9),
+      campaignCode: localStorage.getItem("campanhaAtivaId") || "GRANDLINE-01",
       name: "Monkey D. Lucas",
       epithet: "Chapéu de Palha",
       crew: "Piratas do Sol Nascente",
       bounty: 30000000,
+      raceId: "humano",
+      familyId: "vontade_d",
       roleId: "capitao",
       styleId: "akuma",
-      raceId: "humano",
-      lineageId: "filho-do-mar",
       dream: "Encontrar o All Blue / Tornar-se o Rei dos Piratas",
       attrs: { for: 2, vig: 2, agi: 3, int: 1, sab: 0, pre: 1 },
       currentHp: 70,
@@ -2055,24 +2122,21 @@
       upgrades: "Reforço de Casco (+25 PC), Velas Aperfeiçoadas (+1 Velas)"
     });
 
-    const DEFAULT_COMBAT = () => ({
-      round: 1,
-      activeId: null,
-      participants: []
-    });
-
     let charData = DEFAULT_CHAR();
     let shipData = DEFAULT_SHIP();
-    let combatState = DEFAULT_COMBAT();
     let rollLogs = [];
     let currentUser = null;
     let isGmUnlocked = false;
     let gmPasscode = localStorage.getItem("op_rpg_gm_pass") || "GRANDLINE";
     let editingTarget = null;
-    const subs = createSubscriptionManager();
-    let playerSheetsCache = [];
-    let backupSnapshotsCache = [];
-    let pendingImportMode = "campaign";
+    let unsubscribeRoster = null;
+    let unsubFicha = null;
+    let unsubNavio = null;
+    let unsubCampanhas = null;
+    let bibliotecaFichas = [];
+    let trocandoFicha = false;
+    let timerAutosaveMestre = null;
+    let ultimoSalvoMestre = "";
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -2104,32 +2168,26 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
+    function traduzirErroFirestore(err) {
+      const code = err?.code || "";
+      const msg = err?.message || "";
+      if (code === "permission-denied") {
+        return "Sem permissão no Firestore. Confira se as regras mais recentes foram publicadas no banco \"oprpg\" (Firebase > Firestore > Regras).";
+      }
+      if (code === "not-found" || /database .* does not exist/i.test(msg)) {
+        return "O banco do Firestore não foi encontrado. Confira se o banco \"oprpg\" existe no Firebase.";
+      }
+      if (code === "unavailable") return "O Firestore está indisponível agora. Confira sua conexão e tente de novo.";
+      if (code === "unauthenticated") return "Você saiu da conta. Entre de novo e tente outra vez.";
+      return msg || "Erro inesperado.";
+    }
+
     function getCampanhaAtivaId() {
       return (
         localStorage.getItem("campanhaAtivaId") ||
         document.getElementById("campaignCodeInput")?.value.trim() ||
         ""
       );
-    }
-
-    function chaveUltimaCampanha(uid) {
-      return "op_rpg_ultima_campanha_" + uid;
-    }
-
-    function guardarCampanhaAtiva(uid, id, nome, papel) {
-      localStorage.setItem("campanhaAtivaId", id);
-      localStorage.setItem("campanhaAtivaNome", nome);
-      localStorage.setItem("papelAtivo", papel);
-      if (uid) {
-        localStorage.setItem(chaveUltimaCampanha(uid), JSON.stringify({ id, nome, papel }));
-      }
-    }
-
-    function limparCampanhaAtiva() {
-      localStorage.removeItem("campanhaAtivaId");
-      localStorage.removeItem("campanhaAtivaNome");
-      localStorage.removeItem("papelAtivo");
-      isGmUnlocked = false;
     }
 
     function switchTab(tab) {
@@ -2151,10 +2209,8 @@
       if (tab === "gm" && isGmUnlocked) {
         assinarRosterTempoReal();
         reloadCampaignRoster();
-        reloadBackupSnapshots();
+        renderBestiary();
         renderCombatTracker();
-      } else if (tab === "sheet" && currentUser && !editingTarget) {
-        reloadPlayerSheetsList();
       }
     }
 
@@ -2163,10 +2219,10 @@
     });
 
     function initSelectors() {
+      document.getElementById("charRace").innerHTML = RACES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+      document.getElementById("charFamily").innerHTML = FAMILIES.map((f) => `<option value="${f.id}">${f.name}</option>`).join("");
       document.getElementById("charRole").innerHTML = ROLES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
       document.getElementById("charStyle").innerHTML = STYLES.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
-      document.getElementById("charRace").innerHTML = RACES.map((rc) => `<option value="${rc.id}">${rc.name}</option>`).join("");
-      document.getElementById("charLineage").innerHTML = LINEAGES.map((ln) => `<option value="${ln.id}">${ln.name}</option>`).join("");
       document.getElementById("rollAttrSelect").innerHTML = `
         <option value="for">Força</option>
         <option value="vig">Vigor</option>
@@ -2205,257 +2261,41 @@
         </div>
       `).join("");
 
-      document.getElementById("racesCompendium").innerHTML = RACES.map((rc) => `
-        <div class="compendium-card" id="comp_race_${rc.id}">
+      document.getElementById("racesCompendium").innerHTML = RACES.map((r) => `
+        <div class="compendium-card" id="comp_race_${r.id}">
           <div>
-            <h3>${rc.name} <span class="pill gold">${rc.bonusLabel}</span></h3>
-            <p class="muted mt-2"><strong>Passiva:</strong> ${rc.passive}</p>
-            <p class="muted mt-2"><strong>Ativa:</strong> ${rc.active}</p>
-            <p class="muted mt-2" style="font-size:0.8rem;"><strong>Atrito:</strong> ${rc.friction}</p>
+            <h3>${r.name} <span class="pill gold">${r.bonusText}</span></h3>
+            <p class="muted mt-2">${r.trait}</p>
+            <p class="muted mt-2" style="font-size:0.8rem;"><strong>No Mundo:</strong> ${r.worldNote}</p>
           </div>
-          <button class="btn sm secondary" onclick="applyRaceFromCompendium('${rc.id}')">Aplicar na Ficha</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn sm secondary" onclick="applyRaceFromCompendium('${r.id}', false)">Aplicar Raça</button>
+            ${Object.keys(r.bonusAttrs).length ? `<button class="btn sm" onclick="applyRaceFromCompendium('${r.id}', true)">Aplicar Raça + Bônus</button>` : ""}
+          </div>
         </div>
       `).join("");
 
-      document.getElementById("lineagesCompendium").innerHTML = LINEAGES.map((ln) => `
-        <div class="compendium-card" id="comp_lineage_${ln.id}">
+      document.getElementById("familiesCompendium").innerHTML = FAMILIES.map((f) => `
+        <div class="compendium-card" id="comp_family_${f.id}">
           <div>
-            <h3>${ln.name} <span class="pill">${ln.benefitLabel}</span></h3>
-            <p class="muted mt-2"><strong>Habilidade:</strong> ${ln.ability}</p>
-            <p class="muted mt-2" style="font-size:0.8rem;"><strong>Risco:</strong> ${ln.risk}</p>
+            <h3>${f.name} <span class="pill purple">${f.tag}</span></h3>
+            <p class="muted mt-2">${f.gift}</p>
+            <p class="muted mt-2" style="font-size:0.8rem;"><strong>Fardo:</strong> ${f.burden}</p>
           </div>
-          <button class="btn sm secondary" onclick="applyLineageFromCompendium('${ln.id}')">Aplicar na Ficha</button>
-        </div>
-      `).join("");
-
-      document.getElementById("monsterPresetsList").innerHTML = MONSTER_PRESETS.map((m, idx) => `
-        <div class="monster-preset-card">
-          <div>
-            <div><strong>${escapeHtml(m.name)}</strong> <span class="pill">PV ${m.hp} • CA ${m.ca} • Inic. ${fmtNum(m.init)}</span></div>
-            <div class="muted" style="font-size:0.78rem;">${escapeHtml(m.attack)}</div>
-          </div>
-          <button type="button" class="btn sm secondary" onclick="addPresetEnemy(${idx})">+ Inserir</button>
+          <button class="btn sm secondary" onclick="applyFamilyFromCompendium('${f.id}')">Aplicar Linhagem</button>
         </div>
       `).join("");
     }
-
-    // --- RASTREADOR DE INICIATIVA & TURNOS ---
-    function saveCombatLocal() {
-      localStorage.setItem("op_rpg_combat_local", JSON.stringify(combatState));
-    }
-
-    function renderCombatTracker() {
-      const listEl = document.getElementById("combatTrackerList");
-      const badgeEl = document.getElementById("combatRoundBadge");
-      if (!listEl || !badgeEl) return;
-
-      const list = combatState.participants || [];
-      badgeEl.textContent = list.length
-        ? `Rodada ${combatState.round || 1} • ${list.length} combatente(s)`
-        : `Rodada ${combatState.round || 1} • Sem Combate`;
-
-      if (!list.length) {
-        listEl.innerHTML = `<p class="muted" style="font-size:0.84rem;">Nenhum combatente na iniciativa. Puxe o bando ou adicione inimigos pelo formulário/bestiário.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = list.map((c) => {
-        const isTurn = c.id === combatState.activeId;
-        const hpPct = Math.max(0, Math.min(100, (safeNum(c.hp) / Math.max(1, safeNum(c.maxHp, 1))) * 100));
-        const condOptions = COMBAT_CONDITIONS.map(
-          (cond) => `<option value="${escapeHtml(cond)}" ${c.condition === cond ? "selected" : ""}>${escapeHtml(cond)}</option>`
-        ).join("");
-
-        return `
-          <div class="combatant-row ${isTurn ? "active-turn" : ""}">
-            <div style="flex:1; min-width:210px;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="pill gold mono">INIC ${safeNum(c.init)}</span>
-                <strong>${escapeHtml(c.name)}</strong>
-                <span class="pill ${c.side === "enemy" ? "crimson" : ""}">${c.side === "enemy" ? "Inimigo" : "Aliado"}</span>
-                ${isTurn ? `<span class="pill gold">TURNO ATUAL</span>` : ""}
-              </div>
-              <div class="muted" style="font-size:0.78rem; margin-top:4px;">
-                CA <strong>${safeNum(c.ca)}</strong> • PV <strong class="mono">${safeNum(c.hp)}/${safeNum(c.maxHp)}</strong>
-                ${c.attack ? ` • ${escapeHtml(c.attack)}` : ""}
-              </div>
-              <div class="progress-bar" style="height:6px;"><div class="progress-fill" style="width:${hpPct}%"></div></div>
-            </div>
-
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn sm secondary" onclick="adjustCombatHp('${escapeHtml(c.id)}', -10)">-10</button>
-              <button type="button" class="btn sm secondary" onclick="adjustCombatHp('${escapeHtml(c.id)}', 10)">+10</button>
-              <select style="width:auto; padding:5px 8px; font-size:0.78rem;" onchange="updateCombatCondition('${escapeHtml(c.id)}', this.value)">
-                ${condOptions}
-              </select>
-              <button type="button" class="btn sm danger" onclick="removeCombatant('${escapeHtml(c.id)}')">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.addEnemyToCombat = () => {
-      const name = document.getElementById("combatEnemyName").value.trim() || "Inimigo";
-      const init = safeNum(document.getElementById("combatEnemyInit").value, 10);
-      const maxHp = Math.max(1, safeNum(document.getElementById("combatEnemyHp").value, 40));
-      const ca = Math.max(1, safeNum(document.getElementById("combatEnemyCa").value, 12));
-      const attack = document.getElementById("combatEnemyAttack").value.trim();
-
-      const item = {
-        id: "cmb_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
-        name,
-        init,
-        hp: maxHp,
-        maxHp,
-        ca,
-        side: "enemy",
-        condition: "Normal",
-        attack
-      };
-
-      combatState.participants.push(item);
-      if (!combatState.activeId) combatState.activeId = item.id;
-      document.getElementById("combatEnemyName").value = "";
-      document.getElementById("combatEnemyAttack").value = "";
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast(`${name} entrou na iniciativa!`);
-    };
-
-    window.addPresetEnemy = (idx) => {
-      const preset = MONSTER_PRESETS[idx];
-      if (!preset) return;
-      const item = {
-        id: "cmb_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
-        name: preset.name,
-        init: preset.init,
-        hp: preset.hp,
-        maxHp: preset.hp,
-        ca: preset.ca,
-        side: preset.side,
-        condition: "Normal",
-        attack: preset.attack
-      };
-      combatState.participants.push(item);
-      if (!combatState.activeId) combatState.activeId = item.id;
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast(`${preset.name} adicionado ao combate!`);
-    };
-
-    window.pullPartyToCombat = () => {
-      const roster = window._gmRosterCache && window._gmRosterCache.length
-        ? window._gmRosterCache
-        : [{ ...charData, id: charData.id || "local" }];
-
-      let added = 0;
-      roster.forEach((p) => {
-        const agi = safeNum(p.attrs?.agi);
-        const obsBonus = safeNum(p.haki?.obs) >= 1 ? 2 : 0;
-        const d20 = Math.floor(Math.random() * 20) + 1;
-        const init = d20 + agi + obsBonus;
-        const maxHp = 50 + (safeNum(p.attrs?.vig) * 10);
-        const hp = safeNum(p.currentHp, maxHp);
-        const ca = 10 + agi;
-        const playerName = p.name || "Pirata";
-
-        const existingIdx = combatState.participants.findIndex((x) => x.name === playerName && x.side === "ally");
-        const entry = {
-          id: existingIdx >= 0 ? combatState.participants[existingIdx].id : ("ally_" + (p.playerId || p.id || Math.random().toString(36).slice(2, 6))),
-          name: playerName,
-          init,
-          hp,
-          maxHp,
-          ca,
-          side: "ally",
-          condition: "Normal",
-          attack: `1d20${fmtMod(agi)} • PD ${safeNum(p.currentPd, 1)}`
-        };
-
-        if (existingIdx >= 0) combatState.participants[existingIdx] = entry;
-        else combatState.participants.push(entry);
-        added += 1;
-      });
-
-      combatState.participants.sort((a, b) => safeNum(b.init) - safeNum(a.init));
-      if (!combatState.activeId && combatState.participants.length) {
-        combatState.activeId = combatState.participants[0].id;
-      }
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast(`${added} combatente(s) do bando puxados para a iniciativa!`);
-    };
-
-    window.sortCombatByInit = () => {
-      combatState.participants.sort((a, b) => safeNum(b.init) - safeNum(a.init));
-      if (!combatState.activeId && combatState.participants.length) {
-        combatState.activeId = combatState.participants[0].id;
-      }
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast("Iniciativa ordenada do maior para o menor!");
-    };
-
-    window.nextCombatTurn = () => {
-      const list = combatState.participants || [];
-      if (!list.length) return;
-      const idx = list.findIndex((x) => x.id === combatState.activeId);
-      const nextIdx = (idx + 1) % list.length;
-      if (nextIdx === 0) {
-        combatState.round = (combatState.round || 1) + 1;
-      }
-      combatState.activeId = list[nextIdx].id;
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast(`Turno de ${list[nextIdx].name} (Rodada ${combatState.round})`);
-    };
-
-    window.adjustCombatHp = (id, delta) => {
-      const target = combatState.participants.find((x) => x.id === id);
-      if (!target) return;
-      target.hp = Math.max(0, Math.min(safeNum(target.maxHp, 999), safeNum(target.hp) + delta));
-      if (target.hp === 0 && target.condition === "Normal") {
-        target.condition = "Nocauteado";
-      }
-      saveCombatLocal();
-      renderCombatTracker();
-    };
-
-    window.updateCombatCondition = (id, condition) => {
-      const target = combatState.participants.find((x) => x.id === id);
-      if (!target) return;
-      target.condition = condition;
-      saveCombatLocal();
-      renderCombatTracker();
-    };
-
-    window.removeCombatant = (id) => {
-      combatState.participants = combatState.participants.filter((x) => x.id !== id);
-      if (combatState.activeId === id) {
-        combatState.activeId = combatState.participants[0]?.id || null;
-      }
-      saveCombatLocal();
-      renderCombatTracker();
-    };
-
-    window.clearCombatTracker = () => {
-      combatState = DEFAULT_COMBAT();
-      saveCombatLocal();
-      renderCombatTracker();
-      showToast("Rastreador de combate limpo.");
-    };
 
     function readFormToChar() {
-      if (!charData.id) charData.id = gerarFichaId();
       charData.name = document.getElementById("charName").value.trim() || "Pirata Sem Nome";
       charData.epithet = document.getElementById("charEpithet").value.trim();
       charData.crew = document.getElementById("charCrew").value.trim();
       charData.bounty = Math.max(0, Number(document.getElementById("charBounty").value) || 0);
+      charData.raceId = document.getElementById("charRace").value;
+      charData.familyId = document.getElementById("charFamily").value;
       charData.roleId = document.getElementById("charRole").value;
       charData.styleId = document.getElementById("charStyle").value;
-      charData.raceId = document.getElementById("charRace").value;
-      charData.lineageId = document.getElementById("charLineage").value;
       charData.dream = document.getElementById("charDream").value.trim();
 
       const clampAttr = (id) => Math.max(-1, Math.min(5, Number(document.getElementById(id).value) || 0));
@@ -2494,10 +2334,10 @@
       document.getElementById("charEpithet").value = charData.epithet || "";
       document.getElementById("charCrew").value = charData.crew || "";
       document.getElementById("charBounty").value = charData.bounty ?? 0;
+      document.getElementById("charRace").value = charData.raceId || "humano";
+      document.getElementById("charFamily").value = charData.familyId || "nenhuma";
       document.getElementById("charRole").value = charData.roleId || "capitao";
       document.getElementById("charStyle").value = charData.styleId || "akuma";
-      document.getElementById("charRace").value = charData.raceId || "humano";
-      document.getElementById("charLineage").value = charData.lineageId || "filho-do-mar";
       document.getElementById("charDream").value = charData.dream || "";
 
       for (const k of ["for", "vig", "agi", "int", "sab", "pre"]) {
@@ -2586,11 +2426,52 @@
       syncAll();
     };
 
+    function getBountyTierLabel(bounty) {
+      const b = Number(bounty || 0);
+      if (b >= 1000000000) return "Imperador / Lenda (1B+)";
+      if (b >= 300000000) return "Comandante (300M–999M)";
+      if (b >= 100000000) return "Pirata Notório (100M–299M)";
+      if (b >= 30000000) return "Supernova (30M–99M)";
+      if (b >= 1000000) return "Novato dos Blues (1M–29M)";
+      return "Desconhecido (0 ฿)";
+    }
+
+    function calcBountyPreview() {
+      const base = Number(document.getElementById("bountyBaseSel")?.value || 0);
+      const boss = Number(document.getElementById("bountyBossSel")?.value || 0);
+      const crime = Number(document.getElementById("bountyCrimeSel")?.value || 0);
+      const mult = Number(document.getElementById("bountyVisSel")?.value ?? 1);
+      const gain = Math.round((base + boss + crime) * mult);
+      const nextTotal = (Number(charData?.bounty) || 0) + gain;
+
+      const gainEl = document.getElementById("bountyGainPreview");
+      const totEl = document.getElementById("bountyNewTotalPreview");
+      const badgeEl = document.getElementById("bountyRankBadge");
+      if (gainEl) gainEl.textContent = `+${fmtNum(gain)} ฿`;
+      if (totEl) totEl.textContent = `${fmtNum(nextTotal)} ฿`;
+      if (badgeEl) badgeEl.textContent = `Faixa: ${getBountyTierLabel(charData?.bounty || 0)}`;
+      window._lastBountyGain = gain;
+    }
+
+    window.calcBountyPreview = calcBountyPreview;
+
+    window.applyBountyPreviewToSheet = () => {
+      const gain = Number(window._lastBountyGain || 0);
+      charData.bounty = (Number(charData.bounty) || 0) + gain;
+      document.getElementById("charBounty").value = charData.bounty;
+      syncAll();
+      showToast(`Recompensa atualizada para ฿ ${fmtNum(charData.bounty)}!`);
+    };
+
     function syncAll() {
       readFormToChar();
 
-      const maxHp = 50 + (charData.attrs.vig * 10);
-      const maxPd = Math.max(1, 2 + (charData.attrs.pre * 2));
+      const race = RACES.find((r) => r.id === charData.raceId) || RACES[0];
+      const family = FAMILIES.find((f) => f.id === charData.familyId) || FAMILIES[0];
+      const raceHpBonus = race.id === "gigante" ? 25 : 0;
+      const racePdBonus = race.id === "humano" ? 1 : 0;
+      const maxHp = 50 + (charData.attrs.vig * 10) + raceHpBonus;
+      const maxPd = Math.max(1, 2 + (charData.attrs.pre * 2) + racePdBonus);
       const ca = 10 + charData.attrs.agi;
       const obsBonus = charData.haki.obs >= 1 ? 2 : 0;
       const initVal = charData.attrs.agi + obsBonus;
@@ -2600,32 +2481,29 @@
       document.getElementById("statCa").textContent = ca;
       document.getElementById("statInit").textContent = fmtMod(initVal);
 
+      document.getElementById("hpFormulaText").textContent = raceHpBonus
+        ? `50 + (VIG × 10) + ${raceHpBonus} Raça`
+        : "50 + (VIG × 10)";
+      document.getElementById("pdFormulaText").textContent = racePdBonus
+        ? `2 + (PRE × 2) + ${racePdBonus} Raça • mín. 1`
+        : "2 + (PRE × 2) • mín. 1";
+
       const vals = Object.values(charData.attrs).map(Number).sort((a, b) => b - a);
-      const target = [1, 0, 0, 0, 0, -1];
+      const target = [3, 2, 1, 1, 0, -1];
       const exactMatch = vals.every((v, i) => v === target[i]);
       const attrBadge = document.getElementById("attrDistStatus");
       attrBadge.textContent = exactMatch
-        ? "Padrão Inicial Válido (+1, 0, 0, 0, 0, -1)"
-        : `Atual: ${vals.map(fmtMod).join(", ")} (Padrão: +1, 0, 0, 0, 0, -1)`;
-      attrBadge.className = exactMatch ? "pill" : "pill gold";
+        ? "Padrão Inicial Válido (+3, +2, +1, +1, 0, -1)"
+        : `Atual: ${vals.map(fmtMod).join(", ")} (Padrão: +3, +2, +1, +1, 0, -1)`;
+      attrBadge.className = exactMatch ? "pill emerald" : "pill gold";
 
       const role = ROLES.find((r) => r.id === charData.roleId) || ROLES[0];
       const style = STYLES.find((s) => s.id === charData.styleId) || STYLES[0];
-      const race = RACES.find((rc) => rc.id === charData.raceId) || RACES[0];
-      const lineage = LINEAGES.find((ln) => ln.id === charData.lineageId) || LINEAGES[0];
 
-      document.getElementById("raceBonusBadge").textContent = `${race.name} • ${race.bonusLabel}`;
-      document.getElementById("lineageBonusBadge").textContent = `${lineage.name} • ${lineage.benefitLabel}`;
-      document.getElementById("raceSummaryText").textContent = `Raça: ${race.passive} ${race.active}`;
-      document.getElementById("lineageSummaryText").textContent = `Origem: ${lineage.ability} (Risco: ${lineage.risk})`;
-
-      RACES.forEach((rc) => {
-        document.getElementById("comp_race_" + rc.id)?.classList.toggle("selected", rc.id === race.id);
-      });
-      LINEAGES.forEach((ln) => {
-        document.getElementById("comp_lineage_" + ln.id)?.classList.toggle("selected", ln.id === lineage.id);
-      });
-      calcPostArcBounty();
+      document.getElementById("raceBonusBadge").textContent = `Raça: ${race.name} (${race.bonusText})`;
+      document.getElementById("familyBonusBadge").textContent = `Família: ${family.name}`;
+      document.getElementById("raceTraitText").textContent = race.trait;
+      document.getElementById("familyTraitText").textContent = `${family.gift} | Fardo: ${family.burden}`;
 
       document.getElementById("roleKeySkillLabel").textContent = `Perícia Chave: +2 em ${role.keySkill}`;
       document.getElementById("roleBenefitText").textContent = role.benefit;
@@ -2634,6 +2512,12 @@
       document.getElementById("styleMechanicLabel").textContent = `${style.name} (${style.attrs})`;
       document.getElementById("styleMechanicText").textContent = style.mechanic;
 
+      RACES.forEach((r) => {
+        document.getElementById("comp_race_" + r.id)?.classList.toggle("selected", r.id === race.id);
+      });
+      FAMILIES.forEach((f) => {
+        document.getElementById("comp_family_" + f.id)?.classList.toggle("selected", f.id === family.id);
+      });
       ROLES.forEach((r) => {
         document.getElementById("comp_role_" + r.id)?.classList.toggle("selected", r.id === role.id);
       });
@@ -2660,7 +2544,10 @@
       document.getElementById("posterCrew").textContent = charData.crew || "Tripulação Independente";
       document.getElementById("posterBounty").textContent = fmtNum(charData.bounty);
 
+      calcBountyPreview();
       localStorage.setItem("op_rpg_char_local", JSON.stringify(charData));
+      atualizarRotuloFichaAtual();
+      if (editingTarget) agendarAutosaveMestre();
     }
 
     window.syncAll = syncAll;
@@ -2696,6 +2583,34 @@
       syncAll();
     };
 
+    window.onRaceChange = () => syncAll();
+    window.onFamilyChange = () => syncAll();
+
+    window.applyRaceFromCompendium = (id, applyBonus = false) => {
+      document.getElementById("charRace").value = id;
+      const race = RACES.find((r) => r.id === id);
+      if (applyBonus && race && race.bonusAttrs) {
+        for (const [k, delta] of Object.entries(race.bonusAttrs)) {
+          const inp = document.getElementById("attr_" + k);
+          if (inp) {
+            const cur = Number(inp.value) || 0;
+            inp.value = Math.max(-1, Math.min(5, cur + delta));
+          }
+        }
+      }
+      onRaceChange();
+      switchTab("sheet");
+      showToast(applyBonus ? `Raça ${race?.name} e bônus aplicados!` : `Raça ${race?.name} aplicada na ficha!`);
+    };
+
+    window.applyFamilyFromCompendium = (id) => {
+      document.getElementById("charFamily").value = id;
+      const fam = FAMILIES.find((f) => f.id === id);
+      onFamilyChange();
+      switchTab("sheet");
+      showToast(`Linhagem ${fam?.name} aplicada na ficha!`);
+    };
+
     window.applyRoleFromCompendium = (id) => {
       document.getElementById("charRole").value = id;
       onRoleChange();
@@ -2710,60 +2625,6 @@
       showToast("Estilo aplicado na ficha!");
     };
 
-    window.onRaceChange = () => {
-      syncAll();
-    };
-
-    window.onLineageChange = () => {
-      syncAll();
-    };
-
-    window.applyRaceFromCompendium = (id) => {
-      document.getElementById("charRace").value = id;
-      syncAll();
-      switchTab("sheet");
-      showToast("Raça aplicada na ficha!");
-    };
-
-    window.applyLineageFromCompendium = (id) => {
-      document.getElementById("charLineage").value = id;
-      syncAll();
-      switchTab("sheet");
-      showToast("Origem/Linhagem aplicada na ficha!");
-    };
-
-    let lastCalculatedPostArcBounty = 0;
-
-    function calcPostArcBounty() {
-      const base = Number(document.getElementById("bountyBaseCheck")?.value || 0);
-      const boss = Number(document.getElementById("bountyBossSelect")?.value || 0);
-      const crime = Number(document.getElementById("bountyCrimeSelect")?.value || 0);
-      const mult = Number(document.getElementById("bountyWitnessSelect")?.value ?? 1);
-      const isCap = Boolean(document.getElementById("bountyCaptainBonus")?.checked);
-
-      let gain = (base + boss + crime) * mult;
-      if (isCap) gain = Math.round(gain * 1.2);
-      gain = Math.round(gain);
-      lastCalculatedPostArcBounty = gain;
-
-      const currentB = Number(charData?.bounty || 0);
-      const gainEl = document.getElementById("postArcGainText");
-      const totalEl = document.getElementById("postArcNewTotalText");
-      if (gainEl) gainEl.textContent = `+${fmtNum(gain)} ฿`;
-      if (totalEl) totalEl.textContent = `Nova Recompensa Estimada: ${fmtNum(currentB + gain)} ฿`;
-    }
-
-    window.calcPostArcBounty = calcPostArcBounty;
-
-    window.applyPostArcBountyToSheet = () => {
-      readFormToChar();
-      charData.bounty = (Number(charData.bounty) || 0) + lastCalculatedPostArcBounty;
-      document.getElementById("charBounty").value = charData.bounty;
-      syncAll();
-      switchTab("sheet");
-      showToast(`Recompensa atualizada para ฿ ${fmtNum(charData.bounty)}!`);
-    };
-
     window.quickBoostHaki = (type) => {
       const map = { obs: "hakiObs", arm: "hakiArm", king: "hakiKing" };
       const sel = document.getElementById(map[type]);
@@ -2773,182 +2634,129 @@
       showToast(`Haki atualizado para Nível ${next}!`);
     };
 
-    // --- MENU DE FICHAS DO PLAYER ---
-    function renderPlayerSheetsMenu() {
-      const selectEl = document.getElementById("playerSheetsSelect");
-      const cardsEl = document.getElementById("playerSheetsCardsList");
-      const badgeEl = document.getElementById("playerSheetsCountBadge");
+    window.exportCharacterJson = () => {
+      readFormToChar();
+      const blob = new Blob([JSON.stringify(charData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (charData.name || "pirata").toLowerCase().replace(/[^a-z0-9]+/gi, "_");
+      a.href = url;
+      a.download = `ficha_${safeName}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Ficha exportada em JSON!");
+    };
 
-      badgeEl.textContent = `${playerSheetsCache.length} ${playerSheetsCache.length === 1 ? "ficha salva" : "fichas salvas"}`;
-
-      if (!playerSheetsCache.length) {
-        selectEl.innerHTML = `<option value="">Nenhuma ficha salva ainda — preencha e clique em Salvar Ficha</option>`;
-        cardsEl.innerHTML = `<p class="muted">Você ainda não salvou nenhuma ficha na nuvem. Preencha os campos abaixo e clique em <strong>Salvar Ficha</strong>.</p>`;
-        return;
-      }
-
-      const activeId = charData.id || "";
-      selectEl.innerHTML = playerSheetsCache.map((s) => {
-        const roleName = ROLES.find((r) => r.id === s.roleId)?.name || "Pirata";
-        const maxHp = 50 + (safeNum(s.attrs?.vig) * 10);
-        const hpAtual = safeNum(s.currentHp, maxHp);
-        const selected = s.id === activeId ? "selected" : "";
-        return `<option value="${escapeHtml(s.id)}" ${selected}>${escapeHtml(s.name || "Pirata")} (${roleName}) • PV ${hpAtual}/${maxHp} • ฿ ${fmtNum(safeNum(s.bounty))}</option>`;
-      }).join("");
-
-      cardsEl.innerHTML = playerSheetsCache.map((s) => {
-        const roleName = ROLES.find((r) => r.id === s.roleId)?.name || "Pirata";
-        const styleName = STYLES.find((st) => st.id === s.styleId)?.name || "Estilo";
-        const maxHp = 50 + (safeNum(s.attrs?.vig) * 10);
-        const maxPd = Math.max(1, 2 + (safeNum(s.attrs?.pre) * 2));
-        const hpAtual = safeNum(s.currentHp, maxHp);
-        const pdAtual = safeNum(s.currentPd, maxPd);
-        const isCurrent = s.id === activeId;
-
-        return `
-          <div class="sheet-mini-card ${isCurrent ? "active-sheet" : ""}">
-            <div>
-              <div>
-                <strong>${escapeHtml(s.name || "Pirata")}</strong>
-                ${s.epithet ? `<span class="muted">"${escapeHtml(s.epithet)}"</span>` : ""}
-                ${isCurrent ? `<span class="pill gold" style="margin-left:6px;">Aberta</span>` : ""}
-              </div>
-              <div class="muted" style="font-size:0.8rem;">
-                ${escapeHtml(roleName)} • ${escapeHtml(styleName)} • PV ${hpAtual}/${maxHp} • PD ${pdAtual}/${maxPd} • ฿ ${fmtNum(safeNum(s.bounty))}
-              </div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn sm ${isCurrent ? "secondary" : ""}" onclick="selectAndActivatePlayerSheet('${escapeHtml(s.id)}')">
-                ${isCurrent ? "Editando" : "Abrir / Editar"}
-              </button>
-              <button type="button" class="btn sm danger" onclick="deletePlayerSheetById('${escapeHtml(s.id)}')">Excluir</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function reloadPlayerSheetsList() {
-      if (!db || !currentUser) {
-        renderPlayerSheetsMenu();
-        return;
-      }
+    window.importCharacterJson = async (event) => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
       try {
-        const lista = await listUserCharacters({ db, uid: currentUser.uid });
-        const normalizada = lista.map((data) => ({
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== "object" || !parsed.attrs) {
+          throw new Error("Arquivo de ficha inválido.");
+        }
+        charData = {
           ...DEFAULT_CHAR(),
-          ...data,
-          id: data.id || data._docId
-        }));
-        normalizada.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        playerSheetsCache = normalizada;
-        renderPlayerSheetsMenu();
-      } catch (err) {
-        console.error("Erro ao listar fichas do player:", err);
-      }
-    }
-
-    window.reloadPlayerSheetsList = reloadPlayerSheetsList;
-
-    window.onPlayerSheetSelectChange = async (sheetId) => {
-      if (!sheetId) return;
-      await selectAndActivatePlayerSheet(sheetId);
-    };
-
-    window.selectAndActivatePlayerSheet = async (sheetId) => {
-      const encontrada = playerSheetsCache.find((s) => s.id === sheetId || s._docId === sheetId);
-      if (!encontrada) return;
-
-      editingTarget = null;
-      document.getElementById("gmEditingBanner").style.display = "none";
-
-      charData = {
-        ...DEFAULT_CHAR(),
-        ...encontrada,
-        id: encontrada.id || encontrada._docId,
-        campaignCode: getCampanhaAtivaId() || encontrada.campaignCode || ""
-      };
-
-      writeCharToForm();
-      syncAll();
-      renderPlayerSheetsMenu();
-
-      const camp = getCampanhaAtivaId();
-      if (db && currentUser && camp) {
-        await saveCharacterSheet({
-          db,
-          charData,
-          actorUid: currentUser.uid,
-          actorEmail: currentUser.email || "",
-          targetUid: currentUser.uid,
-          campaignCode: camp,
-          syncToCampaign: true
-        });
-      }
-
-      showToast(`Ficha "${charData.name}" carregada para edição!`);
-    };
-
-    window.deletePlayerSheetById = async (sheetId) => {
-      const encontrada = playerSheetsCache.find((s) => s.id === sheetId || s._docId === sheetId);
-      if (!encontrada || !db || !currentUser) return;
-
-      const ok = window.confirm(`Deseja realmente excluir a ficha "${encontrada.name || "Pirata"}"?`);
-      if (!ok) return;
-
-      const docKey = encontrada._docId || encontrada.id;
-      await deleteUserCharacter({ db, uid: currentUser.uid, characterDocId: docKey });
-
-      playerSheetsCache = playerSheetsCache.filter((s) => (s._docId || s.id) !== docKey);
-
-      if (charData.id === encontrada.id) {
-        charData = playerSheetsCache.length > 0 ? { ...DEFAULT_CHAR(), ...playerSheetsCache[0] } : DEFAULT_CHAR();
+          ...parsed,
+          id: charData.id || parsed.id || ("char_" + Math.random().toString(36).slice(2, 9)),
+          campaignCode: getCampanhaAtivaId() || parsed.campaignCode || "",
+          updatedAt: Date.now()
+        };
         writeCharToForm();
         syncAll();
+        if (db && currentUser && getCampanhaAtivaId()) {
+          await window.saveCharacterToCloud();
+        }
+        showToast(`Ficha "${charData.name}" importada com sucesso!`);
+      } catch (err) {
+        showToast("Erro ao importar ficha: " + (err.message || "JSON inválido"));
       }
-      renderPlayerSheetsMenu();
-      showToast("Ficha excluída.");
     };
 
-    window.deleteSelectedPlayerSheet = async () => {
-      const selId = document.getElementById("playerSheetsSelect").value || charData.id;
-      if (!selId) {
-        showToast("Nenhuma ficha selecionada.");
-        return;
-      }
-      await deletePlayerSheetById(selId);
+    window.exportCampaignSnapshot = () => {
+      const campId = getCampanhaAtivaId() || "campanha";
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        campaignId: campId,
+        campaignName: localStorage.getItem("campanhaAtivaNome") || campId,
+        ship: shipData,
+        roster: window._gmRosterCache || [],
+        bestiaryCustom: customBestiary
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup_${campId}_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup completo da campanha exportado!");
     };
 
-    window.createNewCharacterSlot = () => {
+    window.copyInviteCodeActiveCampaign = () => {
+      const code = document.getElementById("inputCodigoCampanha")?.value?.trim();
+      const campNome = localStorage.getItem("campanhaAtivaNome");
+      const mestreCard = document.querySelector("#listaCampanhasMestre .campaign-item code");
+      const inviteCode = mestreCard?.textContent?.trim() || "";
+      if (inviteCode) {
+        navigator.clipboard?.writeText(inviteCode);
+        showToast(`Código de convite "${inviteCode}" copiado!`);
+      } else if (campNome) {
+        showToast(`Campanha ativa: ${campNome}. Veja o código na aba Campanhas.`);
+      } else {
+        showToast("Nenhuma campanha ativa no momento.");
+      }
+    };
+
+    window.createNewCharacterSlot = async () => {
+      const estavaEditando = !!editingTarget;
+      await salvarPendenteDoMestre();
       editingTarget = null;
       document.getElementById("gmEditingBanner").style.display = "none";
-      charData = DEFAULT_CHAR();
-      charData.id = gerarFichaId();
-      charData.campaignCode = getCampanhaAtivaId();
-      charData.name = "Novo Pirata";
-      charData.epithet = "";
-      charData.bounty = 0;
-      charData.currentHp = 50 + charData.attrs.vig * 10;
-      charData.currentPd = Math.max(1, 2 + charData.attrs.pre * 2);
+
+      const campId = getCampanhaAtivaId();
+      const nuvem = !!(db && currentUser && campId);
+
+      try {
+        if (nuvem && !estavaEditando) await guardarFichaAtualNaBiblioteca();
+      } catch (err) {
+        console.error(err);
+        showToast("Não consegui guardar a ficha atual. Nada foi apagado; tente de novo.");
+        atualizarMenuFichas();
+        return;
+      }
+
+      charData = fichaEmBranco();
       writeCharToForm();
       syncAll();
-      renderPlayerSheetsMenu();
-      switchTab("sheet");
-      showToast("Nova ficha criada! Preencha e clique em Salvar Ficha.");
+
+      if (nuvem) {
+        try {
+          await publicarFichaAtiva();
+          showToast("Nova ficha criada! A anterior continua guardada no menu.");
+        } catch (err) {
+          console.error(err);
+          showToast("Nova ficha criada, mas não foi salva na nuvem: " + traduzirErroFirestore(err));
+        }
+      } else {
+        showToast("Nova ficha iniciada!");
+      }
+      atualizarMenuFichas();
     };
 
     window.copySheetText = () => {
       readFormToChar();
+      const race = RACES.find((r) => r.id === charData.raceId)?.name || "Humano";
+      const family = FAMILIES.find((f) => f.id === charData.familyId)?.name || "Sem Clã";
       const role = ROLES.find((r) => r.id === charData.roleId)?.name || "";
       const style = STYLES.find((s) => s.id === charData.styleId)?.name || "";
-      const race = RACES.find((rc) => rc.id === charData.raceId)?.name || "";
-      const lineage = LINEAGES.find((ln) => ln.id === charData.lineageId)?.name || "";
-      const maxHp = 50 + charData.attrs.vig * 10;
-      const maxPd = Math.max(1, 2 + charData.attrs.pre * 2);
+      const maxHp = 50 + charData.attrs.vig * 10 + (charData.raceId === "gigante" ? 25 : 0);
+      const maxPd = Math.max(1, 2 + charData.attrs.pre * 2 + (charData.raceId === "humano" ? 1 : 0));
       const txt = [
         `=== ${charData.name.toUpperCase()} ${charData.epithet ? `"${charData.epithet}"` : ""} ===`,
-        `Bando: ${charData.crew || "-"} | Função: ${role} | Estilo: ${style}`,
-        `Raça: ${race} | Origem: ${lineage}`,
+        `Bando: ${charData.crew || "-"} | Raça: ${race} | Família: ${family} | Função: ${role} | Estilo: ${style}`,
         `Recompensa: ฿ ${fmtNum(charData.bounty)} | Berries: ฿ ${fmtNum(charData.berries)}`,
         `PV: ${charData.currentHp}/${maxHp} | PD: ${charData.currentPd}/${maxPd} | CA: ${10 + charData.attrs.agi}`,
         `Atributos: FOR ${fmtMod(charData.attrs.for)}, VIG ${fmtMod(charData.attrs.vig)}, AGI ${fmtMod(charData.attrs.agi)}, INT ${fmtMod(charData.attrs.int)}, SAB ${fmtMod(charData.attrs.sab)}, PRE ${fmtMod(charData.attrs.pre)}`,
@@ -2957,213 +2765,6 @@
       ].join("\n");
       navigator.clipboard?.writeText(txt);
       showToast("Ficha copiada para a área de transferência!");
-    };
-
-    // --- BACKUP & RESTAURAÇÃO ---
-    window.exportSingleCharacterJson = () => {
-      syncAll();
-      const safeSlug = (charData.name || "pirata").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pirata";
-      const fileName = downloadBackupJson(charData, `ficha-${safeSlug}`);
-      showToast(`Ficha exportada em ${fileName}`);
-    };
-
-    window.exportFullCampaignJson = async () => {
-      const campId = getCampanhaAtivaId();
-      if (!campId) return showToast("Selecione ou crie uma campanha primeiro.");
-      try {
-        const bundle = await exportCampaignBackup({ db, campaignId: campId, includeSnapshots: false });
-        const fileName = downloadBackupJson(bundle, `campanha-${campId}`);
-        showToast(`Backup da campanha salvo: ${fileName}`);
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    window.triggerImportFileInput = (mode = "campaign") => {
-      pendingImportMode = mode;
-      const input = document.getElementById("backupFileInput");
-      input.value = "";
-      input.click();
-    };
-
-    document.getElementById("backupFileInput")?.addEventListener("change", async (event) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      try {
-        const { backupType, payload } = await readBackupFile(file);
-
-        if (backupType === "character") {
-          charData = {
-            ...DEFAULT_CHAR(),
-            ...payload,
-            id: payload.id || gerarFichaId(),
-            campaignCode: getCampanhaAtivaId() || payload.campaignCode || "",
-            updatedAt: Date.now()
-          };
-          editingTarget = null;
-          document.getElementById("gmEditingBanner").style.display = "none";
-          writeCharToForm();
-          syncAll();
-          switchTab("sheet");
-          showToast(`Ficha "${charData.name}" carregada do arquivo JSON! Clique em Salvar Ficha para gravar na nuvem.`);
-          return;
-        }
-
-        const campId = getCampanhaAtivaId() || payload.campaignId;
-        if (!campId) {
-          showToast("Informe ou abra uma campanha antes de restaurar o backup completo.");
-          return;
-        }
-
-        const ok = window.confirm(
-          `Restaurar backup da campanha "${campId}" (${payload.sheets?.length || 0} ficha(s))?\nUm snapshot pré-restauração será salvo na nuvem antes de aplicar.`
-        );
-        if (!ok) return;
-
-        if (db) {
-          await createBackupSnapshot({
-            db,
-            campaignId: campId,
-            label: `Pré-restauração JSON (${file.name})`,
-            actorUid: currentUser?.uid || null
-          });
-          const res = await restoreCampaignBackup({
-            db,
-            campaignId: campId,
-            backupPayload: payload,
-            actorUid: currentUser?.uid || null,
-            deleteMissingSheets: false
-          });
-          await loadSharedShipFromCloud();
-          await reloadCampaignRoster();
-          await reloadBackupSnapshots();
-          showToast(`Backup restaurado (${res.restoredCount} ficha(s) sincronizada(s))!`);
-        } else {
-          if (payload.ship) {
-            shipData = { ...DEFAULT_SHIP(), ...payload.ship };
-            writeShipToForm();
-            syncShip();
-          }
-          if (payload.sheets?.[0]) {
-            charData = { ...DEFAULT_CHAR(), ...payload.sheets[0] };
-            writeCharToForm();
-            syncAll();
-          }
-          showToast("Backup aplicado localmente!");
-        }
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    window.saveCampaignSnapshot = async () => {
-      const campId = getCampanhaAtivaId();
-      if (!campId) return showToast("Selecione uma campanha ativa primeiro.");
-      if (!db) return showToast("Firestore indisponível no modo offline.");
-      const customLabel = prompt("Rótulo do snapshot (opcional):", `Snapshot ${new Date().toLocaleString("pt-BR")}`);
-      if (customLabel === null) return;
-      try {
-        const res = await createBackupSnapshot({
-          db,
-          campaignId: campId,
-          label: customLabel.trim() || "Snapshot manual",
-          actorUid: currentUser?.uid || null
-        });
-        await reloadBackupSnapshots();
-        showToast(`Snapshot criado (${res.sheetsCount} ficha(s))!`);
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    function renderBackupSnapshots() {
-      const container = document.getElementById("backupSnapshotsList");
-      const pill = document.getElementById("backupStatusPill");
-      if (!container) return;
-
-      if (!backupSnapshotsCache.length) {
-        container.innerHTML = `<p class="muted" style="font-size:0.84rem;">Nenhum snapshot salvo nesta campanha ainda.</p>`;
-        if (pill) pill.textContent = "0 snapshots";
-        return;
-      }
-
-      if (pill) pill.textContent = `${backupSnapshotsCache.length} snapshot(s)`;
-
-      container.innerHTML = backupSnapshotsCache.map((snap) => {
-        const ts = Number(snap.id);
-        const dateLabel = Number.isFinite(ts) && ts > 0 ? new Date(ts).toLocaleString("pt-BR") : snap.id;
-        return `
-          <div class="snapshot-row">
-            <div>
-              <strong>${escapeHtml(snap.label || "Snapshot")}</strong>
-              <span class="pill" style="margin-left:6px;">${safeNum(snap.sheetsCount, snap.sheets?.length || 0)} ficha(s)</span>
-              <div class="muted" style="font-size:0.78rem;">${escapeHtml(dateLabel)}</div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn sm secondary" onclick="downloadSnapshotById('${escapeHtml(snap.id)}')">Baixar .json</button>
-              <button type="button" class="btn sm" onclick="restoreSnapshotById('${escapeHtml(snap.id)}')">Restaurar</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.reloadBackupSnapshots = async () => {
-      const campId = getCampanhaAtivaId();
-      if (!db || !campId) {
-        backupSnapshotsCache = [];
-        renderBackupSnapshots();
-        return;
-      }
-      try {
-        backupSnapshotsCache = await listBackupSnapshots({ db, campaignId: campId });
-        renderBackupSnapshots();
-      } catch (err) {
-        console.error("Erro ao listar snapshots:", err);
-      }
-    };
-
-    window.downloadSnapshotById = (snapshotId) => {
-      const snap = backupSnapshotsCache.find((s) => s.id === snapshotId);
-      if (!snap) return;
-      downloadBackupJson(
-        {
-          schemaVersion: snap.schemaVersion || 1,
-          campaignId: getCampanhaAtivaId(),
-          snapshotId: snap.id,
-          label: snap.label,
-          exportedAt: new Date().toISOString(),
-          campaign: snap.campaign || null,
-          ship: snap.ship || null,
-          sheets: snap.sheets || []
-        },
-        `snapshot-${snapshotId}`
-      );
-      showToast("Snapshot baixado em .json!");
-    };
-
-    window.restoreSnapshotById = async (snapshotId) => {
-      const campId = getCampanhaAtivaId();
-      const snap = backupSnapshotsCache.find((s) => s.id === snapshotId);
-      if (!campId || !snap || !db) return;
-
-      const ok = window.confirm(`Restaurar o snapshot "${snap.label || snapshotId}" na campanha "${campId}"?`);
-      if (!ok) return;
-
-      try {
-        await restoreCampaignBackup({
-          db,
-          campaignId: campId,
-          backupPayload: snap,
-          actorUid: currentUser?.uid || null,
-          deleteMissingSheets: false
-        });
-        await loadSharedShipFromCloud();
-        await reloadCampaignRoster();
-        showToast("Snapshot restaurado com sucesso!");
-      } catch (err) {
-        showToast(err.message);
-      }
     };
 
     // Navio
@@ -3316,7 +2917,6 @@
       pushLog(`${charData.name} encerrou o arco e rolou 1d4 = <strong>${pts} ponto(s) de melhoria</strong>!`, true, false);
     };
 
-    // Campanha & Auth
     function updateAuthPill() {
       const pill = document.getElementById("authStatusPill");
       const txt = document.getElementById("authStatusText");
@@ -3335,9 +2935,27 @@
       pill.classList.toggle("gm", isGmUnlocked || papel === "mestre");
     }
 
-    async function restaurarSessaoDaCampanha(user, listas) {
-      await reloadPlayerSheetsList();
+    function chaveUltimaCampanha(uid) {
+      return "op_rpg_ultima_campanha_" + uid;
+    }
 
+    function guardarCampanhaAtiva(uid, id, nome, papel) {
+      localStorage.setItem("campanhaAtivaId", id);
+      localStorage.setItem("campanhaAtivaNome", nome);
+      localStorage.setItem("papelAtivo", papel);
+      if (uid) {
+        localStorage.setItem(chaveUltimaCampanha(uid), JSON.stringify({ id, nome, papel }));
+      }
+    }
+
+    function limparCampanhaAtiva() {
+      localStorage.removeItem("campanhaAtivaId");
+      localStorage.removeItem("campanhaAtivaNome");
+      localStorage.removeItem("papelAtivo");
+      isGmUnlocked = false;
+    }
+
+    async function restaurarSessaoDaCampanha(user, listas) {
       if (!listas) return;
 
       const todas = [
@@ -3362,16 +2980,273 @@
       document.getElementById("campaignCodeInput").value = alvo.id;
       updateAuthPill();
 
-      try { await loadUserCharacterFromCloud(); } catch (err) { console.error("Ficha:", err); }
-      try { await loadSharedShipFromCloud(); } catch (err) { console.error("Navio:", err); }
-      if (isGmUnlocked) {
-        assinarRosterTempoReal();
-        await reloadBackupSnapshots();
-      }
+      try { await loadUserCharacterFromCloud(); } catch (err) { console.error("Ficha:", err); showToast("Não foi possível carregar sua ficha da nuvem."); }
+      try {
+        await loadSharedShipFromCloud();
+        await loadSharedBestiaryFromCloud();
+      } catch (err) { console.error("Navio/Bestiário:", err); }
+      if (isGmUnlocked) assinarRosterTempoReal();
+      assinarMesaTempoReal();
+      await carregarBiblioteca();
 
       const aba = localStorage.getItem("op_rpg_aba");
       if (aba && document.getElementById("tab-" + aba) && (aba !== "gm" || isGmUnlocked)) {
         switchTab(aba);
+      }
+    }
+
+    function pararMesaTempoReal() {
+      if (unsubFicha) { unsubFicha(); unsubFicha = null; }
+      if (unsubNavio) { unsubNavio(); unsubNavio = null; }
+    }
+
+    function pararTudoTempoReal() {
+      bibliotecaFichas = [];
+      pararMesaTempoReal();
+      if (unsubCampanhas) { unsubCampanhas(); unsubCampanhas = null; }
+      if (unsubscribeRoster) { unsubscribeRoster(); unsubscribeRoster = null; }
+    }
+
+    function assinarMesaTempoReal() {
+      pararMesaTempoReal();
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId) return;
+      const uid = currentUser.uid;
+
+      let primeiraFicha = true;
+      let vistoFicha = null;
+      unsubFicha = onSnapshot(
+        doc(db, "campanhas", campId, "fichas", uid),
+        (snap) => {
+          const d = snap.exists() ? snap.data() : null;
+          if (primeiraFicha) {
+            primeiraFicha = false;
+            vistoFicha = d?.updatedAt ?? null;
+            return;
+          }
+          if (!d || snap.metadata.hasPendingWrites) return;
+          if ((d.updatedAt ?? null) === vistoFicha) return;
+          vistoFicha = d.updatedAt ?? null;
+          if (d.updatedBy === uid) return;
+          if (editingTarget) return;
+          charData = { ...DEFAULT_CHAR(), ...d, id: d.id || charData.id, campaignCode: campId };
+          writeCharToForm();
+          syncAll();
+          showToast("Sua ficha foi atualizada.");
+        },
+        (err) => console.error("Ficha ao vivo:", err)
+      );
+
+      let primeiroNavio = true;
+      let vistoNavio = null;
+      unsubNavio = onSnapshot(
+        doc(db, "campanhas", campId, "meta", "ship"),
+        (snap) => {
+          const d = snap.exists() ? snap.data() : null;
+          if (primeiroNavio) {
+            primeiroNavio = false;
+            vistoNavio = d?.updatedAt ?? null;
+            return;
+          }
+          if (!d || snap.metadata.hasPendingWrites) return;
+          if ((d.updatedAt ?? null) === vistoNavio) return;
+          vistoNavio = d.updatedAt ?? null;
+          if (d.updatedBy === uid) return;
+          shipData = { ...DEFAULT_SHIP(), ...d };
+          writeShipToForm();
+          syncShip();
+          showToast("O navio foi atualizado pela tripulação.");
+        },
+        (err) => console.error("Navio ao vivo:", err)
+      );
+    }
+
+    function idBiblioteca(campId, charId) {
+      return `${campId}__${charId}`;
+    }
+
+    function fichaPayload(uid, email) {
+      const campId = getCampanhaAtivaId();
+      return {
+        ...charData,
+        campaignCode: campId,
+        playerId: uid,
+        ownerUid: uid,
+        ownerEmail: email || "",
+        updatedBy: currentUser?.uid || uid,
+        updatedAt: Date.now()
+      };
+    }
+
+    function rotuloFicha(f) {
+      const nome = (f.name || "Pirata sem nome");
+      return f.epithet ? `${nome} (${f.epithet})` : nome;
+    }
+
+    function atualizarRotuloFichaAtual() {
+      const sel = document.getElementById("charSwitcher");
+      if (!sel) return;
+      Array.from(sel.options).forEach((o) => {
+        if (o.value === charData.id) o.textContent = rotuloFicha(charData);
+      });
+    }
+
+    function atualizarMenuFichas() {
+      const card = document.getElementById("fichasMenuCard");
+      const sel = document.getElementById("charSwitcher");
+      if (!card || !sel) return;
+      const visivel = !!(db && currentUser && getCampanhaAtivaId() && !editingTarget);
+      card.style.display = visivel ? "block" : "none";
+      if (!visivel) return;
+
+      const mapa = new Map();
+      bibliotecaFichas.forEach((f) => mapa.set(f.id, f));
+      mapa.set(charData.id, { ...(mapa.get(charData.id) || {}), id: charData.id, name: charData.name, epithet: charData.epithet });
+
+      const itens = [...mapa.values()].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "pt-BR"));
+      sel.innerHTML = itens.map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(rotuloFicha(f))}</option>`).join("");
+      sel.value = charData.id;
+    }
+
+    async function carregarBiblioteca() {
+      bibliotecaFichas = [];
+      const campId = getCampanhaAtivaId();
+      if (db && currentUser && campId) {
+        try {
+          const snap = await getDocs(collection(db, "users", currentUser.uid, "characters"));
+          const prefixo = campId + "__";
+          snap.forEach((d) => {
+            if (d.id.startsWith(prefixo)) bibliotecaFichas.push({ ...d.data(), id: d.id.slice(prefixo.length) });
+          });
+        } catch (err) {
+          console.error("Biblioteca de fichas:", err);
+        }
+      }
+      atualizarMenuFichas();
+    }
+
+    function lembrarNaBiblioteca(payload) {
+      const i = bibliotecaFichas.findIndex((f) => f.id === payload.id);
+      if (i >= 0) bibliotecaFichas[i] = payload;
+      else bibliotecaFichas.push(payload);
+    }
+
+    async function guardarFichaAtualNaBiblioteca() {
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId || editingTarget) return;
+      readFormToChar();
+      const payload = fichaPayload(currentUser.uid, currentUser.email);
+      await setDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, charData.id)), payload);
+      lembrarNaBiblioteca(payload);
+    }
+
+    async function publicarFichaAtiva() {
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId) return;
+      readFormToChar();
+      const uid = currentUser.uid;
+      const payload = fichaPayload(uid, currentUser.email);
+      await setDoc(doc(db, "campanhas", campId, "fichas", uid), payload);
+      await setDoc(doc(db, "users", uid, "characters", campId), payload);
+      await setDoc(doc(db, "users", uid, "characters", idBiblioteca(campId, charData.id)), payload);
+      lembrarNaBiblioteca(payload);
+    }
+
+    async function ativarFicha(dados) {
+      charData = { ...DEFAULT_CHAR(), ...dados, campaignCode: getCampanhaAtivaId() };
+      writeCharToForm();
+      syncAll();
+      await publicarFichaAtiva();
+    }
+
+    function fichaEmBranco() {
+      const nova = DEFAULT_CHAR();
+      nova.id = "char_" + Math.random().toString(36).slice(2, 9);
+      nova.name = "Novo Pirata";
+      nova.epithet = "";
+      nova.bounty = 0;
+      nova.currentHp = 50 + nova.attrs.vig * 10;
+      nova.currentPd = Math.max(1, 2 + nova.attrs.pre * 2);
+      return nova;
+    }
+
+    window.trocarFichaAtiva = async (novoId) => {
+      const campId = getCampanhaAtivaId();
+      if (trocandoFicha || !novoId || novoId === charData.id) return;
+      if (!db || !currentUser || !campId || editingTarget) return;
+      trocandoFicha = true;
+      try {
+        await guardarFichaAtualNaBiblioteca();
+        let alvo = bibliotecaFichas.find((f) => f.id === novoId);
+        if (!alvo) {
+          const snap = await getDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, novoId)));
+          if (snap.exists()) alvo = { ...snap.data(), id: novoId };
+        }
+        if (!alvo) {
+          showToast("Não encontrei essa ficha.");
+          return;
+        }
+        await ativarFicha(alvo);
+        showToast(`Ficha ativa: ${charData.name}`);
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível trocar de ficha: " + traduzirErroFirestore(err));
+      } finally {
+        trocandoFicha = false;
+        atualizarMenuFichas();
+      }
+    };
+
+    window.excluirFichaAtiva = async () => {
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId || editingTarget) return;
+      const nome = charData.name || "esta ficha";
+      if (!window.confirm(`Excluir a ficha "${nome}"?\n\nEla some do seu menu e não dá para desfazer.`)) return;
+      try {
+        await deleteDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, charData.id)));
+        bibliotecaFichas = bibliotecaFichas.filter((f) => f.id !== charData.id);
+        const proxima = bibliotecaFichas[0];
+        await ativarFicha(proxima ? proxima : fichaEmBranco());
+        showToast(`Ficha "${nome}" excluída.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível excluir: " + traduzirErroFirestore(err));
+      } finally {
+        atualizarMenuFichas();
+      }
+    };
+
+    function jsonFichaAtual() {
+      const { updatedAt, updatedBy, ...resto } = charData;
+      return JSON.stringify(resto);
+    }
+
+    function jogadorTrocouDeFicha() {
+      if (!editingTarget) return false;
+      const atual = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === editingTarget.uid);
+      return !!(atual && atual.id && charData.id && atual.id !== charData.id);
+    }
+
+    function agendarAutosaveMestre() {
+      if (!editingTarget) return;
+      clearTimeout(timerAutosaveMestre);
+      timerAutosaveMestre = setTimeout(async () => {
+        if (!editingTarget || jsonFichaAtual() === ultimoSalvoMestre) return;
+        const st = document.getElementById("gmAutosaveStatus");
+        if (jogadorTrocouDeFicha()) {
+          if (st) st.textContent = "O jogador trocou de ficha. Reabra a ficha dele pelo painel para continuar editando.";
+          return;
+        }
+        if (st) st.textContent = "Salvando...";
+        const ok = await window.saveCharacterToCloud({ silencioso: true });
+        if (st) st.textContent = ok ? "✓ Salvo e enviado ao jogador" : "Erro ao salvar";
+      }, 700);
+    }
+
+    async function salvarPendenteDoMestre() {
+      clearTimeout(timerAutosaveMestre);
+      if (editingTarget && jsonFichaAtual() !== ultimoSalvoMestre && !jogadorTrocouDeFicha()) {
+        await window.saveCharacterToCloud({ silencioso: true });
       }
     }
 
@@ -3386,16 +3261,65 @@
       }
 
       updateAuthPill();
-      await reloadPlayerSheetsList();
       await loadUserCharacterFromCloud();
       await loadSharedShipFromCloud();
+      await loadSharedBestiaryFromCloud();
       if (papel === "mestre") {
         assinarRosterTempoReal();
-        await reloadBackupSnapshots();
       }
+      assinarMesaTempoReal();
+      await carregarBiblioteca();
       switchTab("sheet");
       showToast(`Entrou em "${campanhaNome}" como ${papel === "mestre" ? "Mestre" : "Player"}!`);
     }
+
+    function desenharListasCampanhas(comoMestre, comoPlayer) {
+      const listaMestreEl = document.getElementById("listaCampanhasMestre");
+      const listaPlayerEl = document.getElementById("listaCampanhasPlayer");
+
+      listaMestreEl.innerHTML = comoMestre.length
+        ? comoMestre.map((c) => {
+            const jogadores = Math.max(0, (Array.isArray(c.membrosIds) ? c.membrosIds.length : 1) - 1);
+            return `
+              <div class="campaign-item">
+                <div>
+                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill gold">Mestre</span></div>
+                  <div class="muted" style="font-size:0.82rem;">Código de convite: <code class="inline">${escapeHtml(c.codigoConvite || "")}</code></div>
+                  <div class="muted" style="font-size:0.8rem;">Jogadores na mesa: <strong>${jogadores}</strong></div>
+                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${c.codigoConvite ? `<button type="button" class="btn sm secondary" onclick="copyTextQuick('${escapeHtml(c.codigoConvite)}', 'Código copiado!')">Copiar Código</button>` : ""}
+                  <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p class="muted">Você ainda não criou nenhuma campanha para mestrar.</p>`;
+
+      listaPlayerEl.innerHTML = comoPlayer.length
+        ? comoPlayer.map((c) => `
+            <div class="campaign-item">
+              <div>
+                <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill">Player</span></div>
+                ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
+              </div>
+              <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="player">Jogar</button>
+            </div>
+          `).join("")
+        : `<p class="muted">Você ainda não entrou em nenhuma campanha como jogador.</p>`;
+
+      document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
+        });
+      });
+    }
+
+    window.copyTextQuick = (txt, msg) => {
+      navigator.clipboard?.writeText(txt);
+      showToast(msg || "Copiado!");
+    };
 
     async function renderizarCampanhas() {
       const listaMestreEl = document.getElementById("listaCampanhasMestre");
@@ -3405,76 +3329,70 @@
 
       try {
         const { comoMestre, comoPlayer } = await listarMinhasCampanhas();
-
-        listaMestreEl.innerHTML = comoMestre.length
-          ? comoMestre.map((c) => `
-              <div class="campaign-item">
-                <div>
-                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill gold">Mestre</span></div>
-                  <div class="muted" style="font-size:0.82rem;">Código de convite: <code class="inline">${escapeHtml(c.codigoConvite || "")}</code></div>
-                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
-                </div>
-                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="mestre">Mestrar</button>
-              </div>
-            `).join("")
-          : `<p class="muted">Você ainda não criou nenhuma campanha para mestrar.</p>`;
-
-        listaPlayerEl.innerHTML = comoPlayer.length
-          ? comoPlayer.map((c) => `
-              <div class="campaign-item">
-                <div>
-                  <div><strong>${escapeHtml(c.nome)}</strong> <span class="pill">Player</span></div>
-                  ${c.descricao ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(c.descricao)}</div>` : ""}
-                </div>
-                <button type="button" class="btn sm btn-abrir-campanha" data-id="${escapeHtml(c.id)}" data-nome="${escapeHtml(c.nome)}" data-papel="player">Jogar</button>
-              </div>
-            `).join("")
-          : `<p class="muted">Você ainda não entrou em nenhuma campanha como jogador.</p>`;
-
-        document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
-          });
-        });
+        desenharListasCampanhas(comoMestre, comoPlayer);
         return { comoMestre, comoPlayer };
       } catch (err) {
-        listaMestreEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
-        listaPlayerEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
+        listaMestreEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(traduzirErroFirestore(err))}</p>`;
+        listaPlayerEl.innerHTML = `<p style="color:#fda4af;">${escapeHtml(traduzirErroFirestore(err))}</p>`;
         return null;
       }
     }
 
     async function loadUserCharacterFromCloud() {
       if (!db || !currentUser) return;
-      const campId = getCampanhaAtivaId();
+      const campId = getCampanhaAtivaId() || "default";
 
-      if (campId) {
-        const d = await loadCampaignMemberSheet({ db, campaignId: campId, memberUid: currentUser.uid });
-        if (d) {
-          charData = { ...DEFAULT_CHAR(), ...d, id: d.id || gerarFichaId(), campaignCode: campId };
-          writeCharToForm();
-          syncAll();
-          renderPlayerSheetsMenu();
-          return;
-        }
-      }
-
-      if (playerSheetsCache.length > 0) {
-        const maisRecente = playerSheetsCache[0];
-        charData = { ...DEFAULT_CHAR(), ...maisRecente, id: maisRecente.id || maisRecente._docId, campaignCode: campId };
+      const fichaCampSnap = await getDoc(doc(db, "campanhas", campId, "fichas", currentUser.uid));
+      if (fichaCampSnap.exists()) {
+        charData = { ...DEFAULT_CHAR(), ...fichaCampSnap.data(), id: fichaCampSnap.data().id || "char_principal", campaignCode: campId };
         writeCharToForm();
         syncAll();
-        renderPlayerSheetsMenu();
+        return;
+      }
+
+      const ref = doc(db, "users", currentUser.uid, "characters", campId);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        charData = { ...DEFAULT_CHAR(), ...snap.data(), id: snap.data().id || "char_principal", campaignCode: campId };
+      } else {
+        const fallbackSnap = await getDoc(doc(db, "users", currentUser.uid, "characters", "active_sheet"));
+        if (fallbackSnap.exists()) {
+          charData = { ...DEFAULT_CHAR(), ...fallbackSnap.data(), id: fallbackSnap.data().id || "char_principal", campaignCode: campId };
+        }
+      }
+      writeCharToForm();
+      syncAll();
+    }
+
+    async function loadSharedBestiaryFromCloud() {
+      if (!db) return;
+      const camp = getCampanhaAtivaId();
+      if (!camp) return;
+      try {
+        const snap = await getDoc(doc(db, "campanhas", camp, "meta", "bestiary"));
+        if (snap.exists() && Array.isArray(snap.data().items)) {
+          customBestiary = snap.data().items;
+          localStorage.setItem("op_rpg_custom_bestiary", JSON.stringify(customBestiary));
+          renderBestiary();
+        }
+      } catch (err) {
+        console.error("Erro ao carregar bestiário da campanha:", err);
       }
     }
 
     async function loadSharedShipFromCloud() {
       if (!db) return;
-      const camp = getCampanhaAtivaId();
-      if (!camp) return;
-      const remoteShip = await loadSharedShip({ db, campaignId: camp });
-      if (remoteShip) {
-        shipData = { ...DEFAULT_SHIP(), ...remoteShip };
+      const camp = getCampanhaAtivaId() || "GRANDLINE-01";
+      const snap = await getDoc(doc(db, "campanhas", camp, "meta", "ship"));
+      if (snap.exists()) {
+        shipData = { ...DEFAULT_SHIP(), ...snap.data() };
+        writeShipToForm();
+        syncShip();
+        return;
+      }
+      const legacySnap = await getDoc(doc(db, "campaigns", camp, "meta", "ship"));
+      if (legacySnap.exists()) {
+        shipData = { ...DEFAULT_SHIP(), ...legacySnap.data() };
         writeShipToForm();
         syncShip();
       }
@@ -3493,49 +3411,56 @@
       document.getElementById("shipUpgrades").value = shipData.upgrades || "";
     }
 
-    window.saveCharacterToCloud = async () => {
+    window.saveCharacterToCloud = async (opts) => {
+      const silencioso = !!(opts && opts.silencioso);
       syncAll();
-      if (!charData.id) charData.id = gerarFichaId();
-
       const camp = getCampanhaAtivaId();
+      if (!camp) {
+        if (!silencioso) {
+          showToast("Selecione ou entre em uma campanha na aba Campanhas primeiro!");
+          switchTab("campaigns");
+        }
+        return false;
+      }
       charData.campaignCode = camp;
-
       if (!db || !currentUser) {
-        showToast("Ficha salva localmente.");
-        return;
+        if (!silencioso) showToast("Ficha salva localmente.");
+        return false;
       }
 
       const alvoUid = editingTarget?.uid || currentUser.uid;
+      const payload = {
+        ...charData,
+        playerId: alvoUid,
+        ownerUid: alvoUid,
+        ownerEmail: editingTarget ? (charData.ownerEmail || "") : (currentUser.email || ""),
+        updatedBy: currentUser.uid,
+        updatedAt: Date.now()
+      };
 
-      await saveCharacterSheet({
-        db,
-        charData,
-        actorUid: currentUser.uid,
-        actorEmail: editingTarget ? "" : (currentUser.email || ""),
-        targetUid: alvoUid,
-        campaignCode: camp,
-        syncToCampaign: Boolean(camp)
-      });
-
-      if (!editingTarget) {
-        await reloadPlayerSheetsList();
+      try {
+        await setDoc(doc(db, "campanhas", camp, "fichas", alvoUid), payload, { merge: true });
+        await setDoc(doc(db, "users", alvoUid, "characters", camp), payload, { merge: true });
+        if (!editingTarget) {
+          await setDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(camp, charData.id)), payload, { merge: true });
+          lembrarNaBiblioteca(payload);
+        }
+        ultimoSalvoMestre = jsonFichaAtual();
+        if (!silencioso) showToast(editingTarget ? `Ficha de ${charData.name} salva pelo Mestre!` : "Ficha salva na campanha!");
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível salvar: " + traduzirErroFirestore(err));
+        return false;
       }
-
-      showToast(
-        editingTarget
-          ? `Ficha de ${charData.name} salva pelo Mestre!`
-          : camp
-            ? `Ficha "${charData.name}" salva e sincronizada na campanha!`
-            : `Ficha "${charData.name}" salva na sua conta!`
-      );
     };
 
     window.saveShipToCloud = async () => {
       syncShip();
       if (!db) return showToast("Navio salvo localmente.");
-      const camp = getCampanhaAtivaId();
-      if (!camp) return showToast("Selecione uma campanha na aba Campanhas primeiro.");
-      await saveSharedShip({ db, campaignId: camp, shipData, actorUid: currentUser?.uid || null });
+      const camp = getCampanhaAtivaId() || "GRANDLINE-01";
+      const payloadNavio = { ...shipData, updatedBy: currentUser?.uid || "", updatedAt: Date.now() };
+      await setDoc(doc(db, "campanhas", camp, "meta", "ship"), payloadNavio, { merge: true });
       showToast("Navio sincronizado na campanha!");
     };
 
@@ -3555,7 +3480,7 @@
         grid.innerHTML = `
           <div class="card">
             <p class="muted">Nenhuma ficha encontrada em <code class="inline">campanhas/${escapeHtml(getCampanhaAtivaId() || "...")}/fichas</code>.</p>
-            <p class="muted mt-2" style="font-size:0.82rem;">Peça para o player entrar na campanha e clicar em <strong>Salvar Ficha</strong>.</p>
+            <p class="muted mt-2" style="font-size:0.82rem;">Peça para o player entrar na campanha e clicar em <strong>Salvar Ficha na Campanha</strong>.</p>
           </div>
         `;
         return;
@@ -3566,14 +3491,16 @@
         const safeId = escapeHtml(docId);
         const vig = safeNum(p.attrs?.vig);
         const pre = safeNum(p.attrs?.pre);
-        const maxHp = 50 + (vig * 10);
-        const maxPd = Math.max(1, 2 + (pre * 2));
+        const raceHpBonus = p.raceId === "gigante" ? 25 : 0;
+        const racePdBonus = p.raceId === "humano" ? 1 : 0;
+        const maxHp = 50 + (vig * 10) + raceHpBonus;
+        const maxPd = Math.max(1, 2 + (pre * 2) + racePdBonus);
         const hpAtual = safeNum(p.currentHp, maxHp);
         const pdAtual = safeNum(p.currentPd, maxPd);
         const hpPct = Math.max(0, Math.min(100, (hpAtual / Math.max(1, maxHp)) * 100));
         const pdPct = Math.max(0, Math.min(100, (pdAtual / Math.max(1, maxPd)) * 100));
         const roleName = ROLES.find((r) => r.id === p.roleId)?.name || "Pirata";
-        const raceName = RACES.find((rc) => rc.id === p.raceId)?.name || "Humano";
+        const raceName = RACES.find((r) => r.id === p.raceId)?.name || "Humano";
 
         return `
           <div class="card gold-border" data-id="${safeId}">
@@ -3617,7 +3544,11 @@
     }
 
     function assinarRosterTempoReal() {
-      subs.stop("roster");
+      if (unsubscribeRoster) {
+        unsubscribeRoster();
+        unsubscribeRoster = null;
+      }
+
       const campId = getCampanhaAtivaId();
       const grid = document.getElementById("gmRosterGrid");
       if (!db || !campId) {
@@ -3625,18 +3556,19 @@
         return;
       }
 
-      subs.replace("roster", () =>
-        watchCampaignRoster({
-          db,
-          campaignId: campId,
-          onChange: (items) => renderRosterCards(items),
-          onError: (err) => {
-            console.error("Erro ao escutar fichas:", err);
-            if (grid) {
-              grid.innerHTML = `<div class="card"><p style="color:#fda4af;">Erro ao carregar fichas: ${escapeHtml(err.message)}</p></div>`;
-            }
+      unsubscribeRoster = onSnapshot(
+        collection(db, "campanhas", campId, "fichas"),
+        (snap) => {
+          const items = [];
+          snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
+          renderRosterCards(items);
+        },
+        (err) => {
+          console.error("Erro ao escutar fichas:", err);
+          if (grid) {
+            grid.innerHTML = `<div class="card"><p style="color:#fda4af;">Erro ao carregar fichas: ${escapeHtml(err.message)}</p></div>`;
           }
-        })
+        }
       );
     }
 
@@ -3654,7 +3586,9 @@
         return;
       }
       try {
-        const items = await listCampaignRosterOnce({ db, campaignId: campId });
+        const snap = await getDocs(collection(db, "campanhas", campId, "fichas"));
+        const items = [];
+        snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
         renderRosterCards(items);
         showToast("Lista de fichas atualizada!");
       } catch (err) {
@@ -3667,21 +3601,22 @@
       const p = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === playerId);
       if (!p || !campId) return;
 
-      const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10);
-      const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2));
+      const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10) + (p.raceId === "gigante" ? 25 : 0);
+      const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2) + (p.raceId === "humano" ? 1 : 0));
       const nextHp = Math.max(0, Math.min(maxHp, (p.currentHp ?? maxHp) + dHp));
       const nextPd = Math.max(0, Math.min(maxPd, (p.currentPd ?? maxPd) + dPd));
 
       if (db && playerId !== "local") {
-        await updateSheetVitals({
-          db,
-          campaignId: campId,
-          memberUid: playerId,
-          characterId: p.id,
-          currentHp: nextHp,
-          currentPd: nextPd,
-          actorUid: currentUser?.uid || null
-        });
+        await setDoc(
+          doc(db, "campanhas", campId, "fichas", playerId),
+          { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() },
+          { merge: true }
+        );
+        await setDoc(
+          doc(db, "users", playerId, "characters", campId),
+          { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() },
+          { merge: true }
+        );
       } else {
         charData.currentHp = nextHp;
         charData.currentPd = nextPd;
@@ -3691,17 +3626,22 @@
       }
     };
 
-    window.gmOpenSheet = (playerId) => {
+    window.gmOpenSheet = async (playerId) => {
+      await salvarPendenteDoMestre();
       const p = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === playerId);
       if (!p) return;
       charData = { ...DEFAULT_CHAR(), ...p };
       editingTarget = playerId !== "local" ? { uid: playerId, label: p.name } : null;
       if (editingTarget) {
         document.getElementById("gmEditingBanner").style.display = "flex";
-        document.getElementById("gmEditingLabel").textContent = `Editando ficha de ${p.name} (salva direto no jogador)`;
+        document.getElementById("gmEditingLabel").textContent = `Editando ficha de ${p.name} (salva sozinha e aparece na hora para o jogador)`;
       }
       writeCharToForm();
       syncAll();
+      ultimoSalvoMestre = jsonFichaAtual();
+      const st = document.getElementById("gmAutosaveStatus");
+      if (st) st.textContent = "As alterações são salvas automaticamente.";
+      atualizarMenuFichas();
       switchTab("sheet");
       showToast(`Ficha de ${p.name} carregada!`);
     };
@@ -3717,33 +3657,40 @@
 
       const nome = p.name || "este pirata";
       const ok = window.confirm(
-        `Excluir a ficha de "${nome}" da campanha?\n\nIsso remove a ficha da mesa atual.`
+        `Excluir a ficha de "${nome}" da campanha?\n\nIsso remove a ficha ativa dele no bando. As outras fichas do jogador continuam guardadas com ele.`
       );
       if (!ok) return;
 
       try {
-        await removeSheetFromCampaign({ db, campaignId: campId, memberUid: playerId });
+        await deleteDoc(doc(db, "campanhas", campId, "fichas", playerId));
+        await deleteDoc(doc(db, "users", playerId, "characters", campId));
+
         if (editingTarget?.uid === playerId) {
           editingTarget = null;
           document.getElementById("gmEditingBanner").style.display = "none";
         }
+
         renderRosterCards((window._gmRosterCache || []).filter((x) => (x.playerId || x.ownerUid || x.id) !== playerId));
-        showToast(`Ficha de ${nome} excluída da campanha.`);
+        showToast(`Ficha de ${nome} excluída.`);
       } catch (err) {
-        showToast("Erro ao excluir ficha: " + err.message);
+        showToast("Erro ao excluir ficha: " + traduzirErroFirestore(err));
       }
     };
 
-    window.exitGmEditMode = () => {
+    window.exitGmEditMode = async () => {
+      await salvarPendenteDoMestre();
       editingTarget = null;
       document.getElementById("gmEditingBanner").style.display = "none";
-      if (db && currentUser) loadUserCharacterFromCloud();
-      else {
+      if (db && currentUser) {
+        try { await loadUserCharacterFromCloud(); } catch (err) { console.error(err); }
+        await carregarBiblioteca();
+      } else {
         const raw = localStorage.getItem("op_rpg_char_local");
         if (raw) charData = { ...DEFAULT_CHAR(), ...JSON.parse(raw) };
         writeCharToForm();
         syncAll();
       }
+      atualizarMenuFichas();
     };
 
     window.gmPartyBanquet = async () => {
@@ -3751,20 +3698,13 @@
       if (!campId) return;
       for (const p of (window._gmRosterCache || [])) {
         const docId = p.playerId || p.ownerUid || p.id;
-        const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10);
-        const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2));
+        const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10) + (p.raceId === "gigante" ? 25 : 0);
+        const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2) + (p.raceId === "humano" ? 1 : 0));
         const nextHp = Math.min(maxHp, (p.currentHp ?? maxHp) + 25);
         const nextPd = Math.min(maxPd, (p.currentPd ?? maxPd) + 1);
         if (db && docId && docId !== "local") {
-          await updateSheetVitals({
-            db,
-            campaignId: campId,
-            memberUid: docId,
-            characterId: p.id,
-            currentHp: nextHp,
-            currentPd: nextPd,
-            actorUid: currentUser?.uid || null
-          });
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
         }
       }
       showToast("Banquete aplicado: +25 PV e +1 PD para o bando!");
@@ -3775,24 +3715,28 @@
       if (!campId) return;
       for (const p of (window._gmRosterCache || [])) {
         const docId = p.playerId || p.ownerUid || p.id;
-        const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10);
-        const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2));
+        const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10) + (p.raceId === "gigante" ? 25 : 0);
+        const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2) + (p.raceId === "humano" ? 1 : 0));
         if (db && docId && docId !== "local") {
-          await updateSheetVitals({
-            db,
-            campaignId: campId,
-            memberUid: docId,
-            characterId: p.id,
-            currentHp: maxHp,
-            currentPd: maxPd,
-            actorUid: currentUser?.uid || null
-          });
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: maxHp, currentPd: maxPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: maxHp, currentPd: maxPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
         }
       }
       showToast("PV e PD máximos restaurados para a nova sessão!");
     };
 
-    // Eventos de Login e Campanhas
+    for (const nome of ["gmQuickAdjust", "gmPartyBanquet", "gmPartyFullReset", "saveShipToCloud"]) {
+      const original = window[nome];
+      window[nome] = async (...args) => {
+        try {
+          return await original(...args);
+        } catch (err) {
+          console.error(nome, err);
+          showToast("Não foi possível salvar: " + traduzirErroFirestore(err));
+        }
+      };
+    }
+
     document.getElementById("btnLoginEntrar")?.addEventListener("click", async () => {
       const errEl = document.getElementById("loginErrorMsg");
       errEl.textContent = "";
@@ -3819,8 +3763,12 @@
       }
     });
 
+    document.getElementById("loginPasswordInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("btnLoginEntrar")?.click();
+    });
+
     document.getElementById("btnLogout")?.addEventListener("click", async () => {
-      subs.clear();
+      pararTudoTempoReal();
       limparCampanhaAtiva();
       await sairDaConta();
     });
@@ -3839,7 +3787,7 @@
         await renderizarCampanhas();
       } catch (err) {
         msgEl.style.color = "#fda4af";
-        msgEl.textContent = err.message;
+        msgEl.textContent = traduzirErroFirestore(err);
       }
     });
 
@@ -3855,9 +3803,593 @@
         await renderizarCampanhas();
       } catch (err) {
         msgEl.style.color = "#fda4af";
-        msgEl.textContent = err.message;
+        msgEl.textContent = traduzirErroFirestore(err);
       }
     });
+
+    // ===== BESTIÁRIO DO MESTRE =====
+    const DEFAULT_BESTIARY = [
+      { id: "bst_marine_recruit", name: "Marinheiro Recruta", category: "Marinha", tier: "Capanga", side: "enemy", hp: 30, ca: 11, initMod: 0, atkBonus: 2, dmgExpr: "1d8+1", haki: "Nenhum", trait: "Formação Naval: +1 na rolagem de ataque se houver outro marinheiro aliado adjacente ao alvo." },
+      { id: "bst_marine_captain", name: "Capitão da Marinha", category: "Marinha", tier: "Elite", side: "enemy", hp: 75, ca: 14, initMod: 2, atkBonus: 4, dmgExpr: "1d8+3", haki: "Armamento Nv.1", trait: "Soru & Lâmina da Justiça: Move-se sem provocar oportunidade e possui Técnica Assinatura (2d10+3)." },
+      { id: "bst_vice_admiral", name: "Vice-Almirante", category: "Marinha", tier: "Chefe", side: "enemy", hp: 135, ca: 17, initMod: 4, atkBonus: 7, dmgExpr: "1d12+5", haki: "Obs. Nv.2 / Arm. Nv.2", trait: "Mestre do Rokushiki & Haki: Atinge usuários de Logia, soma +1d8 de dano de Haki e esquiva como reação (1x/rodada)." },
+      { id: "bst_pirate_thug", name: "Pirata de Convés / Bandido", category: "Piratas & Submundo", tier: "Capanga", side: "enemy", hp: 35, ca: 11, initMod: 1, atkBonus: 2, dmgExpr: "1d8+2", haki: "Nenhum", trait: "Jogo Sujo: Ganha +2 no ataque contra alvos flanqueados, derrubados ou já feridos na rodada." },
+      { id: "bst_bounty_hunter", name: "Caçador de Recompensas (Kairoseki)", category: "Piratas & Submundo", tier: "Elite", side: "enemy", hp: 65, ca: 14, initMod: 3, atkBonus: 4, dmgExpr: "1d8+3", haki: "Nenhum", trait: "Rede de Kairoseki: Em acerto crítico ou agarrão (FOR/AGI CD 14), anula poderes de Akuma no Mi e impõe -3 físico." },
+      { id: "bst_supernova_rival", name: "Capitão Pirata Rival (Supernova)", category: "Piratas & Submundo", tier: "Chefe", side: "enemy", hp: 115, ca: 16, initMod: 4, atkBonus: 6, dmgExpr: "1d12+4", haki: "Armamento Nv.1", trait: "Akuma no Mi Nv.1 & Ambição: Pode disparar Técnica Assinatura (2d10+4) até 2 vezes no combate." },
+      { id: "bst_cp9_agent", name: "Agente da Cipher Pol (CP9)", category: "Governo Mundial", tier: "Elite", side: "enemy", hp: 85, ca: 16, initMod: 4, atkBonus: 5, dmgExpr: "1d12+3", haki: "Nenhum", trait: "Rokushiki Completo: Tekkai (+3 CA como reação), Rankyaku (corte à distância) e Shigan (ignora redução simples)." },
+      { id: "bst_pacifista", name: "Pacifista (Unidade PX)", category: "Governo Mundial", tier: "Chefe", side: "enemy", hp: 140, ca: 17, initMod: 1, atkBonus: 6, dmgExpr: "2d10+4", haki: "Nenhum", trait: "Blindagem Wapometal & Laser: Reduz em 4 todo dano físico comum; disparo de laser em linha de 12m." },
+      { id: "bst_seraphim", name: "Seraphim (Unidade S-)", category: "Governo Mundial", tier: "Colosso", side: "enemy", hp: 185, ca: 19, initMod: 5, atkBonus: 8, dmgExpr: "2d10+6", haki: "Arm. Nv.2 / Obs. Nv.1", trait: "Chama Lunaria + Green Blood: Com chama acesa ganha +3 CA e reduz dano em 5; apagar a chama dá +2 AGI." },
+      { id: "bst_grandline_beast", name: "Fera Gigante da Grand Line", category: "Feras & Reis dos Mares", tier: "Elite", side: "enemy", hp: 80, ca: 13, initMod: 2, atkBonus: 5, dmgExpr: "1d12+4", haki: "Nenhum", trait: "Investida Selvagem: Ao avançar 6m em linha reta, derruba o alvo se falhar em FOR/AGI CD 14." },
+      { id: "bst_sea_king", name: "Rei dos Mares (Sea King)", category: "Feras & Reis dos Mares", tier: "Colosso", side: "enemy", hp: 210, ca: 15, initMod: 1, atkBonus: 7, dmgExpr: "2d10+6", haki: "Nenhum", trait: "Terror Abissal: Causa dano dobrado no casco de navios e engole alvos médios em acerto crítico (10 dano/turno)." },
+      { id: "bst_ruin_guardian", name: "Guardião Ancestral & Dial", category: "Feras & Reis dos Mares", tier: "Chefe", side: "enemy", hp: 120, ca: 16, initMod: 2, atkBonus: 6, dmgExpr: "1d12+5", haki: "Obs. Nv.1", trait: "Dial de Impacto: 1x/combate absorve um golpe corpo a corpo e devolve 2d10 de dano de onda de choque." }
+    ];
+
+    let customBestiary = [];
+
+    function loadCustomBestiary() {
+      try {
+        const raw = localStorage.getItem("op_rpg_custom_bestiary");
+        customBestiary = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(customBestiary)) customBestiary = [];
+      } catch {
+        customBestiary = [];
+      }
+    }
+
+    function saveCustomBestiary() {
+      localStorage.setItem("op_rpg_custom_bestiary", JSON.stringify(customBestiary));
+      const campId = getCampanhaAtivaId();
+      if (db && currentUser && campId && isGmUnlocked) {
+        setDoc(
+          doc(db, "campanhas", campId, "meta", "bestiary"),
+          { items: customBestiary, updatedBy: currentUser.uid, updatedAt: Date.now() },
+          { merge: true }
+        ).catch((err) => console.error("Erro ao sincronizar bestiário:", err));
+      }
+    }
+
+    function getAllBestiaryEntries() {
+      return [...customBestiary, ...DEFAULT_BESTIARY];
+    }
+
+    function renderBestiary() {
+      const grid = document.getElementById("gmBestiaryGrid");
+      const badge = document.getElementById("bestiaryCountBadge");
+      if (!grid) return;
+
+      const q = (document.getElementById("bestiarySearchInput")?.value || "").trim().toLowerCase();
+      const cat = document.getElementById("bestiaryCategoryFilter")?.value || "all";
+      const tier = document.getElementById("bestiaryTierFilter")?.value || "all";
+
+      const all = getAllBestiaryEntries();
+      const filtered = all.filter((item) => {
+        if (cat !== "all" && item.category !== cat) return false;
+        if (tier !== "all" && item.tier !== tier) return false;
+        if (q) {
+          const hay = `${item.name} ${item.category} ${item.tier} ${item.trait} ${item.haki || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (badge) {
+        badge.textContent = `${filtered.length} ${filtered.length === 1 ? "Criatura" : "Criaturas"}`;
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="compendium-card"><p class="muted">Nenhuma criatura encontrada com os filtros atuais.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((b) => {
+        const tierPillClass = b.tier === "Capanga" ? "" : (b.tier === "Elite" ? "gold" : (b.tier === "Chefe" ? "crimson" : "purple"));
+        const isCustom = b.category === "Customizado";
+        return `
+          <div class="compendium-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                <h3>${escapeHtml(b.name)}</h3>
+                <span class="pill ${tierPillClass}">${escapeHtml(b.tier)}</span>
+              </div>
+              <p class="muted" style="font-size:0.78rem;">${escapeHtml(b.category)} • Haki: <strong>${escapeHtml(b.haki || "Nenhum")}</strong></p>
+
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                <span class="pill crimson">PV ${safeNum(b.hp)}</span>
+                <span class="pill">CA ${safeNum(b.ca)}</span>
+                <span class="pill gold">Atk 1d20${fmtMod(b.atkBonus)}</span>
+                <span class="pill">Dano ${escapeHtml(b.dmgExpr)}</span>
+              </div>
+
+              <p class="muted mt-2" style="font-size:0.82rem;">${escapeHtml(b.trait || "")}</p>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="btn sm" onclick="spawnBestiaryCreature('${escapeHtml(b.id)}', 1)">+ Invocar (1)</button>
+              <button class="btn sm secondary" onclick="spawnBestiaryCreature('${escapeHtml(b.id)}', 3)">+3 Horda</button>
+              <button class="btn sm secondary" onclick="loadBestiaryToCombatForm('${escapeHtml(b.id)}')">Editar</button>
+              ${isCustom ? `<button class="btn sm danger" onclick="deleteCustomBestiaryEntry('${escapeHtml(b.id)}')">Excluir</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.renderBestiary = renderBestiary;
+
+    window.resetBestiaryFilters = () => {
+      document.getElementById("bestiarySearchInput").value = "";
+      document.getElementById("bestiaryCategoryFilter").value = "all";
+      document.getElementById("bestiaryTierFilter").value = "all";
+      renderBestiary();
+    };
+
+    window.spawnBestiaryCreature = (bestiaryId, count = 1) => {
+      if (!ensureGmCombatAccess()) return;
+      const entry = getAllBestiaryEntries().find((x) => x.id === bestiaryId);
+      if (!entry) return;
+
+      const qty = Math.max(1, Math.min(10, Number(count) || 1));
+      const existingCount = combatants.filter((c) => c.bestiaryId === entry.id || c.name.startsWith(entry.name)).length;
+
+      for (let i = 0; i < qty; i++) {
+        const indexNum = existingCount + i + 1;
+        const displayName = (qty > 1 || existingCount > 0) ? `${entry.name} #${indexNum}` : entry.name;
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const initRoll = d20 + (entry.initMod || 0);
+
+        combatants.push({
+          id: "cmb_" + Math.random().toString(36).slice(2, 9),
+          bestiaryId: entry.id,
+          name: displayName,
+          side: entry.side || "enemy",
+          hp: safeNum(entry.hp, 50),
+          maxHp: safeNum(entry.hp, 50),
+          ca: safeNum(entry.ca, 12),
+          initMod: safeNum(entry.initMod, 0),
+          initRoll,
+          atkBonus: safeNum(entry.atkBonus, 2),
+          dmgExpr: entry.dmgExpr || "1d8+2"
+        });
+      }
+
+      combatants.sort((a, b) => b.initRoll - a.initRoll);
+      saveCombatLocal();
+      renderCombatTracker();
+      pushCombatLog(`Bestiário: <strong>${qty}x ${escapeHtml(entry.name)}</strong> invocado(s) na cena!`);
+      showToast(`${qty}x ${entry.name} adicionado(s) ao combate!`);
+    };
+
+    window.loadBestiaryToCombatForm = (bestiaryId) => {
+      if (!ensureGmCombatAccess()) return;
+      const entry = getAllBestiaryEntries().find((x) => x.id === bestiaryId);
+      if (!entry) return;
+
+      document.getElementById("enemyNameInput").value = entry.name;
+      document.getElementById("enemySideSelect").value = entry.side || "enemy";
+      document.getElementById("enemyHpInput").value = safeNum(entry.hp, 50);
+      document.getElementById("enemyCaInput").value = safeNum(entry.ca, 12);
+      document.getElementById("enemyInitModInput").value = safeNum(entry.initMod, 0);
+      document.getElementById("enemyAtkBonusInput").value = safeNum(entry.atkBonus, 2);
+      document.getElementById("enemyDmgExprInput").value = entry.dmgExpr || "1d8+2";
+      document.getElementById("enemyNameInput").focus();
+      showToast(`Dados de "${entry.name}" carregados no formulário de combate.`);
+    };
+
+    window.saveEnemyFormToBestiary = () => {
+      if (!ensureGmCombatAccess()) return;
+      const name = document.getElementById("enemyNameInput").value.trim();
+      if (!name) {
+        showToast("Digite um nome para salvar no Bestiário.");
+        return;
+      }
+      const side = document.getElementById("enemySideSelect").value || "enemy";
+      const hp = Math.max(1, Number(document.getElementById("enemyHpInput").value) || 50);
+      const ca = Math.max(1, Number(document.getElementById("enemyCaInput").value) || 12);
+      const initMod = Number(document.getElementById("enemyInitModInput").value) || 0;
+      const atkBonus = Number(document.getElementById("enemyAtkBonusInput").value) || 0;
+      const dmgExpr = document.getElementById("enemyDmgExprInput").value.trim() || "1d8+2";
+
+      customBestiary.unshift({
+        id: "bst_custom_" + Math.random().toString(36).slice(2, 9),
+        name,
+        category: "Customizado",
+        tier: hp >= 160 ? "Colosso" : (hp >= 100 ? "Chefe" : (hp >= 60 ? "Elite" : "Capanga")),
+        side,
+        hp,
+        ca,
+        initMod,
+        atkBonus,
+        dmgExpr,
+        haki: "Customizado",
+        trait: "Criatura personalizada salva pelo Mestre da campanha."
+      });
+
+      saveCustomBestiary();
+      renderBestiary();
+      showToast(`"${name}" salvo no Bestiário!`);
+    };
+
+    window.deleteCustomBestiaryEntry = (bestiaryId) => {
+      if (!ensureGmCombatAccess()) return;
+      customBestiary = customBestiary.filter((x) => x.id !== bestiaryId);
+      saveCustomBestiary();
+      renderBestiary();
+      showToast("Criatura removida do Bestiário.");
+    };
+
+    // ===== MOTOR DE COMBATE =====
+    function ensureGmCombatAccess() {
+      if (!isGmUnlocked) {
+        showToast("Apenas o Mestre pode controlar o combate.");
+        return false;
+      }
+      return true;
+    }
+
+    let combatants = [];
+    let activeTurnIndex = 0;
+    let combatRound = 1;
+    let combatLogs = [];
+
+    function saveCombatLocal() {
+      const state = {
+        combatants,
+        activeTurnIndex,
+        combatRound,
+        combatLogs,
+        updatedBy: currentUser?.uid || "",
+        updatedAt: Date.now()
+      };
+      localStorage.setItem("op_rpg_combat_local", JSON.stringify(state));
+      const campId = getCampanhaAtivaId();
+      if (db && currentUser && campId && isGmUnlocked) {
+        setDoc(doc(db, "campanhas", campId, "meta", "combat"), state, { merge: true }).catch((err) => {
+          console.error("Erro ao sincronizar combate:", err);
+        });
+      }
+    }
+
+    function loadCombatLocal() {
+      const raw = localStorage.getItem("op_rpg_combat_local");
+      if (!raw) {
+        readFormToChar();
+        const maxHp = 50 + (charData.attrs.vig * 10);
+        combatants = [
+          {
+            id: "cmb_player_main",
+            name: charData.name || "Pirata",
+            side: "ally",
+            hp: charData.currentHp ?? maxHp,
+            maxHp,
+            ca: 10 + charData.attrs.agi,
+            initMod: charData.attrs.agi + (charData.haki?.obs >= 1 ? 2 : 0),
+            initRoll: 10 + charData.attrs.agi,
+            atkBonus: Math.max(charData.attrs.for, charData.attrs.agi),
+            dmgExpr: `1d8${fmtMod(Math.max(charData.attrs.for, charData.attrs.agi))}`
+          },
+          {
+            id: "cmb_marine_01",
+            name: "Oficial da Marinha",
+            side: "enemy",
+            hp: 45,
+            maxHp: 45,
+            ca: 13,
+            initMod: 1,
+            initRoll: 11,
+            atkBonus: 3,
+            dmgExpr: "1d8+2"
+          }
+        ];
+        activeTurnIndex = 0;
+        combatRound = 1;
+        combatLogs = [];
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        combatants = Array.isArray(parsed.combatants) ? parsed.combatants : [];
+        activeTurnIndex = safeNum(parsed.activeTurnIndex, 0);
+        combatRound = Math.max(1, safeNum(parsed.combatRound, 1));
+        combatLogs = Array.isArray(parsed.combatLogs) ? parsed.combatLogs : [];
+      } catch {
+        combatants = [];
+      }
+    }
+
+    function pushCombatLog(text, isCrit = false, isFumble = false) {
+      combatLogs.unshift({
+        text,
+        isCrit,
+        isFumble,
+        time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      });
+      combatLogs = combatLogs.slice(0, 40);
+      saveCombatLocal();
+      renderCombatLogs();
+    }
+
+    function renderCombatLogs() {
+      const el = document.getElementById("combatLogList");
+      if (!el) return;
+      el.innerHTML = combatLogs.length
+        ? combatLogs.map((l) => `<div class="log-entry ${l.isCrit ? "crit" : ""} ${l.isFumble ? "fumble" : ""}"><span class="muted" style="font-size:0.75rem;">[${l.time}]</span> ${l.text}</div>`).join("")
+        : `<p class="muted">Nenhuma ação de combate registrada ainda.</p>`;
+    }
+
+    window.clearCombatLog = () => {
+      if (!ensureGmCombatAccess()) return;
+      combatLogs = [];
+      saveCombatLocal();
+      renderCombatLogs();
+    };
+
+    function parseAndRollDiceExpr(expr = "1d8+2") {
+      const clean = String(expr).replace(/\s+/g, "").toLowerCase();
+      const match = clean.match(/^(\d+)d(\d+)([+-]\d+)?$/);
+      if (!match) {
+        const flat = Number(clean);
+        return { total: Number.isFinite(flat) ? flat : 4, rolls: [], mod: 0, label: expr };
+      }
+      const count = Math.max(1, Math.min(20, Number(match[1])));
+      const sides = Math.max(2, Math.min(100, Number(match[2])));
+      const mod = Number(match[3] || 0);
+      const rolls = [];
+      let sum = 0;
+      for (let i = 0; i < count; i++) {
+        const r = Math.floor(Math.random() * sides) + 1;
+        rolls.push(r);
+        sum += r;
+      }
+      return { total: Math.max(1, sum + mod), rolls, mod, label: `${count}d${sides}${fmtMod(mod)}` };
+    }
+
+    function renderCombatTracker() {
+      const listEl = document.getElementById("combatTrackerList");
+      const roundEl = document.getElementById("combatRoundNum");
+      if (roundEl) roundEl.textContent = String(combatRound);
+      if (!listEl) return;
+
+      if (!combatants.length) {
+        listEl.innerHTML = `<p class="muted">Nenhum combatente na cena. Adicione inimigos ou puxe o bando da campanha.</p>`;
+        return;
+      }
+
+      if (activeTurnIndex >= combatants.length) activeTurnIndex = 0;
+
+      listEl.innerHTML = combatants.map((c, idx) => {
+        const isTurn = idx === activeTurnIndex;
+        const pct = Math.max(0, Math.min(100, (c.hp / Math.max(1, c.maxHp)) * 100));
+        const targets = combatants.filter((_, j) => j !== idx);
+
+        return `
+          <div class="combatant-card ${c.side === "enemy" ? "enemy" : "ally"} ${isTurn ? "active-turn" : ""}">
+            <div class="combatant-top">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong>${escapeHtml(c.name)}</strong>
+                  <span class="pill ${c.side === "enemy" ? "crimson" : ""}">${c.side === "enemy" ? "Inimigo" : "Aliado"}</span>
+                  ${c.hp <= 0 ? `<span class="pill crimson">Nocauteado</span>` : ""}
+                  ${isTurn ? `<span class="pill gold">Turno Atual</span>` : ""}
+                </div>
+                <div class="muted mt-2" style="font-size:0.8rem;">
+                  CA: <strong class="mono">${c.ca}</strong> • Ataque: <strong class="mono">1d20${fmtMod(c.atkBonus)}</strong> • Dano: <strong class="mono">${escapeHtml(c.dmgExpr)}</strong>
+                </div>
+              </div>
+              <div class="init-badge">Init ${c.initRoll}</div>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+                <span>PV</span>
+                <span class="mono">${c.hp} / ${c.maxHp}</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+
+            ${targets.length ? `
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <select id="atk_target_${escapeHtml(c.id)}" style="flex:1; min-width:160px; padding:7px 10px; font-size:0.82rem;">
+                  ${targets.map((t) => `<option value="${escapeHtml(t.id)}">Alvo: ${escapeHtml(t.name)} (CA ${t.ca})</option>`).join("")}
+                </select>
+                <button class="btn sm" onclick="combatAttackTarget('${escapeHtml(c.id)}')">Atacar Alvo</button>
+              </div>
+            ` : ""}
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button class="btn sm secondary" onclick="combatAdjustHp('${escapeHtml(c.id)}', -10)">-10 PV</button>
+              <button class="btn sm secondary" onclick="combatAdjustHp('${escapeHtml(c.id)}', -5)">-5 PV</button>
+              <button class="btn sm secondary" onclick="combatAdjustHp('${escapeHtml(c.id)}', 10)">+10 PV</button>
+              <button class="btn sm secondary" onclick="combatRollSingleInit('${escapeHtml(c.id)}')">Rolar Init</button>
+              <button class="btn sm danger" onclick="removeCombatant('${escapeHtml(c.id)}')">Remover</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addCombatantFromForm = () => {
+      if (!ensureGmCombatAccess()) return;
+      const name = document.getElementById("enemyNameInput").value.trim() || "Combatente Sem Nome";
+      const side = document.getElementById("enemySideSelect").value || "enemy";
+      const maxHp = Math.max(1, Number(document.getElementById("enemyHpInput").value) || 50);
+      const ca = Math.max(1, Number(document.getElementById("enemyCaInput").value) || 12);
+      const initMod = Number(document.getElementById("enemyInitModInput").value) || 0;
+      const atkBonus = Number(document.getElementById("enemyAtkBonusInput").value) || 0;
+      const dmgExpr = document.getElementById("enemyDmgExprInput").value.trim() || "1d8+2";
+      const initRoll = Math.floor(Math.random() * 20) + 1 + initMod;
+
+      combatants.push({
+        id: "cmb_" + Math.random().toString(36).slice(2, 9),
+        name,
+        side,
+        hp: maxHp,
+        maxHp,
+        ca,
+        initMod,
+        initRoll,
+        atkBonus,
+        dmgExpr
+      });
+
+      combatants.sort((a, b) => b.initRoll - a.initRoll);
+      document.getElementById("enemyNameInput").value = "";
+      saveCombatLocal();
+      renderCombatTracker();
+      pushCombatLog(`<strong>${escapeHtml(name)}</strong> entrou no combate (Iniciativa ${initRoll}).`);
+      showToast(`${name} adicionado ao combate!`);
+    };
+
+    window.rollAllInitiatives = () => {
+      if (!ensureGmCombatAccess()) return;
+      combatants = combatants.map((c) => {
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        return { ...c, initRoll: d20 + (c.initMod || 0) };
+      });
+      combatants.sort((a, b) => b.initRoll - a.initRoll);
+      activeTurnIndex = 0;
+      combatRound = 1;
+      saveCombatLocal();
+      renderCombatTracker();
+      pushCombatLog("Iniciativas roladas e ordem de turnos definida para a <strong>Rodada 1</strong>.");
+      showToast("Iniciativas roladas!");
+    };
+
+    window.combatRollSingleInit = (id) => {
+      if (!ensureGmCombatAccess()) return;
+      const c = combatants.find((x) => x.id === id);
+      if (!c) return;
+      const d20 = Math.floor(Math.random() * 20) + 1;
+      c.initRoll = d20 + (c.initMod || 0);
+      combatants.sort((a, b) => b.initRoll - a.initRoll);
+      activeTurnIndex = 0;
+      saveCombatLocal();
+      renderCombatTracker();
+      pushCombatLog(`<strong>${escapeHtml(c.name)}</strong> rolou Iniciativa: 1d20(${d20}) ${fmtMod(c.initMod)} = <strong>${c.initRoll}</strong>.`);
+    };
+
+    window.nextCombatTurn = () => {
+      if (!ensureGmCombatAccess()) return;
+      if (!combatants.length) return;
+      activeTurnIndex += 1;
+      if (activeTurnIndex >= combatants.length) {
+        activeTurnIndex = 0;
+        combatRound += 1;
+        pushCombatLog(`<strong>Nova Rodada ${combatRound}</strong> iniciada!`);
+      }
+      saveCombatLocal();
+      renderCombatTracker();
+    };
+
+    window.combatAdjustHp = (id, delta) => {
+      if (!ensureGmCombatAccess()) return;
+      const c = combatants.find((x) => x.id === id);
+      if (!c) return;
+      c.hp = Math.max(0, Math.min(c.maxHp, c.hp + delta));
+      saveCombatLocal();
+      renderCombatTracker();
+    };
+
+    window.removeCombatant = (id) => {
+      if (!ensureGmCombatAccess()) return;
+      combatants = combatants.filter((x) => x.id !== id);
+      if (activeTurnIndex >= combatants.length) activeTurnIndex = 0;
+      saveCombatLocal();
+      renderCombatTracker();
+    };
+
+    window.combatAttackTarget = (attackerId) => {
+      if (!ensureGmCombatAccess()) return;
+      const attacker = combatants.find((x) => x.id === attackerId);
+      const sel = document.getElementById("atk_target_" + attackerId);
+      const defender = combatants.find((x) => x.id === sel?.value);
+      if (!attacker || !defender) return;
+
+      const d20 = Math.floor(Math.random() * 20) + 1;
+      const atkTotal = d20 + (attacker.atkBonus || 0);
+      const isCrit = d20 === 20;
+      const isFumble = d20 === 1;
+      const hit = isCrit || (!isFumble && atkTotal >= defender.ca);
+
+      if (!hit) {
+        pushCombatLog(
+          `<strong>${escapeHtml(attacker.name)}</strong> atacou <strong>${escapeHtml(defender.name)}</strong> (CA ${defender.ca}): 1d20(${d20}) ${fmtMod(attacker.atkBonus)} = <strong>${atkTotal}</strong> — <strong>ERROU!</strong>`,
+          false,
+          isFumble
+        );
+        return;
+      }
+
+      const dmgRoll = parseAndRollDiceExpr(attacker.dmgExpr);
+      const finalDmg = isCrit ? dmgRoll.total * 2 : dmgRoll.total;
+      defender.hp = Math.max(0, defender.hp - finalDmg);
+      saveCombatLocal();
+      renderCombatTracker();
+
+      pushCombatLog(
+        `<strong>${escapeHtml(attacker.name)}</strong> acertou <strong>${escapeHtml(defender.name)}</strong> (CA ${defender.ca}) com <strong>${atkTotal}</strong> e causou <strong>${finalDmg} de dano</strong> (${dmgRoll.label}${isCrit ? " • CRÍTICO 2x" : ""})!`,
+        isCrit,
+        false
+      );
+    };
+
+    window.importPartyToCombat = () => {
+      if (!ensureGmCombatAccess()) return;
+      const roster = window._gmRosterCache || [];
+      if (!roster.length) {
+        readFormToChar();
+        const maxHp = 50 + (charData.attrs.vig * 10) + (charData.raceId === "gigante" ? 25 : 0);
+        const exists = combatants.some((c) => c.name === charData.name);
+        if (!exists) {
+          combatants.push({
+            id: "cmb_" + Math.random().toString(36).slice(2, 9),
+            name: charData.name,
+            side: "ally",
+            hp: charData.currentHp ?? maxHp,
+            maxHp,
+            ca: 10 + charData.attrs.agi,
+            initMod: charData.attrs.agi + (charData.haki?.obs >= 1 ? 2 : 0),
+            initRoll: 10 + charData.attrs.agi,
+            atkBonus: Math.max(charData.attrs.for, charData.attrs.agi),
+            dmgExpr: `1d8${fmtMod(Math.max(charData.attrs.for, charData.attrs.agi))}`
+          });
+        }
+      } else {
+        for (const p of roster) {
+          const already = combatants.some((c) => c.sourcePlayerId === (p.playerId || p.id));
+          if (already) continue;
+          const vig = safeNum(p.attrs?.vig);
+          const agi = safeNum(p.attrs?.agi);
+          const fr = safeNum(p.attrs?.for);
+          const maxHp = 50 + (vig * 10) + (p.raceId === "gigante" ? 25 : 0);
+          const bestAtk = Math.max(fr, agi);
+          combatants.push({
+            id: "cmb_" + Math.random().toString(36).slice(2, 9),
+            sourcePlayerId: p.playerId || p.id,
+            name: p.name || "Pirata",
+            side: "ally",
+            hp: safeNum(p.currentHp, maxHp),
+            maxHp,
+            ca: 10 + agi,
+            initMod: agi + (safeNum(p.haki?.obs) >= 1 ? 2 : 0),
+            initRoll: 10 + agi,
+            atkBonus: bestAtk,
+            dmgExpr: `1d8${fmtMod(bestAtk)}`
+          });
+        }
+      }
+      saveCombatLocal();
+      renderCombatTracker();
+      showToast("Bando importado para o combate!");
+    };
+
+    window.resetCombatTracker = () => {
+      if (!ensureGmCombatAccess()) return;
+      combatants = [];
+      activeTurnIndex = 0;
+      combatRound = 1;
+      saveCombatLocal();
+      renderCombatTracker();
+      showToast("Combate limpo.");
+    };
 
     // Boot
     initSelectors();
@@ -3869,17 +4401,16 @@
     if (localShipRaw) {
       try { shipData = { ...DEFAULT_SHIP(), ...JSON.parse(localShipRaw) }; } catch {}
     }
-    const localCombatRaw = localStorage.getItem("op_rpg_combat_local");
-    if (localCombatRaw) {
-      try { combatState = { ...DEFAULT_COMBAT(), ...JSON.parse(localCombatRaw) }; } catch {}
-    }
     writeCharToForm();
     writeShipToForm();
     syncAll();
     syncShip();
-    renderCombatTracker();
     renderLogs();
-    renderBackupSnapshots();
+    loadCustomBestiary();
+    renderBestiary();
+    loadCombatLocal();
+    renderCombatTracker();
+    renderCombatLogs();
 
     observarUsuario(async (user) => {
       currentUser = user;
@@ -3888,11 +4419,14 @@
         document.getElementById("app-autenticado").style.display = "block";
         updateAuthPill();
         const listas = await renderizarCampanhas();
+        if (unsubCampanhas) unsubCampanhas();
+        unsubCampanhas = observarMinhasCampanhas(
+          ({ comoMestre, comoPlayer }) => desenharListasCampanhas(comoMestre, comoPlayer),
+          (err) => console.error("Campanhas ao vivo:", err)
+        );
         await restaurarSessaoDaCampanha(user, listas);
       } else {
-        subs.clear();
-        playerSheetsCache = [];
-        backupSnapshotsCache = [];
+        pararTudoTempoReal();
         document.getElementById("tela-login").style.display = "flex";
         document.getElementById("app-autenticado").style.display = "none";
       }
