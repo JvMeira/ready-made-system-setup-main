@@ -31,11 +31,12 @@ export const DOC_IDS = {
 
 export const projectConfig = {
   apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
-  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3",
   authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
   projectId: "one-piece-rpg-8dbd2",
-  storageBucket: "one-piece-rpg-8dbd2.appspot.com",
+  storageBucket: "one-piece-rpg-8dbd2.firebasestorage.app",
   messagingSenderId: "867712919066",
+  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3",
+  measurementId: "G-1LE6V3EQTF",
 };
 
 export function validateFirebaseConfig(config = projectConfig) {
@@ -50,15 +51,15 @@ export function validateFirebaseConfig(config = projectConfig) {
 export function firebaseAuthErrorMessage(error) {
   switch (error?.code) {
     case "auth/configuration-not-found":
-      return "O cadastro ainda não está configurado no Firebase. No projeto one-piece-rpg-8dbd2, abra Authentication → Começar → Método de login e ative E-mail/senha.";
+      return "O cadastro ainda não está configurado no Firebase. No projeto one-piece-rpg-8dbd2, abra Authentication → Método de login e ative E-mail/senha.";
     case "auth/operation-not-allowed":
-      return "Este método de acesso está desativado. Ative E-mail/senha ou Google em Firebase → Authentication → Método de login.";
+      return "Este método de acesso está desativado. Ative E-mail/senha em Firebase → Authentication → Método de login.";
     case "auth/invalid-email":
       return "Digite um e-mail válido.";
     case "auth/missing-password":
       return "Digite sua senha.";
     case "auth/weak-password":
-      return "A senha não atende aos requisitos do Firebase. Use pelo menos 6 caracteres e confira a política de senhas do projeto.";
+      return "A senha deve ter pelo menos 6 caracteres.";
     case "auth/email-already-in-use":
       return "Já existe uma conta com este e-mail. Use Entrar.";
     case "auth/invalid-credential":
@@ -66,15 +67,13 @@ export function firebaseAuthErrorMessage(error) {
     case "auth/user-not-found":
       return "Não foi possível entrar. Confira seu e-mail e sua senha.";
     case "auth/unauthorized-domain":
-      return "Este endereço não está autorizado. Adicione o domínio do aplicativo em Firebase → Authentication → Configurações → Domínios autorizados.";
+      return "Este endereço não está autorizado. Adicione o domínio do aplicativo em Firebase → Authentication → Domínios autorizados.";
     case "auth/network-request-failed":
       return "Não foi possível conectar ao Firebase. Confira sua conexão e tente novamente.";
     case "auth/too-many-requests":
       return "Muitas tentativas de acesso. Aguarde um pouco e tente novamente.";
-    case "auth/popup-closed-by-user":
-      return "O acesso com Google foi cancelado. Tente novamente quando quiser.";
     default:
-      return "Não foi possível acessar sua conta. Tente novamente. Código: " + (error?.code || "erro desconhecido") + ".";
+      return "Não foi possível acessar sua conta. Código: " + (error?.code || "erro desconhecido") + ".";
   }
 }
 
@@ -82,14 +81,14 @@ export function firebaseSyncErrorMessage(error) {
   const code = error?.code || "";
   const detail = error?.message || "";
   if (code === "not-found" || /database \(default\) does not exist/i.test(detail)) {
-    return "O banco de dados ainda não foi criado. No console do Firebase, abra Firestore Database → Criar banco de dados e conclua a configuração.";
+    return "O banco de dados Firestore ainda não foi criado no console do Firebase.";
   }
   if (code.startsWith("auth/")) return firebaseAuthErrorMessage(error);
   switch (code) {
     case "cloud/timeout":
-      return "A nuvem não respondeu. Verifique se o Firestore Database foi criado e tente salvar novamente.";
+      return "Tempo limite esgotado ao comunicar com o Firestore. Tente novamente.";
     case "permission-denied":
-      return "O banco recusou o salvamento. As regras do Firestore precisam permitir que esta conta grave a própria ficha e a campanha.";
+      return "Permissão negada pelo Firestore. Verifique se você é membro/Mestre da campanha e as regras de segurança.";
     case "unauthenticated":
       return "Entre na sua conta novamente antes de salvar na nuvem.";
     case "unavailable":
@@ -139,7 +138,6 @@ export function getFirestoreInstance(config = projectConfig) {
 
 export const getFirebaseDb = getFirestoreInstance;
 
-// --- Referências alinhadas ao index_3.html ---
 export function campaignDocRef(db, campaignId) {
   return doc(db, COLLECTIONS.campaigns, campaignId);
 }
@@ -172,7 +170,6 @@ export function backupDocRef(db, campaignId, snapshotId) {
   return doc(db, COLLECTIONS.campaigns, campaignId, COLLECTIONS.backups, snapshotId);
 }
 
-// --- Fichas de Personagem (Usuário + Campanha) ---
 export async function listUserCharacters({ db = getFirestoreInstance(), uid }) {
   try {
     if (!uid) throw new Error("Informe uid para listar as fichas do usuário.");
@@ -218,10 +215,11 @@ export async function saveCharacterSheet({
     if (!charData?.id) throw new Error("Ficha sem id.");
 
     const now = Date.now();
+    const activeCamp = campaignCode || charData.campaignCode || "";
     const payload = {
       ...charData,
       id: charData.id,
-      campaignCode: campaignCode || charData.campaignCode || "",
+      campaignCode: activeCamp,
       playerId: targetUid,
       ownerUid: targetUid,
       ownerEmail: targetUid === actorUid ? (actorEmail || charData.ownerEmail || "") : (charData.ownerEmail || ""),
@@ -232,11 +230,11 @@ export async function saveCharacterSheet({
 
     await withTimeout(setDoc(userCharacterDocRef(db, targetUid, charData.id), payload, { merge: true }));
 
-    if (syncToCampaign && payload.campaignCode) {
-      await withTimeout(setDoc(campaignMemberSheetRef(db, payload.campaignCode, targetUid), payload, { merge: true }));
+    if (syncToCampaign && activeCamp) {
+      await withTimeout(setDoc(campaignMemberSheetRef(db, activeCamp, targetUid), payload, { merge: true }));
     }
 
-    return { ok: true, id: charData.id, campaignCode: payload.campaignCode };
+    return { ok: true, id: charData.id, campaignCode: activeCamp };
   } catch (error) {
     throw new Error(firebaseSyncErrorMessage(error));
   }
@@ -304,7 +302,6 @@ export async function listCampaignRosterOnce({ db = getFirestoreInstance(), camp
   }
 }
 
-// --- Navio Compartilhado (campanhas/{campaignId}/meta/ship) ---
 export async function loadSharedShip({ db = getFirestoreInstance(), campaignId }) {
   try {
     if (!campaignId) return null;
@@ -370,7 +367,6 @@ export async function patchDocumentFields({ db = getFirestoreInstance(), pathSeg
   }
 }
 
-// --- Backup Local (JSON) e Snapshots na Nuvem ---
 export async function exportCampaignBackup({
   db = getFirestoreInstance(),
   campaignId,
@@ -524,6 +520,7 @@ export async function restoreCampaignBackup({
             ...campaignFields,
             restoredAt: now,
             restoredBy: actorUid || null,
+            atualizadoEm: serverTimestamp(),
             updatedAt: now,
             syncedAt: serverTimestamp(),
           },
