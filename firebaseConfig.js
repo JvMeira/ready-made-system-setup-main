@@ -20,11 +20,12 @@ import {
 
 const firebaseConfig = {
   apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
-  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3",
   authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
   projectId: "one-piece-rpg-8dbd2",
-  storageBucket: "one-piece-rpg-8dbd2.appspot.com",
+  storageBucket: "one-piece-rpg-8dbd2.firebasestorage.app",
   messagingSenderId: "867712919066",
+  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3",
+  measurementId: "G-1LE6V3EQTF"
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
@@ -33,6 +34,8 @@ export const db = getFirestore(app);
 
 function traduzirErroAuth(err) {
   switch (err?.code || "") {
+    case "auth/api-key-not-valid":
+      return "Chave de API do Firebase inválida. Verifique o firebaseConfig.";
     case "auth/invalid-email":
       return "E-mail inválido.";
     case "auth/invalid-credential":
