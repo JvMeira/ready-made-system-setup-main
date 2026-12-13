@@ -902,6 +902,96 @@
         box-shadow: none !important;
       }
     }
+
+    /* ===== MAPA INTERATIVO DA CAMPANHA ===== */
+    .map-stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 340px;
+      max-height: 68vh;
+      background: #050d18;
+      border: 2px solid var(--border-gold);
+      border-radius: var(--radius);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .map-stage-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .map-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(245, 194, 66, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 194, 66, 0.14) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+    }
+    .map-token {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      z-index: 5;
+      transition: box-shadow 0.15s ease;
+    }
+    .map-token.movable {
+      cursor: grab;
+      z-index: 10;
+    }
+    .map-token.movable:active,
+    .map-token.dragging {
+      cursor: grabbing;
+      z-index: 20;
+    }
+    .map-token-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2.5px solid var(--sea);
+      background: var(--bg-card);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+    }
+    .map-token.enemy .map-token-avatar {
+      border-color: var(--crimson);
+    }
+    .map-token.movable .map-token-avatar {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 194, 66, 0.35), 0 8px 18px rgba(0, 0, 0, 0.7);
+    }
+    .map-token-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      pointer-events: none;
+    }
+    .map-token-label {
+      background: rgba(7, 17, 30, 0.88);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -968,6 +1058,7 @@
           <button class="tab-btn" data-tab="gm">Painel do Mestre</button>
           <button class="tab-btn" data-tab="roller">Rolador & Arcos</button>
           <button class="tab-btn" data-tab="wanted">Cartaz Wanted</button>
+          <button class="tab-btn" data-tab="map">Mapa</button>
         </nav>
       </div>
     </header>
@@ -2159,6 +2250,64 @@
         <div class="mt-3 no-print" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn sm" onclick="document.getElementById('charAvatarFileInput').click()">Alterar Foto do Personagem</button>
           <button type="button" class="btn sm secondary" onclick="window.print()">Imprimir / Salvar Cartaz em PDF</button>
+        </div>
+      </section>
+
+      <!-- ABA: MAPA INTERATIVO DA CAMPANHA -->
+      <section id="tab-map" class="tab-panel">
+        <div class="card gold-border">
+          <h2>
+            <span>Mapa Interativo da Campanha — <span id="mapTitleDisplay">Grand Line</span></span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn sm secondary" onclick="toggleMapGrid()">Grade Tática</button>
+              <button type="button" class="btn sm secondary" onclick="syncMapTokensFromRoster()">Sincronizar Bando</button>
+              <button type="button" class="btn sm" onclick="saveMapStateToCloud(false)">Salvar Mapa</button>
+            </div>
+          </h2>
+
+          <!-- Controles exclusivos do Mestre -->
+          <div id="mapGmControls" class="tech-card mb-2" style="display:none; border-color: var(--border-gold);">
+            <h3>Controles do Mestre (Trocar Mapa & Tokens de NPC)</h3>
+            <div class="form-grid mt-2">
+              <div class="field">
+                <label for="mapPresetSelect">Mapa Predefinido</label>
+                <select id="mapPresetSelect" onchange="applyMapPreset(this.value)">
+                  <option value="grandline">Grand Line — Rota dos Mares</option>
+                  <option value="eastblue">East Blue — Arquipélagos</option>
+                  <option value="newworld">Novo Mundo — Territórios Extremos</option>
+                  <option value="custom">URL Personalizada</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="mapCustomUrlInput">URL da Imagem do Mapa</label>
+                <input id="mapCustomUrlInput" type="url" placeholder="https://..." oninput="setCustomMapUrl(this.value)" />
+              </div>
+              <div class="field">
+                <label for="mapNpcNameInput">Nome do NPC / Inimigo no Mapa</label>
+                <input id="mapNpcNameInput" type="text" placeholder="Ex.: Navio da Marinha / Arlong" />
+              </div>
+              <div class="field">
+                <label for="mapNpcSideSelect">Tipo de Token</label>
+                <div style="display:flex; gap:8px;">
+                  <select id="mapNpcSideSelect">
+                    <option value="enemy">Inimigo / Rival</option>
+                    <option value="ally">Aliado / NPC</option>
+                  </select>
+                  <button type="button" class="btn sm" onclick="addMapNpcToken()">+ Token</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="muted mb-2" id="mapPermissionHint" style="font-size:0.82rem;"></p>
+
+          <div class="map-stage-wrap" id="mapStageWrap" onclick="handleMapStageClick(event)">
+            <img id="mapStageImg" class="map-stage-bg" src="" alt="Mapa da Campanha" />
+            <div id="mapGridOverlay" class="map-grid-overlay" style="display:none;"></div>
+            <div id="mapTokensLayer"></div>
+          </div>
+
+          <div class="mt-3" id="mapTokenLegend" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
         </div>
       </section>
     </main>
@@ -3933,6 +4082,7 @@
       } catch (err) { console.error("Navio/Bestiário/Economia:", err); }
       if (isGmUnlocked) assinarRosterTempoReal();
       assinarMesaTempoReal();
+      await iniciarMapaDaCampanha();
       await carregarBiblioteca();
 
       const aba = localStorage.getItem("op_rpg_aba");
@@ -3946,6 +4096,7 @@
       if (unsubNavio) { unsubNavio(); unsubNavio = null; }
       if (unsubEconomy) { unsubEconomy(); unsubEconomy = null; }
       if (unsubRolagens) { unsubRolagens(); unsubRolagens = null; }
+      if (unsubMap) { unsubMap(); unsubMap = null; }
       rollLogsNuvem = [];
       renderLogs();
     }
@@ -4273,6 +4424,7 @@
         assinarRosterTempoReal();
       }
       assinarMesaTempoReal();
+      await iniciarMapaDaCampanha();
       await carregarBiblioteca();
       switchTab("sheet");
       showToast(`Entrou em "${campanhaNome}" como ${papel === "mestre" ? "Mestre" : "Player"}!`);
@@ -6338,6 +6490,308 @@
         (err) => console.error("Campanhas ao vivo:", err)
       );
     });
+
+    // =========================================================================
+    // MAPA INTERATIVO DA CAMPANHA (TOKENS PLAYER / MESTRE + SINCRONIZAÇÃO)
+    // =========================================================================
+    const MAP_PRESETS = {
+      grandline: {
+        name: "Grand Line — Rota dos Mares",
+        url: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=80"
+      },
+      eastblue: {
+        name: "East Blue — Arquipélagos",
+        url: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1400&q=80"
+      },
+      newworld: {
+        name: "Novo Mundo — Territórios Extremos",
+        url: "https://images.unsplash.com/photo-1468476396571-4d6f2a427997?auto=format&fit=crop&w=1400&q=80"
+      }
+    };
+
+    let mapState = {
+      preset: "grandline",
+      name: MAP_PRESETS.grandline.name,
+      url: MAP_PRESETS.grandline.url,
+      gridEnabled: false,
+      tokens: [],
+      updatedAt: 0,
+      updatedBy: ""
+    };
+
+    let unsubMap = null;
+    let draggingTokenId = null;
+
+    function isCurrentUserGm() {
+      return Boolean(isGmUnlocked || localStorage.getItem("papelAtivo") === "mestre");
+    }
+
+    function canMoveToken(token) {
+      if (!token) return false;
+      if (isCurrentUserGm()) return true;
+      return Boolean(currentUser?.uid && token.uid && token.uid === currentUser.uid);
+    }
+
+    function mapDocRef() {
+      const campId = getCampanhaAtivaId();
+      if (!db || !campId) return null;
+      return doc(db, "campanhas", campId, "meta", "map");
+    }
+
+    function ensurePlayerTokenInMap() {
+      if (!currentUser?.uid) return;
+      const existing = mapState.tokens.find((t) => t.uid === currentUser.uid);
+      const avatar = sanitizeAvatarSrc(charData?.avatar || "");
+      const name = charData?.name || "Pirata";
+      if (existing) {
+        existing.name = name;
+        existing.avatar = avatar;
+        existing.side = "ally";
+      } else {
+        mapState.tokens.push({
+          id: "tok_" + currentUser.uid,
+          uid: currentUser.uid,
+          name,
+          avatar,
+          side: "ally",
+          x: 35,
+          y: 55
+        });
+      }
+    }
+
+    window.syncMapTokensFromRoster = () => {
+      const roster = window._gmRosterCache || [];
+      roster.forEach((p, idx) => {
+        const uid = p.playerId || p.ownerUid || p.id;
+        if (!uid) return;
+        const found = mapState.tokens.find((t) => t.uid === uid);
+        const avatar = sanitizeAvatarSrc(p.avatar || "");
+        const name = p.name || "Pirata";
+        if (found) {
+          found.name = name;
+          found.avatar = avatar;
+          found.side = "ally";
+        } else {
+          mapState.tokens.push({
+            id: "tok_" + uid,
+            uid,
+            name,
+            avatar,
+            side: "ally",
+            x: Math.min(88, 20 + idx * 12),
+            y: Math.min(85, 35 + (idx % 3) * 16)
+          });
+        }
+      });
+      ensurePlayerTokenInMap();
+      renderMapStage();
+      saveMapStateToCloud(true);
+      showToast("Tokens do bando sincronizados no mapa!");
+    };
+
+    window.addMapNpcToken = () => {
+      if (!isCurrentUserGm()) {
+        showToast("Apenas o Mestre pode adicionar tokens de NPC/inimigo.");
+        return;
+      }
+      const name = (document.getElementById("mapNpcNameInput")?.value || "").trim() || "Inimigo";
+      const side = document.getElementById("mapNpcSideSelect")?.value || "enemy";
+      mapState.tokens.push({
+        id: "npc_" + Math.random().toString(36).slice(2, 8),
+        uid: null,
+        name,
+        avatar: "",
+        side,
+        x: 65,
+        y: 45
+      });
+      const inputEl = document.getElementById("mapNpcNameInput");
+      if (inputEl) inputEl.value = "";
+      renderMapStage();
+      saveMapStateToCloud(true);
+      showToast(`Token "${name}" adicionado ao mapa.`);
+    };
+
+    window.removeMapToken = (tokenId) => {
+      if (!isCurrentUserGm()) {
+        showToast("Apenas o Mestre pode remover tokens.");
+        return;
+      }
+      mapState.tokens = mapState.tokens.filter((t) => t.id !== tokenId);
+      renderMapStage();
+      saveMapStateToCloud(true);
+    };
+
+    window.applyMapPreset = (presetKey) => {
+      if (!isCurrentUserGm()) return;
+      mapState.preset = presetKey;
+      if (MAP_PRESETS[presetKey]) {
+        mapState.name = MAP_PRESETS[presetKey].name;
+        mapState.url = MAP_PRESETS[presetKey].url;
+        const urlInput = document.getElementById("mapCustomUrlInput");
+        if (urlInput) urlInput.value = mapState.url;
+      }
+      renderMapStage();
+      saveMapStateToCloud(true);
+    };
+
+    window.setCustomMapUrl = (url) => {
+      if (!isCurrentUserGm()) return;
+      const clean = sanitizeAvatarSrc(url);
+      if (!clean) return;
+      mapState.preset = "custom";
+      mapState.name = "Mapa Personalizado";
+      mapState.url = clean;
+      renderMapStage();
+      saveMapStateToCloud(true);
+    };
+
+    window.toggleMapGrid = () => {
+      mapState.gridEnabled = !mapState.gridEnabled;
+      renderMapStage();
+    };
+
+    window.saveMapStateToCloud = async (silencioso = false) => {
+      const ref = mapDocRef();
+      if (!ref) {
+        if (!silencioso) showToast("Entre em uma campanha para salvar o mapa.");
+        return;
+      }
+      mapState.updatedAt = Date.now();
+      mapState.updatedBy = currentUser?.uid || "";
+      try {
+        await setDoc(ref, mapState, { merge: true });
+        if (!silencioso) showToast("Mapa sincronizado na campanha!");
+      } catch (err) {
+        console.error("Erro ao salvar mapa:", err);
+        if (!silencioso) showToast("Erro ao salvar mapa: " + traduzirErroFirestore(err));
+      }
+    };
+
+    function moveTokenToNormalizedCoords(tokenId, clientX, clientY) {
+      const stage = document.getElementById("mapStageWrap");
+      const token = mapState.tokens.find((t) => t.id === tokenId);
+      if (!stage || !token || !canMoveToken(token)) return;
+
+      const rect = stage.getBoundingClientRect();
+      const xPct = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(6, Math.min(94, ((clientY - rect.top) / rect.height) * 100));
+      token.x = Number(xPct.toFixed(1));
+      token.y = Number(yPct.toFixed(1));
+      renderMapStage();
+    }
+
+    window.handleMapStageClick = (event) => {
+      if (draggingTokenId) return;
+      if (event.target.closest(".map-token")) return;
+      const myToken = mapState.tokens.find((t) => canMoveToken(t) && (!isCurrentUserGm() ? t.uid === currentUser?.uid : false));
+      if (!myToken) return;
+      moveTokenToNormalizedCoords(myToken.id, event.clientX, event.clientY);
+      saveMapStateToCloud(true);
+    };
+
+    function renderMapStage() {
+      const gmBox = document.getElementById("mapGmControls");
+      const hintEl = document.getElementById("mapPermissionHint");
+      const titleEl = document.getElementById("mapTitleDisplay");
+      const imgEl = document.getElementById("mapStageImg");
+      const gridEl = document.getElementById("mapGridOverlay");
+      const layerEl = document.getElementById("mapTokensLayer");
+      const legendEl = document.getElementById("mapTokenLegend");
+      if (!layerEl || !imgEl) return;
+
+      const gm = isCurrentUserGm();
+      if (gmBox) gmBox.style.display = gm ? "block" : "none";
+      if (hintEl) {
+        hintEl.textContent = gm
+          ? "Modo Mestre: arraste qualquer token, adicione NPCs ou troque o mapa."
+          : "Modo Player: arraste apenas o seu personagem (ou clique no mapa para movê-lo).";
+      }
+      if (titleEl) titleEl.textContent = mapState.name || "Mapa";
+      imgEl.src = sanitizeAvatarSrc(mapState.url) || MAP_PRESETS.grandline.url;
+      if (gridEl) gridEl.style.display = mapState.gridEnabled ? "block" : "none";
+
+      layerEl.innerHTML = mapState.tokens.map((t) => {
+        const movable = canMoveToken(t);
+        const av = sanitizeAvatarSrc(t.avatar);
+        return `
+          <div
+            class="map-token ${t.side === "enemy" ? "enemy" : ""} ${movable ? "movable" : ""}"
+            style="left:${safeNum(t.x, 50)}%; top:${safeNum(t.y, 50)}%;"
+            data-token-id="${escapeHtml(t.id)}"
+            onpointerdown="startDraggingMapToken(event, '${escapeHtml(t.id)}')"
+          >
+            <div class="map-token-avatar">
+              ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(t.name)}" />` : (t.side === "enemy" ? "⚔️" : "🏴‍☠️")}
+            </div>
+            <span class="map-token-label">${escapeHtml(t.name)}</span>
+          </div>
+        `;
+      }).join("");
+
+      if (legendEl) {
+        legendEl.innerHTML = mapState.tokens.map((t) => `
+          <span class="pill ${t.side === "enemy" ? "crimson" : (canMoveToken(t) ? "gold" : "")}">
+            ${escapeHtml(t.name)} (${Math.round(safeNum(t.x, 50))}%, ${Math.round(safeNum(t.y, 50))}%)
+            ${gm && !t.uid ? `<button type="button" style="background:none;border:none;color:inherit;cursor:pointer;margin-left:4px;font-weight:700;" onclick="removeMapToken('${escapeHtml(t.id)}')">×</button>` : ""}
+          </span>
+        `).join("");
+      }
+    }
+
+    window.startDraggingMapToken = (event, tokenId) => {
+      const token = mapState.tokens.find((t) => t.id === tokenId);
+      if (!token || !canMoveToken(token)) return;
+      event.stopPropagation();
+      draggingTokenId = tokenId;
+
+      const onMove = (ev) => {
+        if (!draggingTokenId) return;
+        moveTokenToNormalizedCoords(draggingTokenId, ev.clientX, ev.clientY);
+      };
+
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        if (draggingTokenId) {
+          draggingTokenId = null;
+          saveMapStateToCloud(true);
+        }
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    };
+
+    async function iniciarMapaDaCampanha() {
+      if (unsubMap) { unsubMap(); unsubMap = null; }
+      const ref = mapDocRef();
+      ensurePlayerTokenInMap();
+      renderMapStage();
+      if (!ref) return;
+
+      try {
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          mapState = { ...mapState, ...snap.data(), tokens: Array.isArray(snap.data().tokens) ? snap.data().tokens : [] };
+          ensurePlayerTokenInMap();
+          renderMapStage();
+        }
+      } catch (err) {
+        console.error("Erro ao carregar mapa:", err);
+      }
+
+      unsubMap = onSnapshot(ref, (snap) => {
+        if (!snap.exists() || snap.metadata.hasPendingWrites || draggingTokenId) return;
+        const d = snap.data();
+        if (d.updatedBy === currentUser?.uid) return;
+        mapState = { ...mapState, ...d, tokens: Array.isArray(d.tokens) ? d.tokens : [] };
+        ensurePlayerTokenInMap();
+        renderMapStage();
+      }, (err) => console.error("Mapa ao vivo:", err));
+    }
+
   </script>
 </body>
 </html>
