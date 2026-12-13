@@ -1014,7 +1014,7 @@
             <div id="listaCampanhasPlayer"><p class="muted">Carregando...</p></div>
           </div>
         </div>
-        <p class="muted mt-3" style="font-size:0.74rem; text-align:center;">Versão: convites-v9 • foto no cartaz wanted • histórico compartilhado • excluir campanha • economia • bestiário & combate • banco: oprpg</p>
+        <p class="muted mt-3" style="font-size:0.74rem; text-align:center;">Versão: convites-v10 • catálogo-akuma-mestre • regras-bounty-arco • foto no cartaz wanted • histórico compartilhado • excluir campanha • economia • bestiário & combate • banco: oprpg</p>
       </section>
 
       <!-- ABA 1: SISTEMA GERAL -->
@@ -1094,38 +1094,42 @@
           </div>
 
           <div class="card">
-            <h2>Progressão por Arco: 1d4 Melhorias</h2>
-            <p class="muted mb-2">Ao fechar um arco, cada jogador rola <code class="inline">1d4</code> para distribuir pontos de melhoria:</p>
+            <h2>Fechamento da Progressão por Arco: 1d4 Melhorias</h2>
+            <p class="muted mb-2">Ao fechar um arco, cada jogador rola <code class="inline">1d4</code> e anota no <em>Histórico de Arcos</em>:</p>
             <table>
               <thead>
                 <tr>
-                  <th>Opção de Evolução</th>
+                  <th>Opção de Evolução & Limites</th>
                   <th>Custo</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>+10 PV máximos</strong></td>
+                  <td><strong>+10 PV máximos</strong> (máx. 2x por arco, sem teto global)</td>
                   <td class="mono">1 ponto</td>
                 </tr>
                 <tr>
-                  <td><strong>Criar / evoluir Técnica Assinatura</strong></td>
+                  <td><strong>Criar / evoluir Técnica Assinatura</strong> (nova <code class="inline">2d10</code> ou <code class="inline">+1d6</code> dano / 2º efeito; máx. 1 evolução/técnica)</td>
                   <td class="mono">1 ponto</td>
                 </tr>
                 <tr>
-                  <td><strong>Melhoria no Navio ou Equipamento</strong></td>
+                  <td><strong>Melhoria no Navio ou Equipamento</strong> (<code class="inline">+1</code> Casco/Velas/Fogo até +5 ou forjar arma <code class="inline">+1</code>)</td>
                   <td class="mono">1 ponto</td>
                 </tr>
                 <tr>
-                  <td><strong>+1 em um Atributo</strong> (máx. +5)</td>
+                  <td><strong>+1 em um Atributo</strong> (máx. +5; apenas 1x no mesmo atributo por arco)</td>
                   <td class="mono">2 pontos</td>
                 </tr>
                 <tr>
-                  <td><strong>Desbloquear / evoluir Akuma no Mi ou Haki</strong></td>
+                  <td><strong>Desbloquear / evoluir Akuma no Mi ou Haki</strong> (Skypiean paga <code class="inline">1 pt</code> em Obs.; Kozuki paga <code class="inline">1 pt</code> em Arm.; Haki do Rei exige cena épica aprovada pelo Mestre)</td>
                   <td class="mono">2 pontos</td>
                 </tr>
               </tbody>
             </table>
+            <ul class="clean-list mt-3" style="font-size:0.84rem;">
+              <li><strong>Banco de Treino & Piso de Azar:</strong> Pode guardar <code class="inline">1 ponto</code> não gasto para o próximo arco. Se rolar <code class="inline">1</code> no <code class="inline">1d4</code> em dois arcos seguidos, ganha <code class="inline">2 pontos</code> automáticos no segundo.</li>
+              <li><strong>Ação Heroica de Arco (2 PD):</strong> Gaste <code class="inline">2 PD</code> de uma vez para proteger um aliado de golpe fatal, quebrar estrutura impossível ou resistir a Kairoseki/exaustão por 1 rodada.</li>
+            </ul>
           </div>
         </div>
 
@@ -1178,6 +1182,57 @@
               • Novo total: <strong class="mono" style="color:var(--sea);" id="bountyNewTotalPreview">35.000.000 ฿</strong>
             </div>
             <button type="button" class="btn sm" onclick="applyBountyPreviewToSheet()">Aplicar na Ficha Ativa</button>
+          </div>
+
+          <div class="mt-4" style="border-top:1px solid var(--border-subtle); padding-top:16px;">
+            <h3>Regras de Bounty & Consequências no Mundo</h3>
+            <p class="muted mb-2" style="font-size:0.86rem;">O maior cartaz do bando define como a Marinha, caçadores e ilhas reagem à chegada da tripulação:</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Faixa de Bounty</th>
+                  <th>Patamar</th>
+                  <th>Reação do Mundo & Consequências</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">0 ฿</td>
+                  <td><strong>Desconhecido</strong></td>
+                  <td>Passam livremente por portos da Marinha sem chamar atenção, mas não têm respeito no submundo.</td>
+                </tr>
+                <tr>
+                  <td class="mono">1M – 29M ฿</td>
+                  <td><strong>Novato dos Blues</strong></td>
+                  <td>Guardas locais e caçadores amadores reconhecem os cartazes; bases enviam patrulhas se demorarem na ilha.</td>
+                </tr>
+                <tr>
+                  <td class="mono">30M – 99M ฿</td>
+                  <td><strong>Supernova</strong></td>
+                  <td>Morgans espalha o nome na Grand Line; piratas rivais desafiam o bando e caçadores com redes de Kairoseki armam emboscadas.</td>
+                </tr>
+                <tr>
+                  <td class="mono">100M – 299M ฿</td>
+                  <td><strong>Pirata Notório</strong></td>
+                  <td>Portos aliados ao Governo fecham ou exigem disfarce; Vice-Almirantes e Cipher Pol investigam vocês e o Mercado Negro abre portas.</td>
+                </tr>
+                <tr>
+                  <td class="mono">300M – 999M ฿</td>
+                  <td><strong>Comandante</strong></td>
+                  <td>A bandeira faz navios comuns recuarem; Shichibukai, CP0 e frotas com Pacifistas entram no encalço do bando.</td>
+                </tr>
+                <tr>
+                  <td class="mono">1B+ ฿</td>
+                  <td><strong>Imperador / Lenda</strong></td>
+                  <td>Potência mundial: ilhas pedem proteção sob sua bandeira, Almirantes/Gorosei agem pessoalmente e tudo vira manchete global.</td>
+                </tr>
+              </tbody>
+            </table>
+            <ul class="clean-list mt-3" style="font-size:0.84rem;">
+              <li><strong>Divisão de Mérito:</strong> Quem deu o golpe final no chefe ou protagonizou a afronta ganha <strong>100%</strong> do aumento; os demais presentes ganham <strong>50%</strong> (ou 100% se Morgans noticiar como feito conjunto).</li>
+              <li><strong>Reconhecimento em Ilhas:</strong> Desembarcar sem disfarce em porto civil/Marinha exige teste de <strong>Furtividade ou Enganação</strong> (<code class="inline">CD 10</code> Novatos • <code class="inline">CD 15</code> Supernovas • <code class="inline">CD 20</code> Notórios+) para evitar denúncia via Den Den Mushi.</li>
+              <li><strong>Intimidação pela Fama:</strong> Contra capangas e civis de patamar inferior ao seu, ganha <code class="inline">+2</code> em <strong>Intimidação</strong> ao mostrar o cartaz ou hastear a bandeira.</li>
+            </ul>
           </div>
         </div>
       </section>
@@ -1277,6 +1332,38 @@
               <button class="btn sm secondary" onclick="quickBoostHaki('king')">+1 Nível na Ficha</button>
             </div>
           </div>
+        </div>
+
+        <!-- CATÁLOGO EXCLUSIVO DO MESTRE: LISTA COMPLETA DE AKUMA NO MI -->
+        <div id="gmDevilFruitsSection" class="card gold-border mt-4" style="display:none;">
+          <h2>
+            <span>Catálogo Secreto de Akuma no Mi (Exclusivo do Mestre)</span>
+            <span class="pill gold" id="dfCatalogCountBadge">36 Frutas</span>
+          </h2>
+          <p class="muted mb-2">Visível apenas quando o <strong>Modo Mestre</strong> está ativo (entrando como Mestre na campanha ou destravando o Painel do Mestre). Use como referência de tesouros, NPCs ou para aplicar direto na ficha ativa.</p>
+
+          <div class="form-grid mt-2">
+            <div class="field">
+              <label for="dfSearchInput">Buscar Fruta, Poder ou Fraqueza</label>
+              <input id="dfSearchInput" type="text" placeholder="Ex.: Gomu, Fênix, Logia, Fogo, Gelo, Kairoseki..." oninput="renderDevilFruitsCatalog()" />
+            </div>
+            <div class="field">
+              <label for="dfTypeFilter">Filtrar por Tipo</label>
+              <select id="dfTypeFilter" onchange="renderDevilFruitsCatalog()">
+                <option value="all">Todos os Tipos (36 Frutas)</option>
+                <option value="Paramecia">Paramecia (16)</option>
+                <option value="Zoan">Zoan — Comum, Ancestral & Mítica (10)</option>
+                <option value="Logia">Logia (10)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-3" id="gmDevilFruitsGrid"></div>
+        </div>
+
+        <div id="playerDevilFruitsNotice" class="card mt-4">
+          <h2>Enciclopédia de Akuma no Mi</h2>
+          <p class="muted">As frutas catalogadas no mundo são <strong>exclusivas do Mestre</strong> para manter o mistério dos tesouros e encontros da campanha. Se você já possui uma Akuma no Mi, preencha os detalhes dela diretamente na aba <strong>Ficha Pirata</strong>.</p>
         </div>
       </section>
 
@@ -3703,7 +3790,15 @@
         txt.textContent = email;
         document.getElementById("headerCampaignSubtitle").textContent = `Selecione ou crie uma campanha • ${email}`;
       }
-      pill.classList.toggle("gm", isGmUnlocked || papel === "mestre");
+      const gmActive = Boolean(isGmUnlocked || papel === "mestre");
+      pill.classList.toggle("gm", gmActive);
+      const gmDfSec = document.getElementById("gmDevilFruitsSection");
+      const playerDfNotice = document.getElementById("playerDevilFruitsNotice");
+      if (gmDfSec) gmDfSec.style.display = gmActive ? "block" : "none";
+      if (playerDfNotice) playerDfNotice.style.display = gmActive ? "none" : "block";
+      if (gmActive && typeof renderDevilFruitsCatalog === "function") {
+        renderDevilFruitsCatalog();
+      }
     }
 
     function chaveUltimaCampanha(uid) {
@@ -5264,6 +5359,126 @@
         isCrit,
         false
       );
+    };
+
+    // ===== CATÁLOGO DE AKUMA NO MI (EXCLUSIVO DO MESTRE) =====
+    const DEVIL_FRUITS_CATALOG = [
+      // PARAMECIA (16)
+      { id: "df_gomu", name: "Gomu Gomu no Mi (Fruta da Borracha)", type: "Paramecia", sub: "Paramecia Corporal", passive: "Corpo elástico: reduz em 4 dano físico de impacto comum e imune a eletricidade comum. Fraqueza: cortes afiados causam dano normal ou +2.", techName: "Gomu Gomu no Bazooka", techAttr: "for", techEffect: "Empurra o alvo em 6m e derruba se falhar em FOR/VIG CD 15.", awakening: "Transforma chão e paredes em borracha para ricochetear aliados/inimigos e ganha +2 CA na cena." },
+      { id: "df_bara", name: "Bara Bara no Mi (Fruta dos Pedaços)", type: "Paramecia", sub: "Paramecia Corporal", passive: "Imunidade total a ataques cortantes comuns; levita partes do corpo em até 9m (pés no chão). Fraqueza: impacto/contusão normal; pés vulneráveis.", techName: "Bara Bara Festival", techAttr: "agi", techEffect: "Ataca até 3 inimigos próximos ao mesmo tempo com partes voadoras.", awakening: "Divide objetos e cenário em fragmentos cortantes (1d8 de dano automático por turno na área)." },
+      { id: "df_sube", name: "Sube Sube no Mi (Fruta Escorregadia)", type: "Paramecia", sub: "Paramecia Corporal", passive: "Pele sem atrito: +2 CA contra ataques físicos e desliza o dobro do deslocamento. Fraqueza: agarrões e ataques em área ignoram deslize.", techName: "Sube Sube Spur", techAttr: "agi", techEffect: "Avança em alta velocidade atravessando inimigos sem provocar oportunidade.", awakening: "Torna o terreno sem atrito (-3 em testes físicos e movimento de inimigos na área)." },
+      { id: "df_bomu", name: "Bomu Bomu no Mi (Fruta da Bomba)", type: "Paramecia", sub: "Paramecia Corporal", passive: "Qualquer parte do corpo explode sem ferir o usuário; imune a explosões e fogo comum. Fraqueza: disparos à distância em pontos vitais antes da detonação.", techName: "Nose Fancy Cannon / Kick Bomb", techAttr: "pre", techEffect: "Explosão em área pequena (3m) que ignora cobertura leve.", awakening: "Detona múltiplas cargas em cadeia (3d10 + PRE) e destrói estruturas do cenário." },
+      { id: "df_doru", name: "Doru Doru no Mi (Fruta da Cera)", type: "Paramecia", sub: "Paramecia Produtora", passive: "Gera cera dura como aço: cria barreiras (+3 CA para si ou aliado como ação) e chaves/armas. Fraqueza: fogo e calor intenso derretem a cera.", techName: "Candle Wall / Doru Doru Arts: Ken", techAttr: "int", techEffect: "Prende os pés do alvo (FOR CD 15) ou cria armadura de cera (+15 PV temporários).", awakening: "Ergue uma fortaleza de cera que protege toda a tripulação contra salvas em área." },
+      { id: "df_bane", name: "Bane Bane no Mi (Fruta da Mola)", type: "Paramecia", sub: "Paramecia Corporal", passive: "Pernas/braços em molas metálicas: +2 Acrobacia/Atletismo e salta até 15m sem dano de queda. Fraqueza: espaços apertados ou travamento antes do impulso.", techName: "Spring Hopper", techAttr: "agi", techEffect: "Ricocheteia entre paredes/obstáculos ganhando +2 para acertar o ataque.", awakening: "Transforma o solo em molas, lançando inimigos próximos para o alto (3d10 + AGI) e deixando-os Caídos." },
+      { id: "df_noro", name: "Noro Noro no Mi (Fruta da Lentidão)", type: "Paramecia", sub: "Paramecia Emissora", passive: "Fótons de lentidão: 1x/combate (0 PD) reduz em -3 Iniciativa ou próximo ataque de alvo a até 9m. Fraqueza: espelhos refletem os raios de volta.", techName: "Noro Noro Beam + Combo", techAttr: "agi", techEffect: "Deixa o alvo Lento (-3 CA e metade do movimento) por 1 rodada antes do impacto.", awakening: "Bolha temporal de lentidão que congela projéteis e reduz inimigos a 1 ação simples por turno." },
+      { id: "df_doa", name: "Doa Doa no Mi (Fruta da Porta)", type: "Paramecia", sub: "Paramecia Espacial", passive: "Abre portas em qualquer superfície sólida e entra na Dimensão das Portas por 1 rodada. Fraqueza: não abre portas em água do mar ou Kairoseki.", techName: "Air Door Ambush", techAttr: "agi", techEffect: "Surge atrás do alvo com vantagem (2d20 pega maior) no ataque.", awakening: "Abre portais espaciais curtos no campo para teleportar aliados ou redirecionar ataques." },
+      { id: "df_kage", name: "Kage Kage no Mi (Fruta das Sombras)", type: "Paramecia", sub: "Paramecia Conceitual", passive: "Controla a sombra (Doppelman, até 9m) e rouba sombras de alvos imobilizados. Fraqueza: água salgada purifica sombras; luz solar destrói quem perdeu a sombra.", techName: "Brick Bat / Shadow's Asgard", techAttr: "pre", techEffect: "A sombra vira lanças ou morcegos que cercam e imobilizam o inimigo.", awakening: "Absorve sombras acumuladas ganhando +2 FOR e +2 VIG e atacando com 3d10 + PRE." },
+      { id: "df_horo", name: "Horo Horo no Mi (Fruta dos Fantasmas)", type: "Paramecia", sub: "Paramecia Espectral", passive: "Cria fantasmas intangíveis; tocar um fantasma exige PRE CD 14 ou -2 no próximo ataque. Fraqueza: pessoas naturalmente negativas são imunes; corpo vulnerável na projeção.", techName: "Negative Hollow / Kamikaze Rap", techAttr: "pre", techEffect: "Detona fantasmas explosivos em área enquanto drena a moral do alvo.", awakening: "Onda espectral gigante (3d10 + PRE) que drena 1 PD de inimigos que falharem em PRE CD 16." },
+      { id: "df_nikyu", name: "Nikyu Nikyu no Mi (Fruta da Pata)", type: "Paramecia", sub: "Paramecia Conceitual", passive: "Almofadas nas palmas repelem projéteis, ar e dor; 1x/combate usa reação (1d20 + PRE/AGI) para repelir golpe comum. Fraqueza: precisa tocar com as palmas abertas.", techName: "Pad Ho / Tsuppari Pad Ho", techAttr: "pre", techEffect: "Dispara ondas de ar comprimido à distância que ignoram armadura comum.", awakening: "Ursus Shock (3d10 + PRE): comprime bolha gigante de ar que explode atingindo todos na cena." },
+      { id: "df_ope", name: "Ope Ope no Mi (Fruta da Operação)", type: "Paramecia", sub: "Paramecia Espacial", passive: "Esfera ROOM (12m): +2 Medicina e troca posição de dois objetos/aliados como ação bônus. Fraqueza: ROOMs grandes drenam vigor; cortes dependem de Haki contra chefes.", techName: "Shambles / Gamma Knife", techAttr: "int", techEffect: "Teleporta o alvo ou aplica choque interno que ignora redução de dano físico.", awakening: "K-ROOM / Puncture Wille (3d10 + INT): reveste a arma com energia cirúrgica que atravessa defesas." },
+      { id: "df_gura", name: "Gura Gura no Mi (Fruta do Terremoto)", type: "Paramecia", sub: "Paramecia Sísmica", passive: "Vibrações sísmicas: ataques corpo a corpo causam dano dobrado contra estruturas, escudos e cascos de navios. Fraqueza: alto risco de dano colateral a aliados/navio.", techName: "Kaishin (Quebra-Ar)", techAttr: "for", techEffect: "Onda de choque em cone que derruba todos que falharem em FOR CD 16.", awakening: "Inclina o terreno/mar inteiro (3d10 + PRE), criando maremotos e desestabilizando inimigos." },
+      { id: "df_ito", name: "Ito Ito no Mi (Fruta dos Fios)", type: "Paramecia", sub: "Paramecia Produtora", passive: "Cria fios cortantes invisíveis, prende-se em nuvens para voo e controla capangas (PRE CD 14). Fraqueza: fios podem ser cortados por lâminas com Haki superior.", techName: "Overheat / Goshikito", techAttr: "agi", techEffect: "Chicote de fios incandescentes que causa 2 de sangramento no turno seguinte.", awakening: "Break White (3d10 + PRE): transforma prédios e solo em ondas de fios cortantes em área." },
+      { id: "df_bari", name: "Bari Bari no Mi (Fruta da Barreira)", type: "Paramecia", sub: "Paramecia Defensiva", passive: "Barreiras translúcidas indestrutíveis contra golpes comuns (+3 CA constante enquanto mantém barreira com uma mão). Fraqueza: área limitada e exige cruzar os dedos.", techName: "Barrier Crash", techAttr: "pre", techEffect: "Avança esmagando o inimigo com uma parede sólida.", awakening: "Encerra um inimigo dentro de esfera de barreira fechada ou esmaga uma área inteira (3d10 + PRE)." },
+      { id: "df_mochi", name: "Mochi Mochi no Mi (Fruta do Mochi)", type: "Paramecia", sub: "Paramecia Especial", passive: "Corpo moldável como Logia com Observação + massa pegajosa que prende inimigos (FOR CD 15). Fraqueza: água dissolve a aderência do mochi.", techName: "Zan Giri Mochi / Power Mochi", techAttr: "for", techEffect: "Golpe giratório que prende o alvo ao solo após o impacto.", awakening: "Transforma todo o chão em mochi e dispara dezenas de punhos flutuantes (3d10 + PRE)." },
+
+      // ZOAN (10)
+      { id: "df_leopardo", name: "Neko Neko no Mi, Modelo Leopardo", type: "Zoan", sub: "Zoan Carnívora", passive: "Forma Híbrida: +15 PV temp., +2 AGI, deslocamento aumentado e garras/presas (1d12 + AGI). Fraqueza: instinto predatório em combate prolongado.", techName: "Rokuogan / Impacto Predador", techAttr: "agi", techEffect: "Avança em linha reta ignorando cobertura.", awakening: "Forma Desperta sombria: +25 PV temporários, +2 FOR e +2 AGI simultâneos." },
+      { id: "df_lobo", name: "Inu Inu no Mi, Modelo Lobo", type: "Zoan", sub: "Zoan Carnívora", passive: "Forma Híbrida: +15 PV temp., +2 AGI, +2 Percepção/Rastreamento e +2 ataque flanqueando com aliado. Fraqueza: sons e odores extremamente intensos.", techName: "Garra da Matilha", techAttr: "agi", techEffect: "Deixa o alvo com Sangramento (1d6 no início do próximo turno).", awakening: "Velocidade lupina extrema: dois ataques rápidos por turno e recupera 10 PV ao derrubar alvo." },
+      { id: "df_bisao_girafa", name: "Ushi Ushi no Mi, Modelo Bisão / Girafa", type: "Zoan", sub: "Zoan Herbívora Pesada", passive: "Forma Híbrida: +15 PV temp., +2 FOR e +2 em testes para derrubar ou empurrar. Fraqueza: porte grande impõe penalidade em Furtividade.", techName: "Investida Colossal / Rankyaku Bicorn", techAttr: "for", techEffect: "Empurra o alvo em 6m e atordoa por 1 rodada se falhar em VIG CD 15.", awakening: "Pele blindada: reduz em 5 dano físico comum e ataca em área (3d10 + FOR)." },
+      { id: "df_falcao", name: "Tori Tori no Mi, Modelo Falcão", type: "Zoan", sub: "Zoan Voadora", passive: "Voo livre na forma Híbrida/Completa, +15 PV temp., +2 AGI e visão telescópica (+2 Percepção). Fraqueza: rajadas de vento forte ou redes em pleno voo.", techName: "Mergulho Sônico", techAttr: "agi", techEffect: "Ataca de cima sem provocar oportunidade e recua para o ar.", awakening: "Tempestade de penas cortantes em cone (3d10 + AGI) que cega ou desorienta inimigos." },
+      { id: "df_trex", name: "Ryu Ryu no Mi, Modelo Tiranossauro / Alossauro", type: "Zoan", sub: "Zoan Ancestral", passive: "Forma Híbrida: +15 PV temp., +2 FOR e couraça ancestral reduz em 3 dano físico comum. Fraqueza: porte gigantesco dificulta esquiva contra alvos pequenos.", techName: "Mordida Jurássica", techAttr: "for", techEffect: "Prende o inimigo na mandíbula (FOR CD 16 para escapar).", awakening: "Regeneração jurássica: recupera 15 PV no início do turno enquanto consciente." },
+      { id: "df_pteranodonte", name: "Ryu Ryu no Mi, Modelo Pteranodonte", type: "Zoan", sub: "Zoan Ancestral", passive: "Voo supersônico, +15 PV temp., +2 AGI e resistência natural ao calor/fogo (-4 dano). Fraqueza: disparos precisos nas asas em mergulho.", techName: "Tempuraudon / Flecha Aérea", techAttr: "agi", techEffect: "Disparo perfurante em linha reta de até 18m.", awakening: "Bombardeio supersônico (3d10 + AGI) que cria ondas de choque no impacto." },
+      { id: "df_mamute", name: "Zou Zou no Mi, Modelo Mamute", type: "Zoan", sub: "Zoan Ancestral", passive: "Forma Híbrida: +25 PV temp. totais, +2 FOR e derruba estruturas com facilidade. Fraqueza: baixa agilidade contra ataques múltiplos.", techName: "Golpe de Tromba Sísmico", techAttr: "for", techEffect: "Atinge até 3 inimigos adjacentes e os derruba.", awakening: "Colosso imparável: imune a ser empurrado/derrubado e causa 3d10 + FOR em área." },
+      { id: "df_fenix", name: "Tori Tori no Mi, Modelo Fênix", type: "Zoan", sub: "Zoan Mítica", passive: "Voo + Chamas Azuis: regenera 10 PV no início de cada turno e cura 1d10 + PRE em aliado tocado. Fraqueza: chamas não queimam objetos; Kairoseki corta cura.", techName: "Bluebird / Tensei no Soen", techAttr: "pre", techEffect: "Onda de choque flamejante que empurra e cura 10 PV do usuário.", awakening: "Explosão solar azul (3d10 + PRE) que cura 20 PV de todos os aliados próximos." },
+      { id: "df_seiryu", name: "Uo Uo no Mi, Modelo Seiryu (Dragão Azul)", type: "Zoan", sub: "Zoan Mítica", passive: "Escamas de dragão (-4 dano físico sem Haki), voo por nuvens de chama, +15 PV temp. e +2 FOR. Fraqueza: golpes internos/Haki avançado ignoram escamas.", techName: "Bolo Breath / Kaifu", techAttr: "for", techEffect: "Sopro de calor devastador ou lâminas de vento em linha.", awakening: "Kaen Daiko (Dragão de Magma, 3d10 + FOR): envolve o corpo em chamas dracônicas." },
+      { id: "df_nika_daibutsu", name: "Hito Hito no Mi, Modelo Daibutsu / Nika", type: "Zoan", sub: "Zoan Mítica", passive: "Forma Híbrida: +15 PV temp., +2 PRE, imunidade a medo e ondas de choque douradas ou liberdade física absoluta. Fraqueza: exaustão extrema após forma suprema.", techName: "Onda de Choque Iluminada / Punho Gigante", techAttr: "pre", techEffect: "Impacto em área que atordoa capangas.", awakening: "Manifestação divina completa (3d10 + PRE) que inspira aliados (+2 em todos os testes por 2 rodadas)." },
+
+      // LOGIA (10)
+      { id: "df_mera", name: "Mera Mera no Mi (Fruta do Fogo)", type: "Logia", sub: "Logia Elemental", passive: "Intangível sem Haki/água; imune a fogo e ataques corpo a corpo contra você causam 1d6 queimadura. Fraqueza: água em grande volume ou magma superior.", techName: "Hiken (Punho de Fogo)", techAttr: "pre", techEffect: "Coluna de fogo em linha de 12m que incendeia o cenário.", awakening: "Entei (Imperador das Chamas, 3d10 + PRE): sol em miniatura que devasta toda a arena." },
+      { id: "df_hie", name: "Hie Hie no Mi (Fruta do Gelo)", type: "Logia", sub: "Logia Elemental", passive: "Intangível sem Haki/fogo; congela líquidos ao toque (anda sobre o mar) e -5 dano de frio. Fraqueza: fogo intenso, calor extremo e vibrações sísmicas.", techName: "Ice Age / Partisan", techAttr: "pre", techEffect: "Congela o alvo no lugar (FOR CD 16 para quebrar o gelo no turno seguinte).", awakening: "Congela o mar ou ilha ao redor (3d10 + PRE), criando terreno glacial permanente." },
+      { id: "df_goro", name: "Goro Goro no Mi (Fruta do Trovão)", type: "Logia", sub: "Logia Elemental", passive: "Intangível sem Haki/borracha; teleporte elétrico (deslocamento dobrado + atravessa metais) e amplifica Observação. Fraqueza: borracha e isolantes anulam o poder.", techName: "El Thor", techAttr: "pre", techEffect: "Coluna vertical de relâmpago do céu em qualquer alvo visível.", awakening: "Raigo (3d10 + PRE): esfera de tempestade capaz de destruir navios ou vilas." },
+      { id: "df_suna", name: "Suna Suna no Mi (Fruta da Areia)", type: "Logia", sub: "Logia Elemental", passive: "Desidrata umidade ao toque, cria tempestades de areia e sente vibrações no solo. Fraqueza: qualquer líquido (água, sangue, suor) solidifica e anula intangibilidade.", techName: "Desert Spada / Sables", techAttr: "pre", techEffect: "Lâmina de areia cortante no solo ou tornado que lança inimigos longe.", awakening: "Ground Death (3d10 + PRE): transforma pedra, madeira e solo inteiro em areia seca." },
+      { id: "df_moku", name: "Moku Moku no Mi (Fruta da Fumaça)", type: "Logia", sub: "Logia Elemental", passive: "Intangível sem Haki/vento; voo contínuo, obscurece visão (-2 ataques à distância na área) e agarra múltiplos alvos. Fraqueza: ventos fortes e Kairoseki.", techName: "White Out / White Blow", techAttr: "for", techEffect: "Envolve e imobiliza até 2 inimigos antes do golpe sólido.", awakening: "Nevoeiro asfixiante em toda a zona (3d10 + PRE) que cega inimigos sem Observação." },
+      { id: "df_magu", name: "Magu Magu no Mi (Fruta do Magma)", type: "Logia", sub: "Logia Elemental", passive: "Intangível sem Haki/gelo extremo; poder ofensivo máximo derrete armas comuns e supera fogo comum. Fraqueza: gelo extremo massivo ou água profunda.", techName: "Dai Funka (Grande Erupção)", techAttr: "for", techEffect: "Punho gigante de magma que causa 1d8 de queimadura contínua no turno seguinte.", awakening: "Ryusei Kazan (3d10 + PRE): chuva de meteoros vulcânicos em toda a área." },
+      { id: "df_pika", name: "Pika Pika no Mi (Fruta da Luz)", type: "Logia", sub: "Logia Elemental", passive: "Intangível sem Haki; velocidade da luz (+3 Iniciativa e movimento instantâneo em linha reta/reflexos). Fraqueza: escuridão gravitacional (Yami) ou superfícies refratoras.", techName: "Yasakani no Magatama", techAttr: "agi", techEffect: "Rajada de dezenas de feixes explosivos de luz em área.", awakening: "Cria clones de luz solidificada que atacam simultaneamente (3d10 + AGI)." },
+      { id: "df_yami", name: "Yami Yami no Mi (Fruta da Escuridão)", type: "Logia", sub: "Logia Única", passive: "Gravidade negra atrai tudo e ANULA poderes de Akuma no Mi ao tocar o alvo. Fraqueza única: NÃO tem intangibilidade e sofre +2 de dano pela dor amplificada.", techName: "Black Hole / Kurouzu", techAttr: "pre", techEffect: "Puxa o alvo para perto anulando sua passiva de fruta por 1 rodada.", awakening: "Vórtice gravitacional absoluto (3d10 + PRE) que esmaga e suga tudo na cena." },
+      { id: "df_gasu", name: "Gasu Gasu no Mi (Fruta do Gás)", type: "Logia", sub: "Logia Elemental", passive: "Intangível sem Haki/vento; voa, controla gases tóxicos e remove oxigênio em 3m (VIG CD 15 para não sufocar). Fraqueza: ventos fortes e faíscas detonam o gás.", techName: "Gastanet / Blue Sword", techAttr: "int", techEffect: "Explode gás comprimido ou ataca com maçarico de plasma.", awakening: "Atmosfera tóxica letal (3d10 + INT) que sufoca inimigos e potencializa chamas." },
+      { id: "df_mori", name: "Mori Mori no Mi (Fruta da Floresta)", type: "Logia", sub: "Logia Elemental", passive: "Intangível sem Haki/fogo; gera raízes e árvores e drena nutrientes de presos (recupera 5 PV por alvo drenado). Fraqueza: fogo intenso e magma incineram rápido.", techName: "Floresta Aprisionadora", techAttr: "pre", techEffect: "Vinhas gigantes prendem até 3 inimigos (FOR CD 15 para escapar).", awakening: "Transforma terreno árido em selva viva colossal (3d10 + PRE), controlando o campo." }
+    ];
+
+    function renderDevilFruitsCatalog() {
+      const grid = document.getElementById("gmDevilFruitsGrid");
+      const badge = document.getElementById("dfCatalogCountBadge");
+      if (!grid) return;
+
+      const q = (document.getElementById("dfSearchInput")?.value || "").trim().toLowerCase();
+      const typeFilter = document.getElementById("dfTypeFilter")?.value || "all";
+
+      const filtered = DEVIL_FRUITS_CATALOG.filter((df) => {
+        if (typeFilter !== "all" && df.type !== typeFilter) return false;
+        if (q) {
+          const hay = `${df.name} ${df.type} ${df.sub} ${df.passive} ${df.techName} ${df.awakening}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (badge) badge.textContent = `${filtered.length} Frutas`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="compendium-card"><p class="muted">Nenhuma Akuma no Mi encontrada com esse filtro.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((df) => {
+        const pillCls = df.type === "Logia" ? "crimson" : (df.type === "Zoan" ? "emerald" : "purple");
+        return `
+          <div class="compendium-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                <h3>${escapeHtml(df.name)}</h3>
+                <span class="pill ${pillCls}">${escapeHtml(df.sub)}</span>
+              </div>
+              <p class="muted mt-2" style="font-size:0.84rem;"><strong>Passiva & Fraqueza:</strong> ${escapeHtml(df.passive)}</p>
+              <p class="muted mt-2" style="font-size:0.82rem;"><strong>Técnica (1 PD):</strong> ${escapeHtml(df.techName)} (<code class="inline">2d10 + ${df.techAttr.toUpperCase()}</code>) — ${escapeHtml(df.techEffect)}</p>
+              <p class="muted mt-2" style="font-size:0.8rem;"><strong>Despertar (Nv.3):</strong> ${escapeHtml(df.awakening)}</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn sm" onclick="applyDevilFruitToSheet('${escapeHtml(df.id)}')">Aplicar na Ficha Ativa</button>
+              <button type="button" class="btn sm secondary" onclick="copyTextQuick('${escapeHtml(df.name)} — ${escapeHtml(df.passive)}', 'Resumo da fruta copiado!')">Copiar Texto</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.renderDevilFruitsCatalog = renderDevilFruitsCatalog;
+
+    window.applyDevilFruitToSheet = (dfId) => {
+      const papel = localStorage.getItem("papelAtivo");
+      if (!isGmUnlocked && papel !== "mestre") {
+        showToast("Apenas o Mestre pode acessar o catálogo de Akuma no Mi.");
+        return;
+      }
+      const df = DEVIL_FRUITS_CATALOG.find((x) => x.id === dfId);
+      if (!df) return;
+
+      document.getElementById("dfName").value = df.name;
+      document.getElementById("dfType").value = df.type;
+      if (Number(document.getElementById("dfLevel").value) === 0) {
+        document.getElementById("dfLevel").value = "1";
+      }
+      document.getElementById("dfPassive").value = df.passive;
+
+      charData.techniques.push({
+        name: df.techName,
+        attr: df.techAttr,
+        effect: df.techEffect
+      });
+      renderTechniques();
+      syncAll();
+      switchTab("sheet");
+      showToast(`Fruta "${df.name}" aplicada na ficha ativa!`);
     };
 
     // Inicialização
