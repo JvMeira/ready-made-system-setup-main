@@ -941,7 +941,35 @@
       align-items: center;
       gap: 3px;
       z-index: 5;
-      transition: box-shadow 0.15s ease;
+      will-change: left, top;
+      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
+    }
+    .map-token.dragging {
+      transition: none !important;
+    }
+    .map-token-delete-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--crimson);
+      color: #fff;
+      border: 1.5px solid #07111e;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 25;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      padding: 0;
+    }
+    .map-token-delete-btn:hover {
+      transform: scale(1.12);
+      filter: brightness(1.1);
     }
     .map-token.movable {
       cursor: grab;
@@ -2288,12 +2316,14 @@
               </div>
               <div class="field">
                 <label for="mapNpcSideSelect">Tipo de Token</label>
-                <div style="display:flex; gap:8px;">
-                  <select id="mapNpcSideSelect">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <select id="mapNpcSideSelect" style="flex:1; min-width:130px;">
                     <option value="enemy">Inimigo / Rival</option>
                     <option value="ally">Aliado / NPC</option>
                   </select>
                   <button type="button" class="btn sm" onclick="addMapNpcToken()">+ Token</button>
+                  <button type="button" class="btn sm secondary" onclick="clearNpcMapTokens()" title="Remove apenas tokens de NPCs e inimigos">Limpar NPCs</button>
+                  <button type="button" class="btn sm danger" onclick="clearAllMapTokens()" title="Remove todos os tokens do mapa">Limpar Todos</button>
                 </div>
               </div>
             </div>
@@ -6521,6 +6551,10 @@
 
     let unsubMap = null;
     let draggingTokenId = null;
+    let mapSyncThrottleTimer = null;
+    let mapDragRafId = null;
+    let pendingDragCoords = null;
+    let lastRenderedMapUrl = "";
 
     function isCurrentUserGm() {
       return Boolean(isGmUnlocked || localStorage.getItem("papelAtivo") === "mestre");
@@ -6540,6 +6574,9 @@
 
     function ensurePlayerTokenInMap() {
       if (!currentUser?.uid) return;
+      if (Array.isArray(mapState.suppressedUids) && mapState.suppressedUids.includes(currentUser.uid)) {
+        return;
+      }
       const existing = mapState.tokens.find((t) => t.uid === currentUser.uid);
       const avatar = sanitizeAvatarSrc(charData?.avatar || "");
       const name = charData?.name || "Pirata";
@@ -6561,6 +6598,7 @@
     }
 
     window.syncMapTokensFromRoster = () => {
+      mapState.suppressedUids = [];
       const roster = window._gmRosterCache || [];
       roster.forEach((p, idx) => {
         const uid = p.playerId || p.ownerUid || p.id;
@@ -6615,12 +6653,56 @@
 
     window.removeMapToken = (tokenId) => {
       if (!isCurrentUserGm()) {
-        showToast("Apenas o Mestre pode remover tokens.");
+        showToast("Apenas o Mestre pode apagar tokens.");
         return;
+      }
+      const target = mapState.tokens.find((t) => t.id === tokenId);
+      if (!target) return;
+      if (target.uid) {
+        const sup = new Set(Array.isArray(mapState.suppressedUids) ? mapState.suppressedUids : []);
+        sup.add(target.uid);
+        mapState.suppressedUids = Array.from(sup);
       }
       mapState.tokens = mapState.tokens.filter((t) => t.id !== tokenId);
       renderMapStage();
       saveMapStateToCloud(true);
+      showToast(`Token "${target.name}" apagado do mapa.`);
+    };
+
+    window.clearNpcMapTokens = () => {
+      if (!isCurrentUserGm()) {
+        showToast("Apenas o Mestre pode limpar tokens.");
+        return;
+      }
+      const antes = mapState.tokens.length;
+      mapState.tokens = mapState.tokens.filter((t) => Boolean(t.uid));
+      if (mapState.tokens.length === antes) {
+        showToast("Não há tokens de NPCs ou inimigos para apagar.");
+        return;
+      }
+      renderMapStage();
+      saveMapStateToCloud(true);
+      showToast("Tokens de NPCs e inimigos removidos!");
+    };
+
+    window.clearAllMapTokens = () => {
+      if (!isCurrentUserGm()) {
+        showToast("Apenas o Mestre pode apagar todos os tokens.");
+        return;
+      }
+      if (!mapState.tokens.length) {
+        showToast("O mapa já está sem tokens.");
+        return;
+      }
+      const sup = new Set(Array.isArray(mapState.suppressedUids) ? mapState.suppressedUids : []);
+      mapState.tokens.forEach((t) => {
+        if (t.uid) sup.add(t.uid);
+      });
+      mapState.suppressedUids = Array.from(sup);
+      mapState.tokens = [];
+      renderMapStage();
+      saveMapStateToCloud(true);
+      showToast("Todos os tokens foram apagados do mapa!");
     };
 
     window.applyMapPreset = (presetKey) => {
@@ -6652,6 +6734,14 @@
       renderMapStage();
     };
 
+    function scheduleRealtimeMapSync() {
+      if (mapSyncThrottleTimer) return;
+      mapSyncThrottleTimer = setTimeout(() => {
+        mapSyncThrottleTimer = null;
+        saveMapStateToCloud(true);
+      }, 140);
+    }
+
     window.saveMapStateToCloud = async (silencioso = false) => {
       const ref = mapDocRef();
       if (!ref) {
@@ -6669,7 +6759,7 @@
       }
     };
 
-    function moveTokenToNormalizedCoords(tokenId, clientX, clientY) {
+    function updateTokenPositionSmoothly(tokenId, clientX, clientY) {
       const stage = document.getElementById("mapStageWrap");
       const token = mapState.tokens.find((t) => t.id === tokenId);
       if (!stage || !token || !canMoveToken(token)) return;
@@ -6677,19 +6767,39 @@
       const rect = stage.getBoundingClientRect();
       const xPct = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
       const yPct = Math.max(6, Math.min(94, ((clientY - rect.top) / rect.height) * 100));
-      token.x = Number(xPct.toFixed(1));
-      token.y = Number(yPct.toFixed(1));
-      renderMapStage();
+      token.x = Number(xPct.toFixed(2));
+      token.y = Number(yPct.toFixed(2));
+
+      const domEl = document.querySelector(`.map-token[data-token-id="${CSS.escape(tokenId)}"]`);
+      if (domEl) {
+        domEl.style.left = `${token.x}%`;
+        domEl.style.top = `${token.y}%`;
+      } else {
+        renderMapStage();
+      }
     }
 
     window.handleMapStageClick = (event) => {
       if (draggingTokenId) return;
-      if (event.target.closest(".map-token")) return;
+      if (event.target.closest(".map-token") || event.target.closest(".map-token-delete-btn")) return;
       const myToken = mapState.tokens.find((t) => canMoveToken(t) && (!isCurrentUserGm() ? t.uid === currentUser?.uid : false));
       if (!myToken) return;
-      moveTokenToNormalizedCoords(myToken.id, event.clientX, event.clientY);
+      updateTokenPositionSmoothly(myToken.id, event.clientX, event.clientY);
+      renderMapLegend();
       saveMapStateToCloud(true);
     };
+
+    function renderMapLegend() {
+      const legendEl = document.getElementById("mapTokenLegend");
+      if (!legendEl) return;
+      const gm = isCurrentUserGm();
+      legendEl.innerHTML = mapState.tokens.map((t) => `
+        <span class="pill ${t.side === "enemy" ? "crimson" : (canMoveToken(t) ? "gold" : "")}">
+          ${escapeHtml(t.name)} (${Math.round(safeNum(t.x, 50))}%, ${Math.round(safeNum(t.y, 50))}%)
+          ${gm ? `<button type="button" title="Apagar token" style="background:none;border:none;color:inherit;cursor:pointer;margin-left:5px;font-weight:800;" onclick="removeMapToken('${escapeHtml(t.id)}')">✕</button>` : ""}
+        </span>
+      `).join("");
+    }
 
     function renderMapStage() {
       const gmBox = document.getElementById("mapGmControls");
@@ -6698,64 +6808,108 @@
       const imgEl = document.getElementById("mapStageImg");
       const gridEl = document.getElementById("mapGridOverlay");
       const layerEl = document.getElementById("mapTokensLayer");
-      const legendEl = document.getElementById("mapTokenLegend");
       if (!layerEl || !imgEl) return;
 
       const gm = isCurrentUserGm();
       if (gmBox) gmBox.style.display = gm ? "block" : "none";
       if (hintEl) {
         hintEl.textContent = gm
-          ? "Modo Mestre: arraste qualquer token, adicione NPCs ou troque o mapa."
+          ? "Modo Mestre: arraste qualquer token livremente, clique no ✕ para apagar um token ou use os botões para limpar."
           : "Modo Player: arraste apenas o seu personagem (ou clique no mapa para movê-lo).";
       }
       if (titleEl) titleEl.textContent = mapState.name || "Mapa";
-      imgEl.src = sanitizeAvatarSrc(mapState.url) || MAP_PRESETS.grandline.url;
+
+      const nextUrl = sanitizeAvatarSrc(mapState.url) || MAP_PRESETS.grandline.url;
+      if (lastRenderedMapUrl !== nextUrl) {
+        imgEl.src = nextUrl;
+        lastRenderedMapUrl = nextUrl;
+      }
+
       if (gridEl) gridEl.style.display = mapState.gridEnabled ? "block" : "none";
 
-      layerEl.innerHTML = mapState.tokens.map((t) => {
+      const existingNodes = new Map();
+      layerEl.querySelectorAll(".map-token").forEach((el) => {
+        existingNodes.set(el.dataset.tokenId, el);
+      });
+
+      const validIds = new Set(mapState.tokens.map((t) => t.id));
+      existingNodes.forEach((el, id) => {
+        if (!validIds.has(id)) el.remove();
+      });
+
+      mapState.tokens.forEach((t) => {
         const movable = canMoveToken(t);
         const av = sanitizeAvatarSrc(t.avatar);
-        return `
-          <div
-            class="map-token ${t.side === "enemy" ? "enemy" : ""} ${movable ? "movable" : ""}"
-            style="left:${safeNum(t.x, 50)}%; top:${safeNum(t.y, 50)}%;"
-            data-token-id="${escapeHtml(t.id)}"
-            onpointerdown="startDraggingMapToken(event, '${escapeHtml(t.id)}')"
-          >
-            <div class="map-token-avatar">
-              ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(t.name)}" />` : (t.side === "enemy" ? "⚔️" : "🏴‍☠️")}
-            </div>
-            <span class="map-token-label">${escapeHtml(t.name)}</span>
-          </div>
-        `;
-      }).join("");
+        let el = existingNodes.get(t.id);
 
-      if (legendEl) {
-        legendEl.innerHTML = mapState.tokens.map((t) => `
-          <span class="pill ${t.side === "enemy" ? "crimson" : (canMoveToken(t) ? "gold" : "")}">
-            ${escapeHtml(t.name)} (${Math.round(safeNum(t.x, 50))}%, ${Math.round(safeNum(t.y, 50))}%)
-            ${gm && !t.uid ? `<button type="button" style="background:none;border:none;color:inherit;cursor:pointer;margin-left:4px;font-weight:700;" onclick="removeMapToken('${escapeHtml(t.id)}')">×</button>` : ""}
-          </span>
-        `).join("");
-      }
+        if (!el) {
+          el = document.createElement("div");
+          el.dataset.tokenId = t.id;
+          layerEl.appendChild(el);
+        }
+
+        el.className = `map-token ${t.side === "enemy" ? "enemy" : ""} ${movable ? "movable" : ""} ${draggingTokenId === t.id ? "dragging" : ""}`;
+        if (draggingTokenId !== t.id) {
+          el.style.left = `${safeNum(t.x, 50)}%`;
+          el.style.top = `${safeNum(t.y, 50)}%`;
+        }
+        el.onpointerdown = (ev) => startDraggingMapToken(ev, t.id);
+
+        const desiredInner = `
+          ${gm ? `<button type="button" class="map-token-delete-btn" title="Apagar token" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); removeMapToken('${escapeHtml(t.id)}')">✕</button>` : ""}
+          <div class="map-token-avatar">
+            ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(t.name)}" />` : (t.side === "enemy" ? "⚔️" : "🏴‍☠️")}
+          </div>
+          <span class="map-token-label">${escapeHtml(t.name)}</span>
+        `;
+        if (el.dataset.renderSig !== desiredInner) {
+          el.innerHTML = desiredInner;
+          el.dataset.renderSig = desiredInner;
+        }
+      });
+
+      renderMapLegend();
     }
 
     window.startDraggingMapToken = (event, tokenId) => {
+      if (event.target.closest(".map-token-delete-btn")) return;
       const token = mapState.tokens.find((t) => t.id === tokenId);
       if (!token || !canMoveToken(token)) return;
       event.stopPropagation();
+      event.preventDefault();
       draggingTokenId = tokenId;
+
+      const domEl = document.querySelector(`.map-token[data-token-id="${CSS.escape(tokenId)}"]`);
+      if (domEl) domEl.classList.add("dragging");
 
       const onMove = (ev) => {
         if (!draggingTokenId) return;
-        moveTokenToNormalizedCoords(draggingTokenId, ev.clientX, ev.clientY);
+        pendingDragCoords = { x: ev.clientX, y: ev.clientY };
+        if (!mapDragRafId) {
+          mapDragRafId = requestAnimationFrame(() => {
+            mapDragRafId = null;
+            if (!draggingTokenId || !pendingDragCoords) return;
+            updateTokenPositionSmoothly(draggingTokenId, pendingDragCoords.x, pendingDragCoords.y);
+            scheduleRealtimeMapSync();
+          });
+        }
       };
 
       const onUp = () => {
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
+        if (mapDragRafId) {
+          cancelAnimationFrame(mapDragRafId);
+          mapDragRafId = null;
+        }
+        if (mapSyncThrottleTimer) {
+          clearTimeout(mapSyncThrottleTimer);
+          mapSyncThrottleTimer = null;
+        }
+        if (domEl) domEl.classList.remove("dragging");
         if (draggingTokenId) {
           draggingTokenId = null;
+          renderMapLegend();
           saveMapStateToCloud(true);
         }
       };
@@ -6774,7 +6928,13 @@
       try {
         const snap = await getDoc(ref);
         if (snap.exists()) {
-          mapState = { ...mapState, ...snap.data(), tokens: Array.isArray(snap.data().tokens) ? snap.data().tokens : [] };
+          const data = snap.data();
+          mapState = {
+            ...mapState,
+            ...data,
+            suppressedUids: Array.isArray(data.suppressedUids) ? data.suppressedUids : [],
+            tokens: Array.isArray(data.tokens) ? data.tokens : []
+          };
           ensurePlayerTokenInMap();
           renderMapStage();
         }
@@ -6786,7 +6946,12 @@
         if (!snap.exists() || snap.metadata.hasPendingWrites || draggingTokenId) return;
         const d = snap.data();
         if (d.updatedBy === currentUser?.uid) return;
-        mapState = { ...mapState, ...d, tokens: Array.isArray(d.tokens) ? d.tokens : [] };
+        mapState = {
+          ...mapState,
+          ...d,
+          suppressedUids: Array.isArray(d.suppressedUids) ? d.suppressedUids : [],
+          tokens: Array.isArray(d.tokens) ? d.tokens : []
+        };
         ensurePlayerTokenInMap();
         renderMapStage();
       }, (err) => console.error("Mapa ao vivo:", err));
