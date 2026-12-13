@@ -903,18 +903,25 @@
     }
 
     /* ===== MAPA INTERATIVO DA CAMPANHA ===== */
+    .map-viewport-scroll {
+      width: 100%;
+      overflow: auto;
+      border-radius: var(--radius);
+      border: 2px solid var(--border-gold);
+      background: #050d18;
+      max-height: 82vh;
+    }
     .map-stage-wrap {
+      --token-size: 52px;
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      min-height: 340px;
-      max-height: 68vh;
+      height: 520px;
+      min-height: 280px;
       background: #050d18;
-      border: 2px solid var(--border-gold);
-      border-radius: var(--radius);
       overflow: hidden;
       user-select: none;
       touch-action: none;
+      margin: 0 auto;
     }
     .map-stage-bg {
       width: 100%;
@@ -980,15 +987,15 @@
       z-index: 20;
     }
     .map-token-avatar {
-      width: 52px;
-      height: 52px;
+      width: var(--token-size, 52px);
+      height: var(--token-size, 52px);
       border-radius: 50%;
       border: 2.5px solid var(--sea);
       background: var(--bg-card);
       overflow: hidden;
       display: grid;
       place-items: center;
-      font-size: 1.25rem;
+      font-size: calc(var(--token-size, 52px) * 0.44);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
       position: relative;
     }
@@ -1807,7 +1814,7 @@
       <section id="tab-map" class="tab-panel">
         <div class="card gold-border">
           <h2>
-            <span>Mapa Interativo da Campanha — <span id="mapTitleDisplay">Grand Line</span></span>
+            <span>Mapa Interativo da Campanha — <span id="mapTitleDisplay">East Blue — Mapa Geral do Arquipélago</span></span>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn sm secondary" onclick="toggleMapGrid()">Grade Tática</button>
               <button type="button" class="btn sm secondary" onclick="syncMapTokensFromRoster()">Sincronizar Bando</button>
@@ -1816,21 +1823,65 @@
           </h2>
 
           <div id="mapGmControls" class="tech-card mb-2" style="display:none; border-color: var(--border-gold);">
-            <h3>Controles do Mestre (Trocar Mapa & Tokens de NPCs Nomeados)</h3>
+            <h3>Controles do Mestre (Ilhas do East Blue, Dimensões do Mapa &amp; Tokens)</h3>
             <div class="form-grid mt-2">
               <div class="field">
-                <label for="mapPresetSelect">Mapa Predefinido</label>
+                <label for="mapPresetSelect">Mapa / Ilha Selecionada</label>
                 <select id="mapPresetSelect" onchange="applyMapPreset(this.value)">
-                  <option value="grandline">Grand Line — Rota dos Mares</option>
-                  <option value="eastblue">East Blue — Arquipélagos</option>
-                  <option value="newworld">Novo Mundo — Territórios Extremos</option>
-                  <option value="custom">URL Personalizada</option>
+                  <optgroup label="East Blue — Arquipélago e Ilhas">
+                    <option value="eastblue">East Blue — Mapa Geral do Arquipélago</option>
+                    <option value="eb_dawn_foosha">Ilha Dawn (Vila Foosha &amp; Monte Colubo)</option>
+                    <option value="eb_shells_town">Shells Town (Base 153 da Marinha)</option>
+                    <option value="eb_orange_town">Orange Town (Circo do Buggy)</option>
+                    <option value="eb_syrup_village">Arquipélago Gecko (Vila Syrup)</option>
+                    <option value="eb_baratie">Restaurante Marítimo Baratie</option>
+                    <option value="eb_arlong_park">Ilhas Conomi (Arlong Park &amp; Cocoyasi)</option>
+                    <option value="eb_loguetown">Loguetown (Praça da Execução)</option>
+                  </optgroup>
+                  <optgroup label="Outros Mares &amp; Personalizado">
+                    <option value="grandline">Grand Line — Paraíso</option>
+                    <option value="newworld">Novo Mundo — Territórios Extremos</option>
+                    <option value="custom">URL Personalizada</option>
+                  </optgroup>
                 </select>
               </div>
               <div class="field">
-                <label for="mapCustomUrlInput">URL da Imagem do Mapa</label>
+                <label for="mapCustomUrlInput">URL da Imagem do Mapa (Opcional)</label>
                 <input id="mapCustomUrlInput" type="url" placeholder="https://..." oninput="setCustomMapUrl(this.value)" />
               </div>
+
+              <!-- CONTROLE DE TAMANHO DO MAPA E DOS TOKENS -->
+              <div class="field">
+                <label for="mapScaleRange">Largura / Zoom do Mapa: <strong class="mono" id="mapScaleLabel" style="color:var(--gold);">100%</strong></label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input id="mapScaleRange" type="range" min="60" max="200" step="5" value="100" oninput="onMapDimensionsInput()" style="flex:1;" />
+                  <button type="button" class="btn sm secondary" onclick="setMapScalePreset(100)">100%</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="mapHeightRange">Altura do Mapa: <strong class="mono" id="mapHeightLabel" style="color:var(--gold);">520px</strong></label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input id="mapHeightRange" type="range" min="320" max="920" step="20" value="520" oninput="onMapDimensionsInput()" style="flex:1;" />
+                  <button type="button" class="btn sm secondary" onclick="setMapHeightPreset(520)">Padrão</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="mapTokenSizeRange">Tamanho dos Tokens: <strong class="mono" id="mapTokenSizeLabel" style="color:var(--gold);">52px</strong></label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input id="mapTokenSizeRange" type="range" min="28" max="110" step="2" value="52" oninput="onMapDimensionsInput()" style="flex:1;" />
+                  <button type="button" class="btn sm secondary" onclick="setTokenSizePreset(36)">P</button>
+                  <button type="button" class="btn sm secondary" onclick="setTokenSizePreset(52)">M</button>
+                  <button type="button" class="btn sm secondary" onclick="setTokenSizePreset(76)">G</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Ajuste Rápido de Escala</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn sm secondary" onclick="resetMapDimensions()">Restaurar Padrão</button>
+                  <button type="button" class="btn sm" onclick="saveMapStateToCloud(false)">Aplicar &amp; Salvar</button>
+                </div>
+              </div>
+
               <div class="field">
                 <label for="mapNamedNpcSelect">NPC Nomeado (Bestiário — com retrato próprio)</label>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1862,10 +1913,12 @@
 
           <p class="muted mb-2" id="mapPermissionHint" style="font-size:0.82rem;"></p>
 
-          <div class="map-stage-wrap" id="mapStageWrap" onclick="handleMapStageClick(event)">
-            <img id="mapStageImg" class="map-stage-bg" src="" alt="Mapa da Campanha" />
-            <div id="mapGridOverlay" class="map-grid-overlay" style="display:none;"></div>
-            <div id="mapTokensLayer"></div>
+          <div class="map-viewport-scroll" id="mapViewportScroll">
+            <div class="map-stage-wrap" id="mapStageWrap" onclick="handleMapStageClick(event)">
+              <img id="mapStageImg" class="map-stage-bg" src="" alt="Mapa da Campanha" />
+              <div id="mapGridOverlay" class="map-grid-overlay" style="display:none;"></div>
+              <div id="mapTokensLayer"></div>
+            </div>
           </div>
 
           <div class="mt-3" id="mapTokenLegend" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
@@ -3339,32 +3392,64 @@
       });
     }
 
-    // ===== MAPA INTERATIVO COM TOKENS DE NPCS NOMEADOS =====
+    // ===== MAPA INTERATIVO COM ILHAS DO EAST BLUE & CONTROLE DE TAMANHO =====
     const MAP_PRESETS = {
-      grandline: {
-        title: "Grand Line — Rota dos Mares",
-        url: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=80"
-      },
       eastblue: {
-        title: "East Blue — Arquipélagos",
-        url: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1600&q=80"
+        title: "East Blue — Mapa Geral do Arquipélago",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ib2NlYW5FQiIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBkM2I2NiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjYwJSIgc3RvcC1jb2xvcj0iIzA4Mjc0NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNDE1MjkiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cGF0dGVybiBpZD0id2F2ZUdyaWQiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxwYXRoIGQ9Ik0wIDQwIFEyMCAzMiA0MCA0MCBUODAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM4YmRmOCIgc3Ryb2tlLW9wYWNpdHk9IjAuMTIiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgICA8L3BhdHRlcm4+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjkwMCIgZmlsbD0idXJsKCNvY2VhbkVCKSIvPgogIDxyZWN0IHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjkwMCIgZmlsbD0idXJsKCN3YXZlR3JpZCkiLz4KICA8cGF0aCBkPSJNMCA3ODAgUTgwMCA3NDAgMTYwMCA3OTAgTDE2MDAgOTAwIEwwIDkwMCBaIiBmaWxsPSIjMWUyOTNiIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMyIvPgogIDx0ZXh0IHg9IjgwMCIgeT0iODU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjY2JkNWUxIiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjgiPkNBTE0gQkVMVCAmYW1wOyBSRUQgTElORTwvdGV4dD4KICA8cGF0aCBkPSJNMjEwIDIxMCBRMzgwIDI2MCA0NzAgMzQwIFQ3MjAgMzEwIFQ5NjAgNDQwIFQxMjEwIDM4MCBUMTM3MCA1OTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y1YzI0MiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtZGFzaGFycmF5PSIxNCAxMCIgb3BhY2l0eT0iMC44Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjEwLDIxMCkiPgogICAgPGVsbGlwc2UgY3g9IjAiIGN5PSIwIiByeD0iNzgiIHJ5PSI1NCIgZmlsbD0iIzE1ODAzZCIgc3Ryb2tlPSIjODZlZmFjIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iLTI1LDEwIDAsLTM1IDI4LDEwIiBmaWxsPSIjNGQ3YzBmIi8+CiAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSIxMCIgZmlsbD0iI2Y1YzI0MiIvPgogICAgPHRleHQgeD0iMCIgeT0iNzgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZWYwOGEiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIj5JbGhhIERhd24gKFZpbGEgRm9vc2hhKTwvdGV4dD4KICA8L2c+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDcwLDM0MCkiPgogICAgPGVsbGlwc2UgY3g9IjAiIGN5PSIwIiByeD0iNjgiIHJ5PSI0OCIgZmlsbD0iIzE2NjUzNCIgc3Ryb2tlPSIjNmVlN2I3IiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxyZWN0IHg9Ii0xOCIgeT0iLTI2IiB3aWR0aD0iMzYiIGhlaWdodD0iMzIiIGZpbGw9IiNlMmU4ZjAiIHN0cm9rZT0iIzM4YmRmOCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8dGV4dCB4PSIwIiB5PSI3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzdkZDNmYyIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiPlNoZWxscyBUb3duIChCYXNlIDE1Myk8L3RleHQ+CiAgPC9nPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcyMCwzMTApIj4KICAgIDxlbGxpcHNlIGN4PSIwIiBjeT0iMCIgcng9IjY0IiByeT0iNDYiIGZpbGw9IiNjYThhMDQiIHN0cm9rZT0iI2ZkZTA0NyIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgICA8cG9seWdvbiBwb2ludHM9Ii0yMiwxMiAwLC0yMiAyMiwxMiIgZmlsbD0iI2RjMjYyNiIvPgogICAgPHRleHQgeD0iMCIgeT0iNzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZGUwNDciIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIj5PcmFuZ2UgVG93bjwvdGV4dD4KICA8L2c+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTYwLDQ0MCkiPgogICAgPGVsbGlwc2UgY3g9IjAiIGN5PSIwIiByeD0iNzYiIHJ5PSI1MCIgZmlsbD0iIzE1ODAzZCIgc3Ryb2tlPSIjODZlZmFjIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxwYXRoIGQ9Ik0tNTUgLTEwIFEwIC0zOCA1NSAtMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2EzZTYzNSIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgICA8dGV4dCB4PSIwIiB5PSI3NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2JiZjdkMCIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiPkFycXVpcMOpbGFnbyBHZWNrbyAoVmlsYSBTeXJ1cCk8L3RleHQ+CiAgPC9nPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExNTAsMjQwKSI+CiAgICA8ZWxsaXBzZSBjeD0iMCIgY3k9IjAiIHJ4PSI1NiIgcnk9IjMwIiBmaWxsPSIjMDI4NGM3IiBzdHJva2U9IiNmNWMyNDIiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgPHBvbHlnb24gcG9pbnRzPSI0OCwtMTIgNzIsMCA0OCwxMiIgZmlsbD0iIzM4YmRmOCIvPgogICAgPHRleHQgeD0iMCIgeT0iNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmNWMyNDIiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIj5SZXN0YXVyYW50ZSBCYXJhdGllPC90ZXh0PgogIDwvZz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjIwLDQxMCkiPgogICAgPGVsbGlwc2UgY3g9IjAiIGN5PSIwIiByeD0iNzQiIHJ5PSI1MiIgZmlsbD0iIzBmNzY2ZSIgc3Ryb2tlPSIjMmRkNGJmIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iLTIwLDE2IDAsLTM0IDIwLDE2IiBmaWxsPSIjMGQ5NDg4IiBzdHJva2U9IiNmNWMyNDIiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgPHRleHQgeD0iMCIgeT0iNzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM1ZWVhZDQiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIj5JbGhhcyBDb25vbWkgKEFybG9uZyBQYXJrKTwvdGV4dD4KICA8L2c+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTM4MCw2MTApIj4KICAgIDxlbGxpcHNlIGN4PSIwIiBjeT0iMCIgcng9IjgyIiByeT0iNTQiIGZpbGw9IiMzMzQxNTUiIHN0cm9rZT0iI2Y1YzI0MiIgc3Ryb2tlLXdpZHRoPSIzLjUiLz4KICAgIDxyZWN0IHg9Ii0xMiIgeT0iLTM0IiB3aWR0aD0iMjQiIGhlaWdodD0iNDQiIGZpbGw9IiM5NGEzYjgiLz4KICAgIDx0ZXh0IHg9IjAiIHk9Ijc4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZjVjMjQyIiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjcwMCI+TG9ndWV0b3duIChJbsOtY2lvICZhbXA7IEZpbSk8L3RleHQ+CiAgPC9nPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2MCw2NDApIj4KICAgIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSI1NiIgZmlsbD0iIzA3MTExZSIgZmlsbC1vcGFjaXR5PSIwLjc1IiBzdHJva2U9IiNmNWMyNDIiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgPHBvbHlnb24gcG9pbnRzPSIwLC00NiAxMCwtMTAgNDYsMCAxMCwxMCAwLDQ2IC0xMCwxMCAtNDYsMCAtMTAsLTEwIiBmaWxsPSIjZjVjMjQyIiBvcGFjaXR5PSIwLjg1Ii8+CiAgICA8dGV4dCB4PSIwIiB5PSItNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmNWMyNDIiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj5OPC90ZXh0PgogIDwvZz4KICA8dGV4dCB4PSI4MDAiIHk9IjU2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZjVjMjQyIiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIzMiIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9IjQiPkVBU1QgQkxVRSDigJQgQVJRVUlQw4lMQUdPIEUgUk9UQVM8L3RleHQ+Cjwvc3ZnPg=="
+      },
+      eb_dawn_foosha: {
+        title: "East Blue • Ilha Dawn (Vila Foosha & Monte Colubo)",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMwODJmNDkiLz4KICA8cGF0aCBkPSJNMCA2NDAgUTQyMCA1OTAgODIwIDY1MCBUMTYwMCA2MTAgTDE2MDAgOTAwIEwwIDkwMCBaIiBmaWxsPSIjMDM2OWExIi8+CiAgPHBhdGggZD0iTTEyMCA2MzAgUTE4MCAyMjAgNTIwIDE4MCBROTIwIDEyMCAxMjgwIDI0MCBRMTQ4MCAzNjAgMTQ2MCA2MzAgWiIgZmlsbD0iIzE2NjUzNCIgc3Ryb2tlPSIjZmRlNjhhIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8cG9seWdvbiBwb2ludHM9IjU4MCw0NTAgODIwLDE1MCAxMDYwLDQ1MCIgZmlsbD0iIzE0NTMyZCIgc3Ryb2tlPSIjNGFkZTgwIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSI4MjAiIHk9IjI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2JiZjdkMCIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI3MDAiPk1PTlRFIENPTFVCTzwvdGV4dD4KICA8cmVjdCB4PSIyNjAiIHk9IjQ3MCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIxMjAiIHJ4PSIxNCIgZmlsbD0iIzc4MzUwZiIgc3Ryb2tlPSIjZjVjMjQyIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSIzODAiIHk9IjUyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZlZjA4YSIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiPlZJTEEgRk9PU0hBPC90ZXh0PgogIDx0ZXh0IHg9IjM4MCIgeT0iNTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmRlNjhhIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiPlBhcnR5cyBCYXIgJmFtcDsgTW9pbmhvPC90ZXh0PgogIDxyZWN0IHg9IjM1MCIgeT0iNjEwIiB3aWR0aD0iNTQiIGhlaWdodD0iMTMwIiBmaWxsPSIjOTI0MDBlIiBzdHJva2U9IiNmNWMyNDIiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxlbGxpcHNlIGN4PSIxMjIwIiBjeT0iNDgwIiByeD0iMTUwIiByeT0iODUiIGZpbGw9IiM0NDQwM2MiIHN0cm9rZT0iI2E4YTI5ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHRleHQgeD0iMTIyMCIgeT0iNDg1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZTdlNWU0IiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjcwMCI+VEVSTUlOQUwgR1JBWTwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjU0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZjVjMjQyIiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIzMCIgZm9udC13ZWlnaHQ9IjgwMCI+SUxIQSBEQVdOIOKAlCBWSUxBIEZPT1NIQSAmYW1wOyBQT1JUTzwvdGV4dD4KPC9zdmc+"
+      },
+      eb_shells_town: {
+        title: "East Blue • Shells Town (Base 153 da Marinha)",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMwYzRhNmUiLz4KICA8cGF0aCBkPSJNMTgwIDgyMCBRMjIwIDI2MCA1NDAgMjEwIEwxMDYwIDIxMCBRMTM4MCAyNjAgMTQyMCA4MjAgWiIgZmlsbD0iI2Q2ZDNkMSIgc3Ryb2tlPSIjZjVjMjQyIiBzdHJva2Utd2lkdGg9IjUiLz4KICA8cmVjdCB4PSI0NjAiIHk9IjEzMCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyNjAiIHJ4PSIxMiIgZmlsbD0iIzFlM2E4YSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjQiLz4KICA8cmVjdCB4PSI3MjAiIHk9IjcwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjMWQ0ZWQ4IiBzdHJva2U9IiNmNWMyNDIiIHN0cm9rZS13aWR0aD0iMyIvPgogIDx0ZXh0IHg9IjgwMCIgeT0iMjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZjhmYWZjIiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIyOCIgZm9udC13ZWlnaHQ9IjgwMCI+QkFTRSAxNTMgREEgTUFSSU5IQTwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjI4NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzdkZDNmYyIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ij5Qw6F0aW8gZGUgRXhlY3XDp8OjbyAmYW1wOyBRdWFydGVsIGRvIENhcGl0w6NvIE1vcmdhbjwvdGV4dD4KICA8cmVjdCB4PSI1MjAiIHk9IjQzMCIgd2lkdGg9IjU2MCIgaGVpZ2h0PSIyMzAiIHJ4PSIxMCIgZmlsbD0iI2E4YTI5ZSIgc3Ryb2tlPSIjNDQ0MDNjIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSI4MDAiIHk9IjU1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFjMTkxNyIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI3MDAiPlDDgVRJTyBDRU5UUkFMIERBIEJBU0U8L3RleHQ+CiAgPHJlY3QgeD0iMjQwIiB5PSI2OTAiIHdpZHRoPSIxMTIwIiBoZWlnaHQ9IjEwMCIgcng9IjEwIiBmaWxsPSIjNzg3MTZjIi8+CiAgPHRleHQgeD0iODAwIiB5PSI3NDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZWYwOGEiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNzAwIj5SVUFTIERFIFNIRUxMUyBUT1dOICZhbXA7IERPQ0FTPC90ZXh0PgogIDx0ZXh0IHg9IjgwMCIgeT0iNDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmNWMyNDIiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iODAwIj5TSEVMTFMgVE9XTiDigJQgRk9SVEFMRVpBIERBIE1BUklOSEE8L3RleHQ+Cjwvc3ZnPg=="
+      },
+      eb_orange_town: {
+        title: "East Blue • Orange Town (Território do Bando Buggy)",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMwNzU5ODUiLz4KICA8ZWxsaXBzZSBjeD0iODAwIiBjeT0iNDgwIiByeD0iNjgwIiByeT0iMzUwIiBmaWxsPSIjZWFiMzA4IiBzdHJva2U9IiNmZWYwOGEiIHN0cm9rZS13aWR0aD0iNSIvPgogIDxlbGxpcHNlIGN4PSI4MDAiIGN5PSI0ODAiIHJ4PSI2MjAiIHJ5PSIzMDAiIGZpbGw9IiNiNDUzMDkiLz4KICA8cG9seWdvbiBwb2ludHM9IjgwMCwxOTAgNTgwLDM4MCAxMDIwLDM4MCIgZmlsbD0iI2RjMjYyNiIgc3Ryb2tlPSIjZjVjMjQyIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8cmVjdCB4PSI2MTAiIHk9IjM4MCIgd2lkdGg9IjM4MCIgaGVpZ2h0PSIxMzAiIGZpbGw9IiM5OTFiMWIiIHN0cm9rZT0iI2Y1YzI0MiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHRleHQgeD0iODAwIiB5PSI0NTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZWYwOGEiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iODAwIj5DSVJDTyBETyBDQVBJVMODTyBCVUdHWTwvdGV4dD4KICA8cmVjdCB4PSIzMDAiIHk9IjU0MCIgd2lkdGg9IjI2MCIgaGVpZ2h0PSIxMzAiIHJ4PSIxMCIgZmlsbD0iIzc4MzUwZiIgc3Ryb2tlPSIjZmRlNjhhIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSI0MzAiIHk9IjYxMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZlZjNjNyIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiPkxPSkEgREUgUEVUUyAoQ0hPVUNIT1UpPC90ZXh0PgogIDxyZWN0IHg9IjEwNDAiIHk9IjU0MCIgd2lkdGg9IjI2MCIgaGVpZ2h0PSIxMzAiIHJ4PSIxMCIgZmlsbD0iIzc4MzUwZiIgc3Ryb2tlPSIjZmRlNjhhIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSIxMTcwIiB5PSI2MTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZWYzYzciIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIj5QUkHDh0EgRE8gUE9SVE88L3RleHQ+CiAgPHRleHQgeD0iODAwIiB5PSI2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2Y1YzI0MiIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMzAiIGZvbnQtd2VpZ2h0PSI4MDAiPk9SQU5HRSBUT1dOIOKAlCBQUkHDh0EgRSBURU5EQSBETyBDSVJDTzwvdGV4dD4KPC9zdmc+"
+      },
+      eb_syrup_village: {
+        title: "East Blue • Arquipélago Gecko (Vila Syrup & Encosta Norte)",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMwNjRlM2IiLz4KICA8cGF0aCBkPSJNMCAwIEwxNjAwIDAgTDE2MDAgMzIwIFE4MDAgNDIwIDAgMzEwIFoiIGZpbGw9IiMwMjg0YzciLz4KICA8cGF0aCBkPSJNMCA2ODAgUTgwMCA2MjAgMTYwMCA2OTAgTDE2MDAgOTAwIEwwIDkwMCBaIiBmaWxsPSIjMDI4NGM3Ii8+CiAgPHJlY3QgeD0iMTYwIiB5PSIyOTAiIHdpZHRoPSIxMjgwIiBoZWlnaHQ9Ijk1IiByeD0iMTYiIGZpbGw9IiM1NzUzNGUiIHN0cm9rZT0iI2Y1YzI0MiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHRleHQgeD0iODAwIiB5PSIzNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZWYwOGEiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5FTkNPU1RBIE5PUlRFIChFTUJPU0NBREEgRE9TIFBJUkFUQVMgQkxBQ0sgQ0FUKTwvdGV4dD4KICA8cmVjdCB4PSI1MjAiIHk9IjQzMCIgd2lkdGg9IjU2MCIgaGVpZ2h0PSIxODAiIHJ4PSIxNCIgZmlsbD0iI2ZlZjNjNyIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8dGV4dCB4PSI4MDAiIHk9IjUxNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE0NTMyZCIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMjUiIGZvbnQtd2VpZ2h0PSI4MDAiPk1BTlPDg08gREEgS0FZQSAmYW1wOyBWSUxBIFNZUlVQPC90ZXh0PgogIDx0ZXh0IHg9IjgwMCIgeT0iNTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMTY2NTM0IiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiPkphcmRpbnMsIFBvcnTDo28gUHJpbmNpcGFsIGUgRXN0YWxlaXJvIGRvIEdvaW5nIE1lcnJ5PC90ZXh0PgogIDx0ZXh0IHg9IjgwMCIgeT0iNTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmNWMyNDIiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iODAwIj5WSUxBIFNZUlVQIOKAlCBFTkNPU1RBIEUgTUFOU8ODTzwvdGV4dD4KPC9zdmc+"
+      },
+      eb_baratie: {
+        title: "East Blue • Restaurante Marítimo Baratie",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMwNzI1NDAiLz4KICA8Y2lyY2xlIGN4PSI4MDAiIGN5PSI0NzAiIHI9IjM5MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utb3BhY2l0eT0iMC4yIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8Y2lyY2xlIGN4PSI4MDAiIGN5PSI0NzAiIHI9IjQ2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utb3BhY2l0eT0iMC4xMiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPGVsbGlwc2UgY3g9IjgwMCIgY3k9IjQ3MCIgcng9IjQ1MCIgcnk9IjIwMCIgZmlsbD0iI2I0NTMwOSIgc3Ryb2tlPSIjZjVjMjQyIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8cG9seWdvbiBwb2ludHM9IjEyMjAsMzgwIDE0MjAsNDcwIDEyMjAsNTYwIiBmaWxsPSIjMDI4NGM3IiBzdHJva2U9IiNmNWMyNDIiIHN0cm9rZS13aWR0aD0iNCIvPgogIDxyZWN0IHg9IjUyMCIgeT0iMTkwIiB3aWR0aD0iNTYwIiBoZWlnaHQ9Ijc1IiByeD0iMTIiIGZpbGw9IiM5MjQwMGUiIHN0cm9rZT0iI2ZkZTA0NyIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHRleHQgeD0iODAwIiB5PSIyMzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZWYwOGEiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNzAwIj5CQVJCQVRBTkEgREUgQ09NQkFURSAoQ09OVsOJUyBFWFRFUk5PKTwvdGV4dD4KICA8cmVjdCB4PSI1MjAiIHk9IjY3NSIgd2lkdGg9IjU2MCIgaGVpZ2h0PSI3NSIgcng9IjEyIiBmaWxsPSIjOTI0MDBlIiBzdHJva2U9IiNmZGUwNDciIHN0cm9rZS13aWR0aD0iMyIvPgogIDx0ZXh0IHg9IjgwMCIgeT0iNzIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmVmMDhhIiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjcwMCI+REVTVFJPw4dPUyBETyBEUkVBRE5BVUdIVCBTQUJSRSAoQVJNQURBIEtSSUVHKTwvdGV4dD4KICA8cmVjdCB4PSI1MzAiIHk9IjM2MCIgd2lkdGg9IjU0MCIgaGVpZ2h0PSIyMjAiIHJ4PSIxOCIgZmlsbD0iI2ZlZjNjNyIgc3Ryb2tlPSIjZGMyNjI2IiBzdHJva2Utd2lkdGg9IjQiLz4KICA8dGV4dCB4PSI4MDAiIHk9IjQ2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzdmMWQxZCIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI4MDAiPlNBTMODTyBQUklOQ0lQQUwgQkFSQVRJRTwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjUwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk5MWIxYiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ij5Db3ppbmhhIGRvIFplZmYsIE1lc2FzIGUgUHJvYSBTYWJyZTwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjU4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZjVjMjQyIiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIzMCIgZm9udC13ZWlnaHQ9IjgwMCI+QkFSQVRJRSDigJQgUkVTVEFVUkFOVEUgT0NFw4JOSUNPPC90ZXh0Pgo8L3N2Zz4="
+      },
+      eb_arlong_park: {
+        title: "East Blue • Ilhas Conomi (Arlong Park & Vila Cocoyasi)",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMwNjRlM2IiLz4KICA8cGF0aCBkPSJNMCAwIEw0MjAgMCBRNTAwIDQ1MCAzODAgOTAwIEwwIDkwMCBaIiBmaWxsPSIjMDM2OWExIi8+CiAgPHJlY3QgeD0iNTQwIiB5PSI0MTAiIHdpZHRoPSI1MjAiIGhlaWdodD0iMjQwIiByeD0iMTYiIGZpbGw9IiMwMjg0YzciIHN0cm9rZT0iIzJkZDRiZiIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgPHRleHQgeD0iODAwIiB5PSI1MzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNlMGYyZmUiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iODAwIj5QSVNDSU5BIENFTlRSQUwgKEFSTE9ORyBQQVJLKTwvdGV4dD4KICA8cmVjdCB4PSI2MTAiIHk9IjEzMCIgd2lkdGg9IjM4MCIgaGVpZ2h0PSIyNDAiIHJ4PSIxMiIgZmlsbD0iIzExNWU1OSIgc3Ryb2tlPSIjZjVjMjQyIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8dGV4dCB4PSI4MDAiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZlZjA4YSIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMjUiIGZvbnQtd2VpZ2h0PSI4MDAiPlRPUlJFIEFSTE9ORyBQQVJLPC90ZXh0PgogIDx0ZXh0IHg9IjgwMCIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTlmNmU0IiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiPlNhbGEgZGUgQ2FydG9ncmFmaWEgJmFtcDsgVHJvbm8gZG8gQXJsb25nPC90ZXh0PgogIDxyZWN0IHg9IjExNDAiIHk9IjI0MCIgd2lkdGg9IjM2MCIgaGVpZ2h0PSI0NDAiIHJ4PSIxNiIgZmlsbD0iIzE1ODAzZCIgc3Ryb2tlPSIjZmI5MjNjIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8dGV4dCB4PSIxMzIwIiB5PSI0NDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmVkZDUiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5WSUxBIENPQ09ZQVNJPC90ZXh0PgogIDx0ZXh0IHg9IjEzMjAiIHk9IjQ4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZlZDdhYSIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1Ij4mYW1wOyBQb21hciBkZSBUYW5nZXJpbmFzPC90ZXh0PgogIDx0ZXh0IHg9IjgwMCIgeT0iNTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmNWMyNDIiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iODAwIj5JTEhBUyBDT05PTUkg4oCUIEFSTE9ORyBQQVJLPC90ZXh0Pgo8L3N2Zz4="
+      },
+      eb_loguetown: {
+        title: "East Blue • Loguetown (Praça da Execução & Porto)",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMxZTI5M2IiLz4KICA8cGF0aCBkPSJNMCA3MjAgUTgwMCA2ODAgMTYwMCA3MjAgTDE2MDAgOTAwIEwwIDkwMCBaIiBmaWxsPSIjMDM2OWExIi8+CiAgPHJlY3QgeD0iMjYwIiB5PSIxNjAiIHdpZHRoPSIxMDgwIiBoZWlnaHQ9IjUwMCIgcng9IjIwIiBmaWxsPSIjNDc1NTY5IiBzdHJva2U9IiNmNWMyNDIiIHN0cm9rZS13aWR0aD0iNCIvPgogIDxyZWN0IHg9IjY5MCIgeT0iMjQwIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjE5MCIgcng9IjgiIGZpbGw9IiM3ODM1MGYiIHN0cm9rZT0iI2Y1YzI0MiIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgPHRleHQgeD0iODAwIiB5PSIzMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZWYwOGEiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iODAwIj5QTEFUQUZPUk1BPC90ZXh0PgogIDx0ZXh0IHg9IjgwMCIgeT0iMzU4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmRlNjhhIiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjcwMCI+REUgRVhFQ1XDh8ODTzwvdGV4dD4KICA8cmVjdCB4PSIzMTAiIHk9IjIyMCIgd2lkdGg9IjI2MCIgaGVpZ2h0PSIxNTAiIHJ4PSIxMCIgZmlsbD0iIzFlM2E4YSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSI0NDAiIHk9IjMwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2UwZjJmZSIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiPkJBU0UgREEgTUFSSU5IQSAoU01PS0VSKTwvdGV4dD4KICA8cmVjdCB4PSIxMDMwIiB5PSIyMjAiIHdpZHRoPSIyNjAiIGhlaWdodD0iMTUwIiByeD0iMTAiIGZpbGw9IiMzMzQxNTUiIHN0cm9rZT0iI2NiZDVlMSIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHRleHQgeD0iMTE2MCIgeT0iMzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZjhmYWZjIiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjcwMCI+QVJNRUlSTyBJUFBPTk1BVFNVPC90ZXh0PgogIDx0ZXh0IHg9IjgwMCIgeT0iNTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmNWMyNDIiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iODAwIj5MT0dVRVRPV04g4oCUIEEgQ0lEQURFIERPIElOw41DSU8gRSBETyBGSU08L3RleHQ+Cjwvc3ZnPg=="
+      },
+      grandline: {
+        title: "Grand Line — Paraíso & Rota Log Pose",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMwNjFiMzMiLz4KICA8cGF0aCBkPSJNMTIwIDQ2MCBRNDUwIDI2MCA4MDAgNDUwIFQxNDgwIDQyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjVjMjQyIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjE2IDEwIi8+CiAgPGNpcmNsZSBjeD0iMjQwIiBjeT0iNDMwIiByPSI2NCIgZmlsbD0iIzE1ODAzZCIgc3Ryb2tlPSIjODZlZmFjIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSIyNDAiIHk9IjUyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZlZjA4YSIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiPlJldmVyc2UgTW91bnRhaW48L3RleHQ+CiAgPGNpcmNsZSBjeD0iNTYwIiBjeT0iMzMwIiByPSI2OCIgZmlsbD0iI2NhOGEwNCIgc3Ryb2tlPSIjZmRlMDQ3IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSI1NjAiIHk9IjQyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZkZTA0NyIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiPkFsYWJhc3RhPC90ZXh0PgogIDxjaXJjbGUgY3g9IjkyMCIgY3k9IjQ4MCIgcj0iNjgiIGZpbGw9IiMwMjg0YzciIHN0cm9rZT0iIzdkZDNmYyIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHRleHQgeD0iOTIwIiB5PSI1NzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM3ZGQzZmMiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIj5XYXRlciA3PC90ZXh0PgogIDxjaXJjbGUgY3g9IjEzMjAiIGN5PSI0MDAiIHI9Ijc0IiBmaWxsPSIjMGY3NjZlIiBzdHJva2U9IiMyZGQ0YmYiIHN0cm9rZS13aWR0aD0iMyIvPgogIDx0ZXh0IHg9IjEzMjAiIHk9IjUwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzVlZWFkNCIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiPlNhYmFvZHk8L3RleHQ+CiAgPHRleHQgeD0iODAwIiB5PSI1OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2Y1YzI0MiIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMzAiIGZvbnQtd2VpZ2h0PSI4MDAiPkdSQU5EIExJTkUg4oCUIFBBUkHDjVNPPC90ZXh0Pgo8L3N2Zz4="
       },
       newworld: {
-        title: "Novo Mundo — Territórios Extremos",
-        url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80"
+        title: "Novo Mundo — Territórios dos Yonkou",
+        url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIj4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMxYzBhMTgiLz4KICA8cGF0aCBkPSJNMTgwIDUwMCBRNTUwIDMyMCA5MDAgNDgwIFQxNDQwIDM2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTExZDQ4IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjE2IDEwIi8+CiAgPGNpcmNsZSBjeD0iMzAwIiBjeT0iNDcwIiByPSI2OCIgZmlsbD0iIzk5MWIxYiIgc3Ryb2tlPSIjZmRhNGFmIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSIzMDAiIHk9IjU2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZkYTRhZiIgZm9udC1mYW1pbHk9IkNpbnplbCwgc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiPlB1bmsgSGF6YXJkPC90ZXh0PgogIDxjaXJjbGUgY3g9IjY4MCIgY3k9IjM2MCIgcj0iNzIiIGZpbGw9IiNiZTE4NWQiIHN0cm9rZT0iI2Y5YThkNCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHRleHQgeD0iNjgwIiB5PSI0NTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmOWE4ZDQiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIj5EcmVzc3Jvc2E8L3RleHQ+CiAgPGNpcmNsZSBjeD0iMTA2MCIgY3k9IjQ5MCIgcj0iNzYiIGZpbGw9IiM3YzJkMTIiIHN0cm9rZT0iI2ZkYmE3NCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHRleHQgeD0iMTA2MCIgeT0iNTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmRiYTc0IiBmb250LWZhbWlseT0iQ2luemVsLCBzZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjcwMCI+UGHDrXMgZGUgV2FubzwvdGV4dD4KICA8Y2lyY2xlIGN4PSIxMzkwIiBjeT0iMzQwIiByPSI2OCIgZmlsbD0iIzFlM2E4YSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSIxMzkwIiB5PSI0MzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM3ZGQzZmMiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIj5FZ2doZWFkPC90ZXh0PgogIDx0ZXh0IHg9IjgwMCIgeT0iNTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmNWMyNDIiIGZvbnQtZmFtaWx5PSJDaW56ZWwsIHNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iODAwIj5OT1ZPIE1VTkRPIOKAlCBURVJSSVTDk1JJT1MgRVhUUkVNT1M8L3RleHQ+Cjwvc3ZnPg=="
       }
     };
 
     let mapState = {
-      preset: "grandline",
-      title: MAP_PRESETS.grandline.title,
-      bgUrl: MAP_PRESETS.grandline.url,
+      preset: "eastblue",
+      title: MAP_PRESETS.eastblue.title,
+      bgUrl: MAP_PRESETS.eastblue.url,
       showGrid: true,
+      mapScale: 100,
+      mapHeight: 520,
+      tokenSize: 52,
       tokens: []
     };
 
     let draggingTokenId = null;
     let pendingNpcAvatarDataUrl = "";
+    let timerMapDimSave = null;
 
     function canCurrentUserMoveToken(token) {
       if (!token) return false;
@@ -3378,8 +3463,16 @@
       return token.side === "ally" && Boolean(currentUser && token.ownerUid && token.ownerUid === currentUser.uid);
     }
 
+    function clampMapDimensions() {
+      mapState.mapScale = Math.max(60, Math.min(200, Math.round(safeNum(mapState.mapScale, 100))));
+      mapState.mapHeight = Math.max(320, Math.min(920, Math.round(safeNum(mapState.mapHeight, 520))));
+      mapState.tokenSize = Math.max(28, Math.min(110, Math.round(safeNum(mapState.tokenSize, 52))));
+    }
+
     function applyMapStateToUI() {
+      clampMapDimensions();
       const titleEl = document.getElementById("mapTitleDisplay");
+      const stageEl = document.getElementById("mapStageWrap");
       const imgEl = document.getElementById("mapStageImg");
       const gridEl = document.getElementById("mapGridOverlay");
       const presetSel = document.getElementById("mapPresetSelect");
@@ -3391,9 +3484,29 @@
       if (gmBox) gmBox.style.display = isGm ? "block" : "none";
       if (hintEl) {
         hintEl.textContent = isGm
-          ? "Modo Mestre: invoque NPCs nomeados com retratos do bestiário, adicione tokens personalizados, arraste qualquer token e clique em × para remover."
+          ? "Modo Mestre: escolha uma ilha do East Blue, ajuste o tamanho do mapa e dos tokens, invoque NPCs nomeados e arraste qualquer token."
           : "Modo Jogador: arraste o token do seu personagem para se mover no mapa e clique em Salvar Mapa para sincronizar.";
       }
+
+      if (stageEl) {
+        stageEl.style.width = `${mapState.mapScale}%`;
+        stageEl.style.height = `${mapState.mapHeight}px`;
+        stageEl.style.setProperty("--token-size", `${mapState.tokenSize}px`);
+      }
+
+      const scaleInp = document.getElementById("mapScaleRange");
+      const scaleLbl = document.getElementById("mapScaleLabel");
+      const heightInp = document.getElementById("mapHeightRange");
+      const heightLbl = document.getElementById("mapHeightLabel");
+      const tokInp = document.getElementById("mapTokenSizeRange");
+      const tokLbl = document.getElementById("mapTokenSizeLabel");
+
+      if (scaleInp) scaleInp.value = mapState.mapScale;
+      if (scaleLbl) scaleLbl.textContent = `${mapState.mapScale}%`;
+      if (heightInp) heightInp.value = mapState.mapHeight;
+      if (heightLbl) heightLbl.textContent = `${mapState.mapHeight}px`;
+      if (tokInp) tokInp.value = mapState.tokenSize;
+      if (tokLbl) tokLbl.textContent = `${mapState.tokenSize}px`;
 
       if (titleEl) titleEl.textContent = mapState.title || "Mapa da Campanha";
       if (imgEl && mapState.bgUrl) {
@@ -3409,6 +3522,53 @@
       populateNamedNpcSelect();
       renderMapStage();
     }
+
+    function scheduleSaveMapDimensions() {
+      clearTimeout(timerMapDimSave);
+      timerMapDimSave = setTimeout(() => {
+        window.saveMapStateToCloud(true);
+      }, 450);
+    }
+
+    window.onMapDimensionsInput = () => {
+      if (!(isGmUnlocked || localStorage.getItem("papelAtivo") === "mestre")) return;
+      mapState.mapScale = Number(document.getElementById("mapScaleRange")?.value) || 100;
+      mapState.mapHeight = Number(document.getElementById("mapHeightRange")?.value) || 520;
+      mapState.tokenSize = Number(document.getElementById("mapTokenSizeRange")?.value) || 52;
+      applyMapStateToUI();
+      scheduleSaveMapDimensions();
+    };
+
+    window.setMapScalePreset = async (val) => {
+      if (!(isGmUnlocked || localStorage.getItem("papelAtivo") === "mestre")) return;
+      mapState.mapScale = val;
+      applyMapStateToUI();
+      await window.saveMapStateToCloud(true);
+    };
+
+    window.setMapHeightPreset = async (val) => {
+      if (!(isGmUnlocked || localStorage.getItem("papelAtivo") === "mestre")) return;
+      mapState.mapHeight = val;
+      applyMapStateToUI();
+      await window.saveMapStateToCloud(true);
+    };
+
+    window.setTokenSizePreset = async (val) => {
+      if (!(isGmUnlocked || localStorage.getItem("papelAtivo") === "mestre")) return;
+      mapState.tokenSize = val;
+      applyMapStateToUI();
+      await window.saveMapStateToCloud(true);
+    };
+
+    window.resetMapDimensions = async () => {
+      if (!(isGmUnlocked || localStorage.getItem("papelAtivo") === "mestre")) return;
+      mapState.mapScale = 100;
+      mapState.mapHeight = 520;
+      mapState.tokenSize = 52;
+      applyMapStateToUI();
+      await window.saveMapStateToCloud(true);
+      showToast("Tamanho do mapa e dos tokens restaurado!");
+    };
 
     function renderMapStage() {
       const layer = document.getElementById("mapTokensLayer");
@@ -3758,10 +3918,13 @@
           if (snap.exists()) {
             const d = snap.data();
             mapState = {
-              preset: d.preset || "grandline",
-              title: d.title || MAP_PRESETS.grandline.title,
-              bgUrl: sanitizeAvatarSrc(d.bgUrl) || MAP_PRESETS.grandline.url,
+              preset: d.preset || "eastblue",
+              title: d.title || MAP_PRESETS.eastblue.title,
+              bgUrl: sanitizeAvatarSrc(d.bgUrl) || MAP_PRESETS.eastblue.url,
               showGrid: d.showGrid !== false,
+              mapScale: safeNum(d.mapScale, 100),
+              mapHeight: safeNum(d.mapHeight, 520),
+              tokenSize: safeNum(d.tokenSize, 52),
               tokens: Array.isArray(d.tokens) ? d.tokens : []
             };
           }
@@ -3783,6 +3946,9 @@
             title: d.title || mapState.title,
             bgUrl: sanitizeAvatarSrc(d.bgUrl) || mapState.bgUrl,
             showGrid: d.showGrid !== false,
+            mapScale: safeNum(d.mapScale, mapState.mapScale || 100),
+            mapHeight: safeNum(d.mapHeight, mapState.mapHeight || 520),
+            tokenSize: safeNum(d.tokenSize, mapState.tokenSize || 52),
             tokens: Array.isArray(d.tokens) ? d.tokens : []
           };
           applyMapStateToUI();
