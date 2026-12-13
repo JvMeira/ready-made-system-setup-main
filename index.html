@@ -1014,7 +1014,7 @@
             <div id="listaCampanhasPlayer"><p class="muted">Carregando...</p></div>
           </div>
         </div>
-        <p class="muted mt-3" style="font-size:0.74rem; text-align:center;">Versão: convites-v10 • catálogo-akuma-mestre • regras-bounty-arco • foto no cartaz wanted • histórico compartilhado • excluir campanha • economia • bestiário & combate • banco: oprpg</p>
+        <p class="muted mt-3" style="font-size:0.74rem; text-align:center;">Versão: convites-v10 • catálogo-akuma-mestre • regras-haki • regras-bounty-arco • foto no cartaz wanted • histórico compartilhado • excluir campanha • economia • bestiário & combate • banco: oprpg</p>
       </section>
 
       <!-- ABA 1: SISTEMA GERAL -->
@@ -1300,37 +1300,49 @@
         </div>
 
         <div class="card gold-border mt-4">
-          <h2>Os Três Tipos de Haki (2 Pontos de Melhoria por Nível)</h2>
+          <h2>Regras Completas de Haki (2 Pontos de Melhoria por Nível)</h2>
+          <p class="muted mb-2">O Haki é a manifestação da força de vontade e da ambição. Em cenas intensas ou uso prolongado, o Mestre pode pedir teste de <strong>Vigor ou Presença</strong> para evitar <strong>Exaustão</strong>.</p>
+
           <div class="grid-3 mt-2">
             <div class="compendium-card">
               <div>
-                <h3>Haki da Observação (SAB)</h3>
-                <p class="muted mt-2"><strong>Nv.1:</strong> Imune a surpresa, detecta ocultos e <code class="inline">+2</code> Iniciativa.</p>
-                <p class="muted mt-2"><strong>Nv.2:</strong> Reação (1x/rodada) <code class="inline">1d20 + SAB</code> vs. ataque para esquivar por completo.</p>
-                <p class="muted mt-2"><strong>Nv.3:</strong> <code class="inline">1 PD</code> para vantagem (<code class="inline">2d20</code> pega maior) contra o alvo na rodada.</p>
+                <h3>1. Haki da Observação (SAB)</h3>
+                <p class="muted mt-2"><strong>Nv.1 (Sentidos & Intenção):</strong> Imune a surpresa, percebe ocultos/invisíveis e ganha <code class="inline">+2</code> na Iniciativa.</p>
+                <p class="muted mt-2"><strong>Nv.2 (Esquiva Antecipada):</strong> Reação (1x/rodada): role <code class="inline">1d20 + SAB</code> contra a rolagem de ataque inimiga para esquivar por completo.</p>
+                <p class="muted mt-2"><strong>Nv.3 (Visão do Futuro):</strong> Gaste <code class="inline">1 PD</code> para ter vantagem (<code class="inline">2d20</code> pega maior) contra um alvo na rodada e impor desvantagem no ataque dele contra você.</p>
               </div>
               <button class="btn sm secondary" onclick="quickBoostHaki('obs')">+1 Nível na Ficha</button>
             </div>
 
             <div class="compendium-card">
               <div>
-                <h3>Haki do Armamento (PRE)</h3>
-                <p class="muted mt-2"><strong>Nv.1:</strong> Atinge Logias/especiais + <code class="inline">+1d6</code> dano ou <code class="inline">+2</code> CA.</p>
-                <p class="muted mt-2"><strong>Nv.2:</strong> <code class="inline">+1d8</code> dano ou <code class="inline">+4</code> CA; armas não quebram contra golpes comuns.</p>
-                <p class="muted mt-2"><strong>Nv.3:</strong> Ignora armadura/redução + <code class="inline">+2d6</code> dano e impacto à distância.</p>
+                <h3>2. Haki do Armamento (PRE)</h3>
+                <p class="muted mt-2"><strong>Nv.1 (Revestimento):</strong> Golpeia o corpo real de usuários de Logia e adiciona <code class="inline">+1d6</code> de dano ou <code class="inline">+2</code> na CA até o próximo turno.</p>
+                <p class="muted mt-2"><strong>Nv.2 (Endurecimento):</strong> Adiciona <code class="inline">+1d8</code> de dano ou <code class="inline">+4</code> na CA; armas revestidas não quebram contra golpes comuns.</p>
+                <p class="muted mt-2"><strong>Nv.3 (Ryuo / Emissão):</strong> Ignora redução de dano/armadura comum, adiciona <code class="inline">+2d6</code> de dano e pode projetar impacto à curta distância.</p>
               </div>
               <button class="btn sm secondary" onclick="quickBoostHaki('arm')">+1 Nível na Ficha</button>
             </div>
 
             <div class="compendium-card">
               <div>
-                <h3>Haki do Rei (PRE — Raro)</h3>
-                <p class="muted mt-2"><strong>Nv.1:</strong> <code class="inline">1 PD</code> nocauteia capangas que falharem em PRE vs. CD <code class="inline">12 + PRE</code>.</p>
-                <p class="muted mt-2"><strong>Nv.2:</strong> Chefes que falharem sofrem <code class="inline">-2</code> ataque/CA (2 rodadas); choque <code class="inline">1d20 + PRE</code>.</p>
-                <p class="muted mt-2"><strong>Nv.3:</strong> Revestimento (<code class="inline">2 PD</code>): <code class="inline">+2d8</code> de dano com raios negros.</p>
+                <h3>3. Haki do Rei (PRE — Raro)</h3>
+                <p class="muted mt-2"><strong>Nv.1 (Explosão de Vontade):</strong> Gaste <code class="inline">1 PD</code>; capangas e alvos de vontade fraca que falharem em teste de PRE vs. CD <code class="inline">12 + PRE</code> caem Nocauteados ou Assustados.</p>
+                <p class="muted mt-2"><strong>Nv.2 (Pressão & Choque):</strong> Alvos resistentes que falharem sofrem <code class="inline">-2</code> em ataques e CA por 2 rodadas; choques de vontade disputam <code class="inline">1d20 + PRE</code>.</p>
+                <p class="muted mt-2"><strong>Nv.3 (Revestimento do Rei):</strong> Gaste <code class="inline">2 PD</code> para revestir ataques/armas com raios negros, somando <code class="inline">+2d8</code> de dano adicional.</p>
               </div>
               <button class="btn sm secondary" onclick="quickBoostHaki('king')">+1 Nível na Ficha</button>
             </div>
+          </div>
+
+          <div class="mt-4" style="border-top:1px solid var(--border-subtle); padding-top:16px;">
+            <h3>Regras Práticas de Uso, Sobrecarga & Choque de Haki</h3>
+            <ul class="clean-list mt-2" style="font-size:0.86rem;">
+              <li><strong>Como Aprender & Evoluir:</strong> Custa <strong>2 pontos</strong> de melhoria de arco por nível (Skypiean paga <code class="inline">1 pt</code> em Observação; Clã Kozuki paga <code class="inline">1 pt</code> em Armamento). O <strong>Haki do Rei</strong> exige história/linhagem compatível e momento épico aprovado pelo Mestre.</li>
+              <li><strong>Limite de Uso por Cena:</strong> Ativar o revestimento básico de Armamento ou Observação em combate é livre/rápido, mas efeitos de Nv.2/Nv.3 e o Haki do Rei consomem <strong>PD</strong> e podem exigir teste de <strong>Vigor (CD 14)</strong> após cenas longas para não entrar em <strong>Exaustão</strong>.</li>
+              <li><strong>Confronto Direto de Haki:</strong> Quando dois usuários disputam o mesmo tipo de Haki ou o choque do Haki do Rei, ambos rolam <code class="inline">1d20 + Atributo do Haki</code> (SAB para Observação; PRE para Armamento e Rei). Quem tirar maior vence a disputa ou empurra o oponente.</li>
+              <li><strong>Logias & Intangibilidade:</strong> Sem Armamento ou fraqueza elemental/natural, ataques físicos comuns passam direto por Logias. Com Armamento ativo, o golpe atinge o corpo real e aplica o bônus de dano do nível.</li>
+            </ul>
           </div>
         </div>
 
