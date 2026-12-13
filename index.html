@@ -5462,18 +5462,15 @@
       if (!b) return;
       const pdVal = safeNum(b.pd, 4);
       const attrsStr = formatBestiaryAttrsLine(b.attrs) || "Padrão";
-      const abStr = (b.abilities || []).map((a) => `- ${a.name}: ${a.info}`).join("
-");
+      const abStr = (b.abilities || []).map((a) => `- ${a.name}: ${a.info}`).join("\n");
       const txt = [
         `=== ${b.name.toUpperCase()} (${b.saga || "Geral"} • ${b.tier}) ===`,
         `PV: ${b.hp} | PD: ${pdVal} | CA: ${b.ca} | Ataque: 1d20${fmtMod(b.atkBonus)} | Dano: ${b.dmgExpr}`,
         `Status: ${attrsStr}`,
         `Akuma no Mi: ${b.devilFruit || "Nenhuma"} | Haki: ${b.haki || "Nenhum"}`,
         `Passiva: ${b.trait || "-"}`,
-        abStr ? `Habilidades:
-${abStr}` : ""
-      ].filter(Boolean).join("
-");
+        abStr ? `Habilidades:\n${abStr}` : ""
+      ].filter(Boolean).join("\n");
       navigator.clipboard?.writeText(txt);
       showToast(`Ficha de "${b.name}" copiada!`);
     };
