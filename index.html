@@ -902,152 +902,6 @@
         box-shadow: none !important;
       }
     }
-
-    /* ===== MAPA INTERATIVO DA CAMPANHA ===== */
-    .map-stage-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      min-height: 340px;
-      max-height: 68vh;
-      background: #050d18;
-      border: 2px solid var(--border-gold);
-      border-radius: var(--radius);
-      overflow: hidden;
-      user-select: none;
-      touch-action: none;
-    }
-    .map-stage-bg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      pointer-events: none;
-    }
-    .map-grid-overlay {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(245, 194, 66, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(245, 194, 66, 0.14) 1px, transparent 1px);
-      background-size: 50px 50px;
-      pointer-events: none;
-    }
-    .map-token {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      z-index: 5;
-      will-change: left, top;
-      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
-    }
-    .map-token.dragging {
-      transition: none !important;
-    }
-    .map-token-delete-btn {
-      position: absolute;
-      top: -6px;
-      right: -6px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--crimson);
-      color: #fff;
-      border: 1.5px solid #07111e;
-      font-size: 0.72rem;
-      font-weight: 800;
-      line-height: 1;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      z-index: 25;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-      padding: 0;
-    }
-    .map-token-delete-btn:hover {
-      transform: scale(1.12);
-      filter: brightness(1.1);
-    }
-    .map-token.movable {
-      cursor: grab;
-      z-index: 10;
-    }
-    .map-token.movable:active,
-    .map-token.dragging {
-      cursor: grabbing;
-      z-index: 20;
-    }
-    .map-token-avatar {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      border: 2.5px solid var(--sea);
-      background: var(--bg-card);
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      font-size: 1.25rem;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
-      position: relative;
-    }
-    .map-token-avatar svg,
-    .map-token-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
-      display: block;
-      pointer-events: none;
-    }
-    .bestiary-token-thumb {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 2px solid var(--border-gold);
-      background: var(--bg-input);
-      overflow: hidden;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-    }
-    .bestiary-token-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
-      display: block;
-    }
-    .map-token.enemy .map-token-avatar {
-      border-color: var(--crimson);
-    }
-    .map-token.movable .map-token-avatar {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(245, 194, 66, 0.35), 0 8px 18px rgba(0, 0, 0, 0.7);
-    }
-    .map-token-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
-      pointer-events: none;
-    }
-    .map-token-label {
-      background: rgba(7, 17, 30, 0.88);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 1px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      max-width: 130px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
   </style>
 </head>
 <body>
@@ -1114,7 +968,6 @@
           <button class="tab-btn" data-tab="gm">Painel do Mestre</button>
           <button class="tab-btn" data-tab="roller">Rolador & Arcos</button>
           <button class="tab-btn" data-tab="wanted">Cartaz Wanted</button>
-          <button class="tab-btn" data-tab="map">Mapa</button>
         </nav>
       </div>
     </header>
@@ -1560,7 +1413,6 @@
             <span>1. Identidade & Cartaz</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn sm" onclick="saveCharacterToCloud()">Salvar Ficha na Campanha</button>
-              <span id="fichaSyncStatus" role="status" class="muted">Selecione uma campanha para sincronizar.</span>
               <button class="btn sm secondary" onclick="createNewCharacterSlot()">Nova Ficha</button>
               <button class="btn sm secondary" onclick="copySheetText()">Copiar Ficha</button>
               <button class="btn sm secondary" onclick="exportCharacterJson()">Exportar JSON</button>
@@ -2105,37 +1957,24 @@
 
         <div class="grid-3 mt-4" id="gmRosterGrid"></div>
 
-        <!-- BESTIÁRIO ESPECIAL DO MESTRE -->
+        <!-- BESTIÁRIO DO MESTRE -->
         <div id="gmBestiarySection" class="card gold-border mt-4">
           <h2>
-            <span>Bestiário Especial do Mestre — Sagas, Bosses & Criaturas</span>
-            <span class="pill gold" id="bestiaryCountBadge">28 Entradas</span>
+            <span>Bestiário de One Piece — Invocação Rápida no Combate</span>
+            <span class="pill gold" id="bestiaryCountBadge">12 Criaturas</span>
           </h2>
-          <p class="muted mb-2">Catálogo completo com <strong>Status (FOR, VIG, AGI, INT, SAB, PRE), PV, PD, CA, Akuma no Mi, Haki, Passivas e Habilidades</strong>. Clique em <strong>Invocar (+1)</strong> para jogar direto no combate com PV, PD e técnicas prontos.</p>
+          <p class="muted mb-2">Filtre por facção ou patamar e clique em <strong>Invocar (+1)</strong> ou <strong>+3 Horda</strong> para lançar diretamente na ordem de iniciativa do combate.</p>
 
           <div class="form-grid mt-2">
             <div class="field">
-              <label for="bestiarySearchInput">Buscar Personagem, Arco, Fruta ou Habilidade</label>
-              <input id="bestiarySearchInput" type="text" placeholder="Ex.: Arlong, Buggy, Smoker, Mihawk, Bara Bara, Kairoseki..." oninput="renderBestiary()" />
-            </div>
-            <div class="field">
-              <label for="bestiarySagaFilter">Saga / Origem</label>
-              <select id="bestiarySagaFilter" onchange="renderBestiary()">
-                <option value="all">Todas as Sagas & Tropas</option>
-                <option value="East Blue">Saga East Blue (16 Personagens)</option>
-                <option value="Geral">Tropas & Feras do Mundo (12)</option>
-                <option value="Customizado">Meus Customizados</option>
-              </select>
+              <label for="bestiarySearchInput">Buscar Criatura ou Habilidade</label>
+              <input id="bestiarySearchInput" type="text" placeholder="Ex.: Pacifista, Kairoseki, Rei dos Mares, Haki..." oninput="renderBestiary()" />
             </div>
             <div class="field">
               <label for="bestiaryCategoryFilter">Facção / Categoria</label>
               <select id="bestiaryCategoryFilter" onchange="renderBestiary()">
                 <option value="all">Todas as Facções</option>
-                <option value="East Blue — Vilões">East Blue — Vilões</option>
-                <option value="East Blue — Tritões">East Blue — Tritões (Arlong Park)</option>
-                <option value="East Blue — Marinha">East Blue — Marinha</option>
-                <option value="East Blue — Fora da Curva">East Blue — Fora da Curva</option>
-                <option value="Marinha">Marinha (Geral)</option>
+                <option value="Marinha">Marinha</option>
                 <option value="Piratas & Submundo">Piratas & Submundo</option>
                 <option value="Governo Mundial">Governo Mundial</option>
                 <option value="Feras & Reis dos Mares">Feras & Reis dos Mares</option>
@@ -2144,20 +1983,20 @@
             </div>
             <div class="field">
               <label for="bestiaryTierFilter">Patamar de Ameaça</label>
-              <div style="display:flex; gap:8px;">
-                <select id="bestiaryTierFilter" onchange="renderBestiary()" style="flex:1;">
-                  <option value="all">Todos os Patamares</option>
-                  <option value="Capanga">Capanga</option>
-                  <option value="Elite">Elite</option>
-                  <option value="Chefe">Chefe</option>
-                  <option value="Colosso">Colosso / Supremo</option>
-                </select>
-                <button class="btn sm secondary" onclick="resetBestiaryFilters()">Limpar</button>
-              </div>
+              <select id="bestiaryTierFilter" onchange="renderBestiary()">
+                <option value="all">Todos os Patamares</option>
+                <option value="Capanga">Capanga</option>
+                <option value="Elite">Elite</option>
+                <option value="Chefe">Chefe</option>
+                <option value="Colosso">Colosso / Supremo</option>
+              </select>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button class="btn sm secondary" onclick="resetBestiaryFilters()">Limpar Filtros</button>
             </div>
           </div>
 
-          <div class="grid-2 mt-3" id="gmBestiaryGrid"></div>
+          <div class="grid-3 mt-3" id="gmBestiaryGrid"></div>
         </div>
 
         <!-- CONTROLE DE COMBATE (TURNOS, INICIATIVA & ATAQUES) -->
@@ -2309,91 +2148,282 @@
           <button type="button" class="btn sm secondary" onclick="window.print()">Imprimir / Salvar Cartaz em PDF</button>
         </div>
       </section>
-
-      <!-- ABA: MAPA INTERATIVO DA CAMPANHA -->
-      <section id="tab-map" class="tab-panel">
-        <div class="card gold-border">
-          <h2>
-            <span>Mapa Interativo da Campanha — <span id="mapTitleDisplay">Grand Line</span></span>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn sm secondary" onclick="toggleMapGrid()">Grade Tática</button>
-              <button type="button" class="btn sm secondary" onclick="syncMapTokensFromRoster()">Sincronizar Bando</button>
-              <button type="button" class="btn sm" onclick="saveMapStateToCloud(false)">Salvar Mapa</button>
-            </div>
-          </h2>
-
-          <!-- Controles exclusivos do Mestre -->
-          <div id="mapGmControls" class="tech-card mb-2" style="display:none; border-color: var(--border-gold);">
-            <h3>Controles do Mestre (Trocar Mapa & Tokens de NPC)</h3>
-            <div class="form-grid mt-2">
-              <div class="field">
-                <label for="mapPresetSelect">Mapa Predefinido</label>
-                <select id="mapPresetSelect" onchange="applyMapPreset(this.value)">
-                  <option value="grandline">Grand Line — Rota dos Mares</option>
-                  <option value="eastblue">East Blue — Arquipélagos</option>
-                  <option value="newworld">Novo Mundo — Territórios Extremos</option>
-                  <option value="custom">URL Personalizada</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="mapCustomUrlInput">URL da Imagem do Mapa</label>
-                <input id="mapCustomUrlInput" type="url" placeholder="https://..." oninput="setCustomMapUrl(this.value)" />
-              </div>
-              <div class="field">
-                <label for="mapNamedNpcSelect">NPC Nomeado (Bestiário — com retrato próprio)</label>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <select id="mapNamedNpcSelect" style="flex:1; min-width:180px;"></select>
-                  <button type="button" class="btn sm" onclick="addNamedNpcToMapFromSelect()">+ Invocar NPC</button>
-                  <button type="button" class="btn sm secondary" onclick="spawnAllEastBlueNamedTokens()" title="Coloca tokens dos principais NPCs nomeados no mapa">Todos East Blue</button>
-                </div>
-              </div>
-              <div class="field">
-                <label for="mapNpcNameInput">Token Avulso / Customizado (Nome + Imagem opcional)</label>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                  <input id="mapNpcNameInput" type="text" placeholder="Ex.: Navio da Marinha / Capitão" style="flex:1; min-width:130px;" />
-                  <select id="mapNpcSideSelect" style="width:128px;">
-                    <option value="enemy">Inimigo</option>
-                    <option value="ally">Aliado / NPC</option>
-                  </select>
-                  <button type="button" class="btn sm secondary" onclick="document.getElementById('mapNpcAvatarFileInput').click()" title="Escolher imagem do aparelho">📷 Foto</button>
-                  <input type="file" id="mapNpcAvatarFileInput" accept="image/*" style="display:none;" onchange="handleMapNpcAvatarFile(event)" />
-                  <button type="button" class="btn sm" onclick="addMapNpcToken()">+ Token</button>
-                </div>
-                <input id="mapNpcAvatarUrlInput" type="url" placeholder="Ou cole URL da imagem do NPC (https://...) — opcional" style="margin-top:6px; font-size:0.82rem; padding:7px 10px;" />
-              </div>
-              <div class="field full" style="display:flex; flex-direction:row; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn sm secondary" onclick="clearNpcMapTokens()" title="Remove apenas tokens de NPCs e inimigos">Limpar NPCs</button>
-                <button type="button" class="btn sm danger" onclick="clearAllMapTokens()" title="Remove todos os tokens do mapa">Limpar Todos</button>
-              </div>
-            </div>
-          </div>
-
-          <p class="muted mb-2" id="mapPermissionHint" style="font-size:0.82rem;"></p>
-
-          <div class="map-stage-wrap" id="mapStageWrap" onclick="handleMapStageClick(event)">
-            <img id="mapStageImg" class="map-stage-bg" src="" alt="Mapa da Campanha" />
-            <div id="mapGridOverlay" class="map-grid-overlay" style="display:none;"></div>
-            <div id="mapTokensLayer"></div>
-          </div>
-
-          <div class="mt-3" id="mapTokenLegend" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-        </div>
-      </section>
     </main>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { auth, db } from "./firebaseConfig.js";
-    import { observarUsuario, entrarComEmail, cadastrarComEmail, sairDaConta,
-      criarNovaCampanha, entrarNaCampanhaPorCodigo, listarMinhasCampanhas,
-      observarMinhasCampanhas, excluirCampanha } from "./campanhaService.js";
-    import { doc, getDoc, getDocFromServer, setDoc, updateDoc, deleteDoc, writeBatch,
-      addDoc, collection, getDocs, onSnapshot, query, where, orderBy, limit,
-      serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { saveCharacterSheet, updateSheetVitals, deleteCharacterSheet } from "./firebase-sync.js";
-    import { sameSheet, mergeSheetChanges } from "./sheet-state.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      writeBatch,
+      addDoc,
+      collection,
+      getDocs,
+      onSnapshot,
+      query,
+      where,
+      orderBy,
+      limit,
+      serverTimestamp,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
+      authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
+      projectId: "one-piece-rpg-8dbd2",
+      messagingSenderId: "867712919066",
+      appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const FIRESTORE_DATABASE_ID = "oprpg";
+    const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+
+    function observarUsuario(callback) {
+      return onAuthStateChanged(auth, callback);
+    }
+
+    function traduzirErroAuth(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/invalid-email":
+          return "E-mail inválido.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "E-mail ou senha incorretos.";
+        case "auth/email-already-in-use":
+          return "Este e-mail já está cadastrado.";
+        case "auth/weak-password":
+          return "A senha deve ter pelo menos 6 caracteres.";
+        case "auth/network-request-failed":
+          return "Falha de rede. Verifique sua conexão e tente novamente.";
+        case "auth/too-many-requests":
+          return "Muitas tentativas seguidas. Aguarde um pouco e tente novamente.";
+        case "auth/unauthorized-domain":
+          return "Este endereço não está autorizado no Firebase. Adicione o domínio em Authentication > Configurações > Domínios autorizados.";
+        case "auth/operation-not-allowed":
+        case "auth/configuration-not-found":
+          return "O login por e-mail e senha não está ativado. Ative em Firebase > Authentication > Método de login.";
+        case "auth/invalid-api-key":
+          return "A chave de API do Firebase está incorreta.";
+        default:
+          return err?.message || "Erro ao autenticar.";
+      }
+    }
+
+    async function entrarComEmail(email, senha) {
+      if (!email?.trim() || !senha) throw new Error("Preencha e-mail e senha.");
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), senha);
+        return cred.user;
+      } catch (err) {
+        throw new Error(traduzirErroAuth(err));
+      }
+    }
+
+    async function cadastrarComEmail(email, senha) {
+      if (!email?.trim() || !senha || senha.length < 6) {
+        throw new Error("Informe um e-mail válido e senha com pelo menos 6 caracteres.");
+      }
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), senha);
+        return cred.user;
+      } catch (err) {
+        throw new Error(traduzirErroAuth(err));
+      }
+    }
+
+    async function sairDaConta() {
+      await signOut(auth);
+    }
+
+    const ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const ALFABETO_HEX = "0123456789abcdef";
+
+    function sortear(tamanho, alfabeto) {
+      const bytes = new Uint8Array(tamanho);
+      crypto.getRandomValues(bytes);
+      let out = "";
+      for (const b of bytes) out += alfabeto[b % alfabeto.length];
+      return out;
+    }
+
+    function gerarCodigoConvite() {
+      return "OP-" + sortear(8, ALFABETO_CODIGO);
+    }
+
+    function gerarIdCampanha() {
+      return "camp_" + sortear(24, ALFABETO_HEX);
+    }
+
+    const MAX_TENTATIVAS_CODIGO = 5;
+
+    async function criarNovaCampanha(nome, descricao = "") {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado para criar uma campanha.");
+      if (!nome?.trim()) throw new Error("Digite o nome da campanha.");
+
+      const campanhaId = gerarIdCampanha();
+      let ultimoErro = null;
+
+      for (let tentativa = 0; tentativa < MAX_TENTATIVAS_CODIGO; tentativa++) {
+        const codigoConvite = gerarCodigoConvite();
+        const payload = {
+          id: campanhaId,
+          nome: nome.trim(),
+          descricao: (descricao || "").trim(),
+          codigoConvite,
+          mestreId: user.uid,
+          mestreEmail: user.email || "",
+          membrosIds: [user.uid],
+          criadaEm: serverTimestamp()
+        };
+
+        const batch = writeBatch(db);
+        batch.set(doc(db, "campanhas", campanhaId), payload);
+        batch.set(doc(db, "convites", codigoConvite), { campId: campanhaId, mestreId: user.uid });
+
+        try {
+          await batch.commit();
+          return { id: campanhaId, ...payload };
+        } catch (err) {
+          ultimoErro = err;
+          if (err?.code !== "permission-denied") throw err;
+        }
+      }
+      throw ultimoErro || new Error("Não foi possível criar a campanha. Tente novamente.");
+    }
+
+    async function entrarNaCampanhaPorCodigo(codigoDigitado) {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Você precisa estar logado para entrar em uma campanha.");
+      const codigo = (codigoDigitado || "").trim().toUpperCase();
+      if (!codigo) throw new Error("Digite o código de convite.");
+
+      const conviteSnap = await getDoc(doc(db, "convites", codigo));
+      if (!conviteSnap.exists()) {
+        throw new Error("Nenhuma campanha encontrada com esse código.");
+      }
+      const campanhaId = conviteSnap.data().campId;
+
+      try {
+        await updateDoc(doc(db, "campanhas", campanhaId), { membrosIds: arrayUnion(user.uid) });
+      } catch (err) {
+        if (err?.code === "permission-denied" || err?.code === "not-found") {
+          throw new Error("Esse convite não está mais disponível.");
+        }
+        throw err;
+      }
+
+      const campSnap = await getDoc(doc(db, "campanhas", campanhaId));
+      const data = campSnap.data();
+      const papel = data.mestreId === user.uid ? "mestre" : "player";
+      return {
+        id: campanhaId,
+        nome: data.nome,
+        codigoConvite: data.codigoConvite,
+        mestreId: data.mestreId,
+        papel
+      };
+    }
+
+    async function listarMinhasCampanhas() {
+      const user = auth.currentUser;
+      if (!user) return { comoMestre: [], comoPlayer: [] };
+
+      const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
+      const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
+
+      const [snapMestre, snapMembro] = await Promise.all([getDocs(qMestre), getDocs(qMembro)]);
+
+      const comoMestre = [];
+      snapMestre.forEach((d) => comoMestre.push({ id: d.id, ...d.data() }));
+
+      const idsMestre = new Set(comoMestre.map((c) => c.id));
+      const comoPlayer = [];
+      snapMembro.forEach((d) => {
+        if (!idsMestre.has(d.id)) {
+          comoPlayer.push({ id: d.id, ...d.data() });
+        }
+      });
+
+      return { comoMestre, comoPlayer };
+    }
+
+    function observarMinhasCampanhas(callback, onError) {
+      const user = auth.currentUser;
+      if (!user) return () => {};
+
+      let docsMestre = null;
+      let docsMembro = null;
+
+      const emitir = () => {
+        if (!docsMestre || !docsMembro) return;
+        const comoMestre = docsMestre.map((d) => ({ id: d.id, ...d.data() }));
+        const idsMestre = new Set(comoMestre.map((c) => c.id));
+        const comoPlayer = docsMembro
+          .filter((d) => !idsMestre.has(d.id))
+          .map((d) => ({ id: d.id, ...d.data() }));
+        callback({ comoMestre, comoPlayer });
+      };
+
+      const qMestre = query(collection(db, "campanhas"), where("mestreId", "==", user.uid));
+      const qMembro = query(collection(db, "campanhas"), where("membrosIds", "array-contains", user.uid));
+
+      const un1 = onSnapshot(qMestre, (snap) => { docsMestre = snap.docs; emitir(); }, onError);
+      const un2 = onSnapshot(qMembro, (snap) => { docsMembro = snap.docs; emitir(); }, onError);
+      return () => { un1(); un2(); };
+    }
+
+    async function excluirCampanha(campanhaId) {
+      const user = auth.currentUser;
+      if (!user) throw new Error("É necessário estar logado para excluir uma campanha.");
+
+      const id = String(campanhaId || "").trim();
+      if (!id) throw new Error("ID da campanha inválido.");
+
+      const campRef = doc(db, "campanhas", id);
+      const campSnap = await getDoc(campRef);
+      if (!campSnap.exists()) throw new Error("Campanha não encontrada.");
+
+      const camp = campSnap.data();
+      if (camp.mestreId !== user.uid) {
+        throw new Error("Apenas o Mestre da campanha pode excluí-la.");
+      }
+
+      for (const sub of ["fichas", "meta", "backups", "membros", "rolagens"]) {
+        const snap = await getDocs(collection(db, "campanhas", id, sub));
+        for (let i = 0; i < snap.docs.length; i += 400) {
+          const batch = writeBatch(db);
+          snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+        }
+      }
+
+      if (camp.codigoConvite) {
+        const conviteRef = doc(db, "convites", String(camp.codigoConvite).trim().toUpperCase());
+        if ((await getDoc(conviteRef)).exists()) await deleteDoc(conviteRef);
+      }
+
+      await deleteDoc(campRef);
+    }
 
     const ROLES = [
       { id: "capitao", name: "Capitão", keySkill: "Liderança / Persuasão", attr: "pre", benefit: "Vontade que Arrasta: 1x/cena, gaste 1 PD para 1 aliado refazer 1d20 ou mover-se até você.", friction: "Assume decisões difíceis e é alvo prioritário de rivais e Marinha." },
@@ -2456,7 +2486,7 @@
 
     const DEFAULT_CHAR = () => ({
       id: "char_" + Math.random().toString(36).slice(2, 9),
-      campaignCode: "",
+      campaignCode: localStorage.getItem("campanhaAtivaId") || "GRANDLINE-01",
       name: "Monkey D. Lucas",
       epithet: "Chapéu de Palha",
       crew: "Piratas do Sol Nascente",
@@ -2517,47 +2547,6 @@
     let trocandoFicha = false;
     let timerAutosaveMestre = null;
     let ultimoSalvoMestre = "";
-    let ultimaFichaConfirmada = null;
-    let aplicandoFicha = false;
-    let timerAutosavePlayer = null;
-    let filaSalvamento = Promise.resolve();
-    let sessaoVersao = 0;
-    let mesaVersao = 0;
-
-    function contextoAtual() {
-      return { uid: currentUser?.uid, camp: getCampanhaAtivaId(), sessao: sessaoVersao, mesa: mesaVersao };
-    }
-    function contextoValido(ctx) {
-      return ctx.uid === currentUser?.uid && ctx.camp === getCampanhaAtivaId()
-        && ctx.sessao === sessaoVersao && ctx.mesa === mesaVersao;
-    }
-    function statusFicha(texto) {
-      document.getElementById("fichaSyncStatus").textContent = texto;
-    }
-    function aplicarFicha(dados, confirmada = true) {
-      if (confirmada) ultimaFichaConfirmada = structuredClone(dados);
-      charData = { ...DEFAULT_CHAR(), ...dados };
-      aplicandoFicha = true;
-      try { writeCharToForm(); syncAll(); } finally { aplicandoFicha = false; }
-    }
-    function agendarAutosavePlayer() {
-      if (aplicandoFicha || editingTarget || trocandoFicha || !currentUser || !getCampanhaAtivaId() || !ultimaFichaConfirmada) return;
-      clearTimeout(timerAutosavePlayer);
-      if (sameSheet(charData, ultimaFichaConfirmada)) return;
-      statusFicha("Alterações pendentes...");
-      const ctx = contextoAtual();
-      timerAutosavePlayer = setTimeout(() => {
-        if (contextoValido(ctx) && !editingTarget) window.saveCharacterToCloud({ silencioso: true });
-      }, 900);
-    }
-    async function salvarAntesDeSair() {
-      clearTimeout(timerAutosavePlayer); clearTimeout(timerAutosaveMestre);
-      await filaSalvamento;
-      if (currentUser && getCampanhaAtivaId() && ultimaFichaConfirmada && !sameSheet(charData, ultimaFichaConfirmada)) {
-        return window.saveCharacterToCloud({ silencioso: true });
-      }
-      return true;
-    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -2593,7 +2582,6 @@
       const s = String(src || "").trim();
       if (!s) return "";
       if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return s;
-      if (/^data:image\/svg\+xml;utf8,/i.test(s)) return s;
       if (/^https?:\/\//i.test(s)) return s;
       return "";
     }
@@ -3100,13 +3088,9 @@
 
       calcBountyPreview();
       if (typeof renderEconomyUI === "function") renderEconomyUI();
-      if (currentUser && getCampanhaAtivaId()) {
-        const chave = `op_rpg_rascunho_${currentUser.uid}_${getCampanhaAtivaId()}_${editingTarget?.uid || currentUser.uid}`;
-        try { localStorage.setItem(chave, JSON.stringify(charData)); } catch { statusFicha("Não foi possível guardar o rascunho neste navegador."); }
-      }
+      localStorage.setItem("op_rpg_char_local", JSON.stringify(charData));
       atualizarRotuloFichaAtual();
-      if (typeof syncPlayerAvatarToMapToken === "function") syncPlayerAvatarToMapToken();
-      if (!aplicandoFicha) { if (editingTarget) agendarAutosaveMestre(); else agendarAutosavePlayer(); }
+      if (editingTarget) agendarAutosaveMestre();
     }
 
     window.syncAll = syncAll;
@@ -3270,38 +3254,39 @@
     };
 
     window.createNewCharacterSlot = async () => {
-      if (trocandoFicha) return;
-      trocandoFicha = true;
       const estavaEditando = !!editingTarget;
+      await salvarPendenteDoMestre();
+      editingTarget = null;
+      document.getElementById("gmEditingBanner").style.display = "none";
+
       const campId = getCampanhaAtivaId();
       const nuvem = !!(db && currentUser && campId);
+
       try {
-        await salvarPendenteDoMestre();
-        editingTarget = null;
-        document.getElementById("gmEditingBanner").style.display = "none";
-        clearTimeout(timerAutosavePlayer);
-
-        // Sem ficha ativa confirmada não há uma cópia da campanha para salvar novamente.
-        if (nuvem && !estavaEditando && ultimaFichaConfirmada) {
-          await guardarFichaAtualNaBiblioteca();
-        }
-
-        // aplicarFicha evita que o formulário novo dispare o autosave da ficha anterior.
-        aplicarFicha(fichaEmBranco(), false);
-        if (nuvem) {
-          await publicarFichaAtiva();
-          showToast("Nova ficha criada! A anterior continua guardada no menu.");
-        } else {
-          ultimaFichaConfirmada = null;
-          showToast("Nova ficha iniciada!");
-        }
+        if (nuvem && !estavaEditando) await guardarFichaAtualNaBiblioteca();
       } catch (err) {
         console.error(err);
-        showToast("Não foi possível criar a nova ficha: " + traduzirErroFirestore(err));
-      } finally {
-        trocandoFicha = false;
+        showToast("Não consegui guardar a ficha atual. Nada foi apagado; tente de novo.");
         atualizarMenuFichas();
+        return;
       }
+
+      charData = fichaEmBranco();
+      writeCharToForm();
+      syncAll();
+
+      if (nuvem) {
+        try {
+          await publicarFichaAtiva();
+          showToast("Nova ficha criada! A anterior continua guardada no menu.");
+        } catch (err) {
+          console.error(err);
+          showToast("Nova ficha criada, mas não foi salva na nuvem: " + traduzirErroFirestore(err));
+        }
+      } else {
+        showToast("Nova ficha iniciada!");
+      }
+      atualizarMenuFichas();
     };
 
     window.copySheetText = () => {
@@ -3935,7 +3920,6 @@
       } catch (err) { console.error("Navio/Bestiário/Economia:", err); }
       if (isGmUnlocked) assinarRosterTempoReal();
       assinarMesaTempoReal();
-      await iniciarMapaDaCampanha();
       await carregarBiblioteca();
 
       const aba = localStorage.getItem("op_rpg_aba");
@@ -3949,7 +3933,6 @@
       if (unsubNavio) { unsubNavio(); unsubNavio = null; }
       if (unsubEconomy) { unsubEconomy(); unsubEconomy = null; }
       if (unsubRolagens) { unsubRolagens(); unsubRolagens = null; }
-      if (unsubMap) { unsubMap(); unsubMap = null; }
       rollLogsNuvem = [];
       renderLogs();
     }
@@ -3967,32 +3950,29 @@
       if (!db || !currentUser || !campId) return;
       const uid = currentUser.uid;
 
-      const ctx = contextoAtual();
-      unsubFicha = onSnapshot(doc(db, "campanhas", campId, "fichas", uid), (snap) => {
-        if (!contextoValido(ctx) || editingTarget || trocandoFicha || snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
-        if (!snap.exists()) {
-          // Não deixe o autosave recriar uma ficha que o Mestre removeu.
-          clearTimeout(timerAutosavePlayer);
-          if (ultimaFichaConfirmada) {
-            ultimaFichaConfirmada = null;
-            statusFicha("A ficha ativa foi removida da campanha. Ative outra ou crie uma nova.");
-            atualizarMenuFichas();
+      let primeiraFicha = true;
+      let vistoFicha = null;
+      unsubFicha = onSnapshot(
+        doc(db, "campanhas", campId, "fichas", uid),
+        (snap) => {
+          const d = snap.exists() ? snap.data() : null;
+          if (primeiraFicha) {
+            primeiraFicha = false;
+            vistoFicha = d?.updatedAt ?? null;
+            return;
           }
-          return; // A biblioteca privada continua disponível após remoção pelo Mestre.
-        }
-        const remote = snap.data();
-        if (remote.mutationId && remote.mutationId === ultimaFichaConfirmada?.mutationId) return;
-        if (remote.id !== charData.id && !sameSheet(charData, ultimaFichaConfirmada)) {
-          statusFicha("A ficha ativa mudou em outro dispositivo. Salve uma cópia JSON antes de recarregar.");
-          return;
-        }
-        const merged = remote.id === charData.id && ultimaFichaConfirmada
-          ? mergeSheetChanges(remote, ultimaFichaConfirmada, charData) : remote;
-        ultimaFichaConfirmada = structuredClone(remote);
-        aplicarFicha({ ...DEFAULT_CHAR(), ...merged, campaignCode: campId }, false);
-        if (sameSheet(charData, ultimaFichaConfirmada)) statusFicha("✓ Ficha sincronizada.");
-        else agendarAutosavePlayer();
-      }, (err) => { statusFicha("Não foi possível acompanhar a ficha. Verifique seu acesso."); console.error("Ficha ao vivo:", err); });
+          if (!d || snap.metadata.hasPendingWrites) return;
+          if ((d.updatedAt ?? null) === vistoFicha) return;
+          vistoFicha = d.updatedAt ?? null;
+          if (d.updatedBy === uid) return;
+          if (editingTarget) return;
+          charData = { ...DEFAULT_CHAR(), ...d, id: d.id || charData.id, campaignCode: campId };
+          writeCharToForm();
+          syncAll();
+          showToast("Sua ficha foi atualizada.");
+        },
+        (err) => console.error("Ficha ao vivo:", err)
+      );
 
       let primeiroNavio = true;
       let vistoNavio = null;
@@ -4142,26 +4122,31 @@
     }
 
     async function guardarFichaAtualNaBiblioteca() {
-      if (!db || !currentUser || !getCampanhaAtivaId() || editingTarget) return;
-      if (!await window.saveCharacterToCloud({ silencioso: true })) throw new Error("Não foi possível guardar a ficha atual. Tente novamente antes de trocar.");
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId || editingTarget) return;
+      readFormToChar();
+      const payload = fichaPayload(currentUser.uid, currentUser.email);
+      await setDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, charData.id)), payload);
+      lembrarNaBiblioteca(payload);
     }
 
     async function publicarFichaAtiva() {
-      const ctx = contextoAtual();
-      if (!currentUser || !ctx.camp) throw new Error("Selecione uma campanha.");
+      const campId = getCampanhaAtivaId();
+      if (!db || !currentUser || !campId) return;
       readFormToChar();
-      const result = await saveCharacterSheet({ db, charData: structuredClone(charData), actorUid: ctx.uid,
-        actorEmail: currentUser.email || "", campaignCode: ctx.camp, activate: true });
-      if (!contextoValido(ctx)) return;
-      aplicarFicha(result.payload);
-      lembrarNaBiblioteca(result.payload);
-      statusFicha("✓ Ficha sincronizada.");
+      const uid = currentUser.uid;
+      const payload = fichaPayload(uid, currentUser.email);
+      await setDoc(doc(db, "campanhas", campId, "fichas", uid), payload);
+      await setDoc(doc(db, "users", uid, "characters", campId), payload);
+      await setDoc(doc(db, "users", uid, "characters", idBiblioteca(campId, charData.id)), payload);
+      lembrarNaBiblioteca(payload);
     }
 
     async function ativarFicha(dados) {
-      const anterior = structuredClone(charData);
-      aplicarFicha({ ...DEFAULT_CHAR(), ...dados, campaignCode: getCampanhaAtivaId() }, false);
-      try { await publicarFichaAtiva(); } catch (err) { aplicarFicha(anterior, false); throw err; }
+      charData = { ...DEFAULT_CHAR(), ...dados, campaignCode: getCampanhaAtivaId() };
+      writeCharToForm();
+      syncAll();
+      await publicarFichaAtiva();
     }
 
     function fichaEmBranco() {
@@ -4182,7 +4167,7 @@
       if (!db || !currentUser || !campId || editingTarget) return;
       trocandoFicha = true;
       try {
-        if (ultimaFichaConfirmada) await guardarFichaAtualNaBiblioteca();
+        await guardarFichaAtualNaBiblioteca();
         let alvo = bibliotecaFichas.find((f) => f.id === novoId);
         if (!alvo) {
           const snap = await getDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, novoId)));
@@ -4205,22 +4190,12 @@
 
     window.excluirFichaAtiva = async () => {
       const campId = getCampanhaAtivaId();
-      if (!db || !currentUser || !campId || editingTarget || trocandoFicha) return;
-      const ctx = contextoAtual();
-      const excluidaId = charData.id;
+      if (!db || !currentUser || !campId || editingTarget) return;
       const nome = charData.name || "esta ficha";
-      if (!window.confirm(`Excluir a ficha "${nome}"?\n\nEla some da campanha e do seu menu, e não dá para desfazer.`)) return;
-      trocandoFicha = true;
-      clearTimeout(timerAutosavePlayer);
+      if (!window.confirm(`Excluir a ficha "${nome}"?\n\nEla some do seu menu e não dá para desfazer.`)) return;
       try {
-        // Termina gravações antigas antes da exclusão para que nenhuma recrie a ficha.
-        await filaSalvamento;
-        if (!contextoValido(ctx)) return;
-        await deleteCharacterSheet({ db, campaignId: campId, memberUid: ctx.uid,
-          characterId: excluidaId, actorUid: ctx.uid });
-        if (!contextoValido(ctx)) return;
-        bibliotecaFichas = bibliotecaFichas.filter((f) => f.id !== excluidaId);
-        ultimaFichaConfirmada = null;
+        await deleteDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, charData.id)));
+        bibliotecaFichas = bibliotecaFichas.filter((f) => f.id !== charData.id);
         const proxima = bibliotecaFichas[0];
         await ativarFicha(proxima ? proxima : fichaEmBranco());
         showToast(`Ficha "${nome}" excluída.`);
@@ -4228,7 +4203,6 @@
         console.error(err);
         showToast("Não foi possível excluir: " + traduzirErroFirestore(err));
       } finally {
-        trocandoFicha = false;
         atualizarMenuFichas();
       }
     };
@@ -4248,7 +4222,7 @@
       if (!editingTarget) return;
       clearTimeout(timerAutosaveMestre);
       timerAutosaveMestre = setTimeout(async () => {
-        if (!editingTarget || sameSheet(charData, ultimaFichaConfirmada)) return;
+        if (!editingTarget || jsonFichaAtual() === ultimoSalvoMestre) return;
         const st = document.getElementById("gmAutosaveStatus");
         if (jogadorTrocouDeFicha()) {
           if (st) st.textContent = "O jogador trocou de ficha. Reabra a ficha dele pelo painel para continuar editando.";
@@ -4261,24 +4235,21 @@
     }
 
     async function salvarPendenteDoMestre() {
-      if (!await salvarAntesDeSair()) throw new Error("As alterações ainda não foram salvas. Tente novamente antes de sair da edição.");
+      clearTimeout(timerAutosaveMestre);
+      if (editingTarget && jsonFichaAtual() !== ultimoSalvoMestre && !jogadorTrocouDeFicha()) {
+        await window.saveCharacterToCloud({ silencioso: true });
+      }
     }
 
     async function abrirMesaDaCampanha(campanhaId, campanhaNome, papel) {
-      if (!await salvarAntesDeSair()) return;
-      mesaVersao++;
-      pararMesaTempoReal();
-      if (unsubscribeRoster) { unsubscribeRoster(); unsubscribeRoster = null; }
-      ultimaFichaConfirmada = null;
-      bibliotecaFichas = []; window._gmRosterCache = [];
-      shipData = DEFAULT_SHIP(); writeShipToForm();
-      economyData = { crewTreasury: 0, ledger: [] }; renderEconomyUI();
       guardarCampanhaAtiva(currentUser?.uid, campanhaId, campanhaNome, papel);
       document.getElementById("campaignCodeInput").value = campanhaId;
       editingTarget = null;
       document.getElementById("gmEditingBanner").style.display = "none";
 
-      isGmUnlocked = papel === "mestre";
+      if (papel === "mestre") {
+        isGmUnlocked = true;
+      }
 
       updateAuthPill();
       await loadUserCharacterFromCloud();
@@ -4289,7 +4260,6 @@
         assinarRosterTempoReal();
       }
       assinarMesaTempoReal();
-      await iniciarMapaDaCampanha();
       await carregarBiblioteca();
       switchTab("sheet");
       showToast(`Entrou em "${campanhaNome}" como ${papel === "mestre" ? "Mestre" : "Player"}!`);
@@ -4334,7 +4304,7 @@
 
       document.querySelectorAll(".btn-abrir-campanha").forEach((btn) => {
         btn.addEventListener("click", () => {
-          abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel).catch((err) => showToast("Não foi possível abrir a campanha: " + traduzirErroFirestore(err)));
+          abrirMesaDaCampanha(btn.dataset.id, btn.dataset.nome, btn.dataset.papel);
         });
       });
       document.querySelectorAll(".btn-excluir-campanha").forEach((btn) => {
@@ -4421,28 +4391,28 @@
 
     async function loadUserCharacterFromCloud() {
       if (!db || !currentUser) return;
-      const ctx = contextoAtual();
-      if (!ctx.camp) return;
-      // Uma recusa de leitura não autoriza publicar uma ficha padrão por cima da existente.
-      const snap = await getDocFromServer(doc(db, "campanhas", ctx.camp, "fichas", ctx.uid));
-      if (!contextoValido(ctx)) return;
-      let dados = snap.exists() ? snap.data() : null;
-      if (!dados) {
-        const mirror = await getDocFromServer(doc(db, "users", ctx.uid, "characters", ctx.camp));
-        if (!contextoValido(ctx)) return;
-        dados = mirror.exists() ? mirror.data() : null;
+      const campId = getCampanhaAtivaId() || "default";
+
+      const fichaCampSnap = await getDoc(doc(db, "campanhas", campId, "fichas", currentUser.uid));
+      if (fichaCampSnap.exists()) {
+        charData = { ...DEFAULT_CHAR(), ...fichaCampSnap.data(), id: fichaCampSnap.data().id || "char_principal", campaignCode: campId };
+        writeCharToForm();
+        syncAll();
+        return;
       }
-      if (!dados) {
-        const library = await getDocs(collection(db, "users", ctx.uid, "characters"));
-        if (!contextoValido(ctx)) return;
-        const found = library.docs.find((d) => d.id.startsWith(ctx.camp + "__"));
-        dados = found ? found.data() : fichaEmBranco();
+
+      const ref = doc(db, "users", currentUser.uid, "characters", campId);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        charData = { ...DEFAULT_CHAR(), ...snap.data(), id: snap.data().id || "char_principal", campaignCode: campId };
+      } else {
+        const fallbackSnap = await getDoc(doc(db, "users", currentUser.uid, "characters", "active_sheet"));
+        if (fallbackSnap.exists()) {
+          charData = { ...DEFAULT_CHAR(), ...fallbackSnap.data(), id: fallbackSnap.data().id || "char_principal", campaignCode: campId };
+        }
       }
-      aplicarFicha({ ...DEFAULT_CHAR(), ...dados, campaignCode: ctx.camp }, snap.exists());
-      if (!snap.exists()) ultimaFichaConfirmada = null;
-      statusFicha(snap.exists()
-        ? "✓ Ficha carregada da campanha."
-        : "Nenhuma ficha ativa na campanha. Clique em Salvar para publicar ou crie uma nova.");
+      writeCharToForm();
+      syncAll();
     }
 
     async function loadSharedBestiaryFromCloud() {
@@ -4493,50 +4463,47 @@
     }
 
     window.saveCharacterToCloud = async (opts) => {
-      const silencioso = !!opts?.silencioso;
-      readFormToChar();
-      const ctx = contextoAtual();
-      if (!ctx.camp || !currentUser || (editingTarget && !ultimaFichaConfirmada)) {
-        if (!silencioso) showToast("Entre na conta e carregue uma campanha antes de salvar.");
+      const silencioso = !!(opts && opts.silencioso);
+      syncAll();
+      const camp = getCampanhaAtivaId();
+      if (!camp) {
+        if (!silencioso) {
+          showToast("Selecione ou entre em uma campanha na aba Campanhas primeiro!");
+          switchTab("campaigns");
+        }
         return false;
       }
-      const alvoUid = editingTarget?.uid || ctx.uid;
-      const captured = structuredClone({ ...charData, campaignCode: ctx.camp });
-      const base = structuredClone(ultimaFichaConfirmada);
-      const ativando = !editingTarget && !base;
-      const email = currentUser.email || "";
-      clearTimeout(timerAutosavePlayer); clearTimeout(timerAutosaveMestre);
-      const salvar = async () => {
-        if (!contextoValido(ctx)) return false;
-        statusFicha("Salvando na campanha...");
-        try {
-          const result = await saveCharacterSheet({ db, charData: captured, actorUid: ctx.uid,
-            actorEmail: email, targetUid: alvoUid, campaignCode: ctx.camp,
-            baseline: ativando ? null : base, activate: ativando });
-          if (!contextoValido(ctx) || (editingTarget?.uid || ctx.uid) !== alvoUid) return true;
-          const editsNovas = mergeSheetChanges(result.payload, captured, charData);
-          ultimaFichaConfirmada = structuredClone(result.payload);
-          aplicarFicha(editsNovas, false);
-          if (alvoUid === ctx.uid) lembrarNaBiblioteca(result.payload);
-          ultimoSalvoMestre = JSON.stringify(result.payload);
-          statusFicha("✓ Salvo na campanha.");
-          if (!silencioso) showToast(alvoUid !== ctx.uid ? "Ficha salva pelo Mestre!" : "Ficha salva na campanha!");
-          if (!sameSheet(charData, ultimaFichaConfirmada)) {
-            if (editingTarget) agendarAutosaveMestre(); else agendarAutosavePlayer();
-          }
-          return true;
-        } catch (err) {
-          if (contextoValido(ctx)) {
-            statusFicha("Não salvo. Tente novamente antes de sair.");
-            showToast("Não foi possível salvar: " + traduzirErroFirestore(err));
-          }
-          console.error("Salvamento da ficha:", err);
-          return false;
-        }
+      charData.campaignCode = camp;
+      if (!db || !currentUser) {
+        if (!silencioso) showToast("Ficha salva localmente.");
+        return false;
+      }
+
+      const alvoUid = editingTarget?.uid || currentUser.uid;
+      const payload = {
+        ...charData,
+        playerId: alvoUid,
+        ownerUid: alvoUid,
+        ownerEmail: editingTarget ? (charData.ownerEmail || "") : (currentUser.email || ""),
+        updatedBy: currentUser.uid,
+        updatedAt: Date.now()
       };
-      const result = filaSalvamento.then(salvar, salvar);
-      filaSalvamento = result.then(() => undefined, () => undefined);
-      return result;
+
+      try {
+        await setDoc(doc(db, "campanhas", camp, "fichas", alvoUid), payload, { merge: true });
+        await setDoc(doc(db, "users", alvoUid, "characters", camp), payload, { merge: true });
+        if (!editingTarget) {
+          await setDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(camp, charData.id)), payload, { merge: true });
+          lembrarNaBiblioteca(payload);
+        }
+        ultimoSalvoMestre = jsonFichaAtual();
+        if (!silencioso) showToast(editingTarget ? `Ficha de ${charData.name} salva pelo Mestre!` : "Ficha salva na campanha!");
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível salvar: " + traduzirErroFirestore(err));
+        return false;
+      }
     };
 
     window.saveShipToCloud = async () => {
@@ -4659,7 +4626,6 @@
           const items = [];
           snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
           renderRosterCards(items);
-          if (typeof refreshRosterAvatarsOnMap === "function") refreshRosterAvatarsOnMap(items);
         },
         (err) => {
           console.error("Erro ao escutar fichas:", err);
@@ -4705,8 +4671,16 @@
       const nextPd = Math.max(0, Math.min(maxPd, (p.currentPd ?? maxPd) + dPd));
 
       if (db && playerId !== "local") {
-        await updateSheetVitals({ db, campaignId: campId, memberUid: playerId, characterId: p.id,
-          actorUid: currentUser.uid, deltaHp: dHp, deltaPd: dPd, maxHp, maxPd });
+        await setDoc(
+          doc(db, "campanhas", campId, "fichas", playerId),
+          { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() },
+          { merge: true }
+        );
+        await setDoc(
+          doc(db, "users", playerId, "characters", campId),
+          { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() },
+          { merge: true }
+        );
       } else {
         charData.currentHp = nextHp;
         charData.currentPd = nextPd;
@@ -4720,13 +4694,14 @@
       await salvarPendenteDoMestre();
       const p = (window._gmRosterCache || []).find((x) => (x.playerId || x.ownerUid || x.id) === playerId);
       if (!p) return;
-      clearTimeout(timerAutosavePlayer);
+      charData = { ...DEFAULT_CHAR(), ...p };
       editingTarget = playerId !== "local" ? { uid: playerId, label: p.name } : null;
       if (editingTarget) {
         document.getElementById("gmEditingBanner").style.display = "flex";
         document.getElementById("gmEditingLabel").textContent = `Editando ficha de ${p.name} (salva sozinha e aparece na hora para o jogador)`;
       }
-      aplicarFicha({ ...DEFAULT_CHAR(), ...p, campaignCode: getCampanhaAtivaId() });
+      writeCharToForm();
+      syncAll();
       ultimoSalvoMestre = jsonFichaAtual();
       const st = document.getElementById("gmAutosaveStatus");
       if (st) st.textContent = "As alterações são salvas automaticamente.";
@@ -4750,13 +4725,9 @@
       );
       if (!ok) return;
 
-      const ctx = contextoAtual();
       try {
-        if (editingTarget?.uid === playerId) clearTimeout(timerAutosaveMestre);
-        await filaSalvamento;
-        if (!contextoValido(ctx)) return;
-        await deleteCharacterSheet({ db, campaignId: campId, memberUid: playerId,
-          characterId: p.id, actorUid: ctx.uid });
+        await deleteDoc(doc(db, "campanhas", campId, "fichas", playerId));
+        await deleteDoc(doc(db, "users", playerId, "characters", campId));
 
         if (editingTarget?.uid === playerId) {
           editingTarget = null;
@@ -4796,8 +4767,8 @@
         const nextHp = Math.min(maxHp, (p.currentHp ?? maxHp) + 25);
         const nextPd = Math.min(maxPd, (p.currentPd ?? maxPd) + 1);
         if (db && docId && docId !== "local") {
-          await updateSheetVitals({ db, campaignId: campId, memberUid: docId, characterId: p.id,
-            actorUid: currentUser.uid, deltaHp: 25, deltaPd: 1, maxHp, maxPd });
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: nextHp, currentPd: nextPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
         }
       }
       showToast("Banquete aplicado: +25 PV e +1 PD para o bando!");
@@ -4811,8 +4782,8 @@
         const maxHp = 50 + ((p.attrs?.vig ?? 0) * 10) + (p.raceId === "gigante" ? 25 : 0);
         const maxPd = Math.max(1, 2 + ((p.attrs?.pre ?? 0) * 2) + (p.raceId === "humano" ? 1 : 0));
         if (db && docId && docId !== "local") {
-          await updateSheetVitals({ db, campaignId: campId, memberUid: docId, characterId: p.id,
-            actorUid: currentUser.uid, currentHp: maxHp, currentPd: maxPd });
+          await setDoc(doc(db, "campanhas", campId, "fichas", docId), { currentHp: maxHp, currentPd: maxPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
+          await setDoc(doc(db, "users", docId, "characters", campId), { currentHp: maxHp, currentPd: maxPd, updatedBy: currentUser?.uid || "", updatedAt: Date.now() }, { merge: true });
         }
       }
       showToast("PV e PD máximos restaurados para a nova sessão!");
@@ -4861,10 +4832,9 @@
     });
 
     document.getElementById("btnLogout")?.addEventListener("click", async () => {
-      try {
-        if (!await salvarAntesDeSair()) return;
-        await sairDaConta();
-      } catch (err) { showToast("Não foi possível sair: " + traduzirErroFirestore(err)); }
+      pararTudoTempoReal();
+      limparCampanhaAtiva();
+      await sairDaConta();
     });
 
     document.getElementById("btnCriarCampanha")?.addEventListener("click", async () => {
@@ -4901,429 +4871,20 @@
       }
     });
 
-    // ===== BESTIÁRIO ESPECIAL DO MESTRE =====
-    const EAST_BLUE_BESTIARY = [
-      {
-        id: "eb_alvida_pre",
-        name: "Alvida (Clava de Ferro)",
-        epithet: "Clava de Ferro",
-        saga: "East Blue",
-        arc: "Romance Dawn",
-        category: "East Blue — Vilões",
-        tier: "Capanga",
-        side: "enemy",
-        bounty: 5000000,
-        attrs: { for: 2, vig: 2, agi: -1, int: -1, sab: 0, pre: 1 },
-        hp: 70,
-        pd: 4,
-        ca: 10,
-        initMod: -1,
-        atkBonus: 3,
-        dmgExpr: "1d12+2",
-        devilFruit: "Nenhuma (Pré-Sube Sube no Mi)",
-        haki: "Nenhum",
-        trait: "Valentona dos Mares: Intimida marinheiros comuns (+2 Intimidação contra capangas) e ignora cobertura leve ao golpear com sua clava pesada.",
-        abilities: [
-          { name: "Esmagamento de Clava", cost: "Livre", info: "1d20+3 • Dano 1d12+2 — Empurra o alvo em 1,5m se acertar." },
-          { name: "Fúria da Capitã (1 PD)", cost: "1 PD", info: "2d10+2 — Golpe brutal de cima para baixo; derruba o alvo se falhar em FOR CD 13." }
-        ]
-      },
-      {
-        id: "eb_morgan",
-        name: "Capitão Morgan (Mão de Machado)",
-        epithet: "Mão de Machado",
-        saga: "East Blue",
-        arc: "Shells Town",
-        category: "East Blue — Marinha",
-        tier: "Elite",
-        side: "enemy",
-        bounty: 0,
-        attrs: { for: 3, vig: 2, agi: 0, int: 0, sab: -1, pre: 2 },
-        hp: 75,
-        pd: 6,
-        ca: 12,
-        initMod: 0,
-        atkBonus: 4,
-        dmgExpr: "1d12+3",
-        devilFruit: "Nenhuma",
-        haki: "Nenhum",
-        trait: "Tirania de Shells Town: Subordinados da Marinha sob seu comando não recuam enquanto Morgan estiver consciente; ataques destroem barreiras leves.",
-        abilities: [
-          { name: "Corte do Braço-Machado", cost: "Livre", info: "1d20+4 • Dano 1d12+3 — Corte pesado com lâmina acoplada." },
-          { name: "Onda Cortante de Solo (1 PD)", cost: "1 PD", info: "2d10+3 — Rasga o chão em linha reta de 6m, atingindo até 2 alvos alinhados." }
-        ]
-      },
-      {
-        id: "eb_cabaji",
-        name: "Cabaji, o Acrobata",
-        epithet: "O Acrobata",
-        saga: "East Blue",
-        arc: "Orange Town",
-        category: "East Blue — Vilões",
-        tier: "Capanga",
-        side: "enemy",
-        bounty: 0,
-        attrs: { for: 1, vig: 1, agi: 3, int: 1, sab: 0, pre: 1 },
-        hp: 60,
-        pd: 4,
-        ca: 13,
-        initMod: 3,
-        atkBonus: 4,
-        dmgExpr: "1d8+3",
-        devilFruit: "Nenhuma",
-        haki: "Nenhum",
-        trait: "Equilíbrio no Monociclo: Move-se sem penalidade em terrenos estreitos e ganha +2 em Acrobacia para esquivar ou flanquear.",
-        abilities: [
-          { name: "Espada Acrobática & Piões", cost: "Livre", info: "1d20+4 • Dano 1d8+3 — Ataque rápido em movimento sobre o monociclo." },
-          { name: "Truque de Fumaça & Cuspe de Fogo (1 PD)", cost: "1 PD", info: "2d10+3 — Cega o alvo por 1 turno (-2 ataque) enquanto desfere estocada." }
-        ]
-      },
-      {
-        id: "eb_mohji_richie",
-        name: "Mohji & Richie (Domador de Feras)",
-        epithet: "Domador de Feras",
-        saga: "East Blue",
-        arc: "Orange Town",
-        category: "East Blue — Vilões",
-        tier: "Capanga",
-        side: "enemy",
-        bounty: 0,
-        attrs: { for: 2, vig: 2, agi: 1, int: -1, sab: 1, pre: 1 },
-        hp: 70,
-        pd: 4,
-        ca: 12,
-        initMod: 1,
-        atkBonus: 3,
-        dmgExpr: "1d8+2",
-        devilFruit: "Nenhuma",
-        haki: "Nenhum",
-        trait: "Dupla de Picadeiro: Luta montado no leão gigante Richie; 1x/turno usa reação de Richie para interceptar golpe corpo a corpo.",
-        abilities: [
-          { name: "Patada & Mordida de Richie", cost: "Livre", info: "1d20+3 • Dano 1d8+2 — Empurra alvos médios em 3m." },
-          { name: "Investida Selvagem do Leão (1 PD)", cost: "1 PD", info: "2d10+2 — Avança 6m atropelando inimigos no caminho (AGI CD 13 para evitar queda)." }
-        ]
-      },
-      {
-        id: "eb_buggy",
-        name: "Buggy, o Palhaço Estrela",
-        epithet: "O Palhaço",
-        saga: "East Blue",
-        arc: "Orange Town",
-        category: "East Blue — Vilões",
-        tier: "Elite",
-        side: "enemy",
-        bounty: 15000000,
-        attrs: { for: 1, vig: 1, agi: 3, int: 2, sab: 0, pre: 2 },
-        hp: 65,
-        pd: 6,
-        ca: 14,
-        initMod: 3,
-        atkBonus: 5,
-        dmgExpr: "1d8+3",
-        devilFruit: "Bara Bara no Mi (Paramecia Nv.1)",
-        haki: "Nenhum",
-        trait: "Corpo Fragmentado (Bara Bara no Mi): Imunidade total a ataques cortantes comuns; levita partes do corpo em até 9m enquanto os pés tocam o chão. Fraqueza: dano de impacto/contusão normal e pés vulneráveis.",
-        abilities: [
-          { name: "Bara Bara Ho (Punho Voador com Facas)", cost: "Livre", info: "1d20+5 • Dano 1d8+3 — Ataque à distância (até 9m) com adagas entre os dedos." },
-          { name: "Bara Bara Festival (1 PD)", cost: "1 PD", info: "2d10+3 — Separa o corpo em dezenas de partes giratórias, atingindo até 3 alvos próximos." },
-          { name: "Bala Buggy / Muggy Ball (1 PD)", cost: "1 PD", info: "2d10+2 — Explosão de artilharia em área de 3m que destrói estruturas e ignora cobertura." }
-        ]
-      },
-      {
-        id: "eb_kuro",
-        name: "Capitão Kuro (Klahadore)",
-        epithet: "Plano de Cem Passos",
-        saga: "East Blue",
-        arc: "Vila Syrup",
-        category: "East Blue — Vilões",
-        tier: "Elite",
-        side: "enemy",
-        bounty: 16000000,
-        attrs: { for: 2, vig: 1, agi: 4, int: 3, sab: 1, pre: 2 },
-        hp: 70,
-        pd: 6,
-        ca: 15,
-        initMod: 4,
-        atkBonus: 6,
-        dmgExpr: "1d8+4",
-        devilFruit: "Nenhuma",
-        haki: "Nenhum",
-        trait: "Passo Silencioso (Nuki Ashi): Deslocamento dobrado sem provocar ataques de oportunidade; +2 em Furtividade e Iniciativa. Fraqueza: na técnica Shakushi perde controle de alvo.",
-        abilities: [
-          { name: "Garras de Dez Lâminas", cost: "Livre", info: "1d20+6 • Dano 1d8+4 — Corte veloz que causa 2 de sangramento no início do próximo turno do alvo." },
-          { name: "Emboscada Furtiva (1 PD)", cost: "1 PD", info: "2d10+4 — Surge das sombras com vantagem (2d20 pega maior) se estava oculto ou fora da linha de visão." },
-          { name: "Shakushi — Dança da Morte (1 PD)", cost: "1 PD", info: "2d10+4 — Ataca até 3 criaturas aleatórias na arena em velocidade quase invisível (sem distinguir aliado/inimigo)." }
-        ]
-      },
-      {
-        id: "eb_jango",
-        name: "Jango, o Hipnotizador",
-        epithet: "O Hipnotizador",
-        saga: "East Blue",
-        arc: "Vila Syrup",
-        category: "East Blue — Vilões",
-        tier: "Capanga",
-        side: "enemy",
-        bounty: 9000000,
-        attrs: { for: 0, vig: 1, agi: 2, int: 1, sab: 1, pre: 3 },
-        hp: 60,
-        pd: 8,
-        ca: 12,
-        initMod: 2,
-        atkBonus: 4,
-        dmgExpr: "1d8+2",
-        devilFruit: "Nenhuma",
-        haki: "Nenhum",
-        trait: "Pêndulo de Chakram: Suas argolas cortantes funcionam tanto como armas de arremesso quanto foco de hipnose (afeta o próprio Jango se falhar no teste).",
-        abilities: [
-          { name: "Arremesso de Chakram Afiado", cost: "Livre", info: "1d20+4 • Dano 1d8+2 — Alcance 12m; retorna ao ponto de lançamento." },
-          { name: "Um, Dois, Jango! — Hipnose (1 PD)", cost: "1 PD", info: "PRE CD 14 — Alvos que olharem o pêndulo dormem por 1 rodada ou aliados ganham +2 de ataque e +10 PV temp. (Jango também testa!)." }
-        ]
-      },
-      {
-        id: "eb_gin",
-        name: "Gin, o Homem-Demônio",
-        epithet: "Homem-Demônio",
-        saga: "East Blue",
-        arc: "Baratie",
-        category: "East Blue — Vilões",
-        tier: "Elite",
-        side: "enemy",
-        bounty: 12000000,
-        attrs: { for: 3, vig: 2, agi: 3, int: 1, sab: 1, pre: 2 },
-        hp: 80,
-        pd: 6,
-        ca: 14,
-        initMod: 3,
-        atkBonus: 5,
-        dmgExpr: "1d8+3",
-        devilFruit: "Nenhuma",
-        haki: "Nenhum",
-        trait: "Tonfas Esféricas Pesadas: Ignora escudos simples e bloqueios leves; ganha +2 na rolagem de ataque se lutar em honra direta 1 contra 1.",
-        abilities: [
-          { name: "Golpe Duplo de Tonfa", cost: "Livre", info: "1d20+5 • Dano 1d8+3 — Impacto contundente de alta velocidade." },
-          { name: "Giro Demolidor do Demônio (1 PD)", cost: "1 PD", info: "2d10+3 — Desfere impacto giratório que desequilibra o alvo (-2 CA até o próximo turno)." }
-        ]
-      },
-      {
-        id: "eb_don_krieg",
-        name: "Don Krieg (Almirante Pirata)",
-        epithet: "Governante do East Blue",
-        saga: "East Blue",
-        arc: "Baratie",
-        category: "East Blue — Vilões",
-        tier: "Chefe",
-        side: "enemy",
-        bounty: 17000000,
-        attrs: { for: 3, vig: 3, agi: 1, int: 2, sab: -1, pre: 2 },
-        hp: 95,
-        pd: 6,
-        ca: 16,
-        initMod: 1,
-        atkBonus: 5,
-        dmgExpr: "1d12+3",
-        devilFruit: "Nenhuma",
-        haki: "Nenhum",
-        trait: "Armadura Dourada de Wootz: Reduz em 3 todo dano físico comum recebido; carrega arsenal oculto (agulhas, bombas, manto de espinhos e gás MH5). Fraqueza: perde moral se sua armadura quebrar.",
-        abilities: [
-          { name: "Daisensou — Lança Explosiva", cost: "Livre", info: "1d20+5 • Dano 1d12+3 — Cada golpe bem-sucedido detona uma carga explosiva adicional (+1d6 fogo)." },
-          { name: "Barragem de Agulhas & Balas (1 PD)", cost: "1 PD", info: "2d10+3 — Disparo múltiplo oculto na armadura em cone de 6m (atinge até 3 alvos)." },
-          { name: "Bomba de Gás Venenoso MH5 (1 PD)", cost: "1 PD", info: "VIG CD 15 — Nuvem tóxica em 6m; quem falhar sofre 2d10 de dano e fica Envenenado (-2 em todos os testes por 2 rodadas)." }
-        ]
-      },
-      {
-        id: "eb_hatchan",
-        name: "Hatchan (Hachi)",
-        epithet: "Espadachim de Seis Espadas",
-        saga: "East Blue",
-        arc: "Arlong Park",
-        category: "East Blue — Tritões",
-        tier: "Elite",
-        side: "enemy",
-        bounty: 8000000,
-        attrs: { for: 3, vig: 2, agi: 2, int: 0, sab: 1, pre: 1 },
-        hp: 80,
-        pd: 4,
-        ca: 13,
-        initMod: 2,
-        atkBonus: 5,
-        dmgExpr: "1d8+3",
-        devilFruit: "Nenhuma (Tritão Polvo)",
-        haki: "Nenhum",
-        trait: "Fisiologia de Tritão Polvo: Respira sob a água, deslocamento duplo nadando, +2 em agarrões com múltiplos braços e jato de tinta cegante.",
-        abilities: [
-          { name: "Rokutoryu — Corte de Seis Lâminas", cost: "Livre", info: "1d20+5 • Dano 1d8+3 — Rajada coordenada de seis espadas de 300kg cada." },
-          { name: "Takoyaki Punch / New Year Open (1 PD)", cost: "1 PD", info: "2d10+3 — Investida giratória com todas as lâminas; empurra o alvo em 3m." }
-        ]
-      },
-      {
-        id: "eb_kuroobi",
-        name: "Kuroobi (Karatê Tritão)",
-        epithet: "Mestre do Karatê Tritão",
-        saga: "East Blue",
-        arc: "Arlong Park",
-        category: "East Blue — Tritões",
-        tier: "Elite",
-        side: "enemy",
-        bounty: 9000000,
-        attrs: { for: 3, vig: 3, agi: 2, int: 1, sab: 1, pre: 1 },
-        hp: 85,
-        pd: 4,
-        ca: 14,
-        initMod: 2,
-        atkBonus: 5,
-        dmgExpr: "1d12+3",
-        devilFruit: "Nenhuma (Tritão Arraia)",
-        haki: "Nenhum",
-        trait: "Karatê Tritão Faixa Preta: Ataques ignoram bloqueios simples e causam onda de choque interna; na água ganha +2 em ataque, CA e dano.",
-        abilities: [
-          { name: "Hyakumaigawara Seiken (Soco de Cem Telhas)", cost: "Livre", info: "1d20+5 • Dano 1d12+3 — Golpe direto de impacto profundo." },
-          { name: "Senmaigawara Seiken (Soco de Mil Telhas) (1 PD)", cost: "1 PD", info: "2d10+3 — Impacto devastador que arremessa o alvo 6m para trás e ignora redução de dano leve." }
-        ]
-      },
-      {
-        id: "eb_chew",
-        name: "Chew (Atirador Tritão)",
-        epithet: "Canhão de Água",
-        saga: "East Blue",
-        arc: "Arlong Park",
-        category: "East Blue — Tritões",
-        tier: "Capanga",
-        side: "enemy",
-        bounty: 5500000,
-        attrs: { for: 2, vig: 2, agi: 3, int: 0, sab: 1, pre: 1 },
-        hp: 65,
-        pd: 4,
-        ca: 13,
-        initMod: 3,
-        atkBonus: 5,
-        dmgExpr: "1d8+3",
-        devilFruit: "Nenhuma (Tritão Beijador)",
-        haki: "Nenhum",
-        trait: "Disparo Hidráulico: Converte água engolida em projéteis perfurantes à distância (até 18m); próximo a fontes de água recarrega instantaneamente.",
-        abilities: [
-          { name: "Mizu Teppo (Pistola de Água)", cost: "Livre", info: "1d20+5 • Dano 1d8+3 — Projétil comprimido de longo alcance." },
-          { name: "Hyappatsu Mizu Teppo (Rajada Hidráulica) (1 PD)", cost: "1 PD", info: "2d10+3 — Metralhadora de balas de água que atinge até 2 inimigos próximos." }
-        ]
-      },
-      {
-        id: "eb_arlong",
-        name: "Arlong, o Serra",
-        epithet: "Arlong, o Serra",
-        saga: "East Blue",
-        arc: "Arlong Park",
-        category: "East Blue — Tritões",
-        tier: "Chefe",
-        side: "enemy",
-        bounty: 20000000,
-        attrs: { for: 4, vig: 3, agi: 2, int: 1, sab: 1, pre: 3 },
-        hp: 110,
-        pd: 8,
-        ca: 15,
-        initMod: 2,
-        atkBonus: 6,
-        dmgExpr: "1d12+4",
-        devilFruit: "Nenhuma (Tritão Tubarão-Serra)",
-        haki: "Nenhum",
-        trait: "Apex do East Blue (Tritão Tubarão): Força 10x superior à humana; dentro ou saindo da água ganha +2 em ataque e dano. Dentes regeneram instantaneamente e esmagam armas comuns.",
-        abilities: [
-          { name: "Kiribachi (Espada-Serra Gigante)", cost: "Livre", info: "1d20+6 • Dano 1d12+4 — Corte serrilhado brutal que destrói coberturas e paredes." },
-          { name: "Shark on Darts (1 PD)", cost: "1 PD", info: "2d10+4 — Lança-se como torpedo perfurante de nariz serrilhado atravessando até 9m." },
-          { name: "Mandíbula de Tubarão (1 PD)", cost: "1 PD", info: "2d10+4 — Mordida esmagadora; prende o alvo (FOR CD 16 para escapar) e causa sangramento." }
-        ]
-      },
-      {
-        id: "eb_smoker",
-        name: "Capitão Smoker (Caçador Branco)",
-        epithet: "Caçador Branco",
-        saga: "East Blue",
-        arc: "Loguetown",
-        category: "East Blue — Marinha",
-        tier: "Chefe",
-        side: "enemy",
-        bounty: 0,
-        attrs: { for: 3, vig: 3, agi: 3, int: 2, sab: 2, pre: 3 },
-        hp: 115,
-        pd: 8,
-        ca: 16,
-        initMod: 3,
-        atkBonus: 6,
-        dmgExpr: "1d12+3",
-        devilFruit: "Moku Moku no Mi (Logia Nv.1)",
-        haki: "Nenhum (no East Blue)",
-        trait: "Corpo de Fumaça (Logia) + Nanashaku Jitte: Imune a dano físico comum sem Haki do Armamento ou ventos extremos; sua arma Jitte possui ponta de Kairoseki que anula frutas e impõe -3 físico ao tocar.",
-        abilities: [
-          { name: "Golpe de Jitte (Ponta de Kairoseki)", cost: "Livre", info: "1d20+6 • Dano 1d12+3 — Anula poderes de Akuma no Mi do alvo até o próximo turno." },
-          { name: "White Out (Aprisionamento de Fumaça) (1 PD)", cost: "1 PD", info: "AGI/FOR CD 15 — Envolve até 2 inimigos em nuvem densa de fumaça, deixando-os Imobilizados e Cegos (-2 CA)." },
-          { name: "White Blow (1 PD)", cost: "1 PD", info: "2d10+3 — Dispara o punho propelido por fumaça a até 12m, puxando ou arremessando o alvo." }
-        ]
-      },
-      {
-        id: "eb_tashigi",
-        name: "Sargento-Mor Tashigi",
-        epithet: "Espadachim da Marinha",
-        saga: "East Blue",
-        arc: "Loguetown",
-        category: "East Blue — Marinha",
-        tier: "Capanga",
-        side: "enemy",
-        bounty: 0,
-        attrs: { for: 1, vig: 1, agi: 3, int: 2, sab: 1, pre: 1 },
-        hp: 60,
-        pd: 4,
-        ca: 13,
-        initMod: 3,
-        atkBonus: 4,
-        dmgExpr: "1d8+3",
-        devilFruit: "Nenhuma",
-        haki: "Nenhum",
-        trait: "Estilo Shigure (Espadachim): Pode usar reação para aparar um ataque corpo a corpo (reduz dano em 1d8+3); +2 História para identificar espadas Meito.",
-        abilities: [
-          { name: "Estocada Precisa com Shigure", cost: "Livre", info: "1d20+4 • Dano 1d8+3 — Ataque ágil com lâmina Wazamono." },
-          { name: "Corte Defensivo (1 PD)", cost: "1 PD", info: "2d10+3 — Contra-ataque veloz que pode desarmar a arma do oponente (AGI CD 13)." }
-        ]
-      },
-      {
-        id: "eb_mihawk",
-        name: "Dracule Mihawk (Olhos de Falcão)",
-        epithet: "Maior Espadachim do Mundo",
-        saga: "East Blue",
-        arc: "Baratie (Fora da Curva)",
-        category: "East Blue — Fora da Curva",
-        tier: "Colosso",
-        side: "enemy",
-        bounty: 0,
-        attrs: { for: 5, vig: 4, agi: 5, int: 3, sab: 5, pre: 5 },
-        hp: 220,
-        pd: 12,
-        ca: 20,
-        initMod: 7,
-        atkBonus: 10,
-        dmgExpr: "2d10+6",
-        devilFruit: "Nenhuma (Lâmina Negra Yoru)",
-        haki: "Obs. Nv.3 / Arm. Nv.3 / Rei Nv.2",
-        trait: "Patamar Grand Line / Shichibukai (Fora da Curva no East Blue): Desvia projéteis com a ponta da lâmina, imune a surpresa (Obs. Nv.3) e desmoraliza oponentes comuns apenas com o olhar.",
-        abilities: [
-          { name: "Corte Casual da Lâmina Negra Yoru", cost: "Livre", info: "1d20+10 • Dano 2d10+6 — Onda de corte verde que parte galeões ao meio e ignora armaduras comuns." },
-          { name: "Adaga Kogatana (Teste de Honra) (0 PD)", cost: "Livre", info: "1d20+9 • Dano 1d8+5 — Usa apenas a pequena adaga no peito para testar espadachins novatos." },
-          { name: "Corte Colossal do Horizonte (2 PD)", cost: "2 PD", info: "3d10+8 — Rajada de energia cortante colossal que atravessa o campo inteiro em linha." }
-        ]
-      }
-    ];
-
+    // ===== BESTIÁRIO DO MESTRE =====
     const DEFAULT_BESTIARY = [
-      { id: "bst_marine_recruit", name: "Marinheiro Recruta", saga: "Geral", arc: "Tropas Gerais", category: "Marinha", tier: "Capanga", side: "enemy", bounty: 0, attrs: { for: 1, vig: 1, agi: 0, int: 0, sab: 0, pre: 0 }, hp: 30, pd: 1, ca: 11, initMod: 0, atkBonus: 2, dmgExpr: "1d8+1", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Formação Naval: +1 na rolagem de ataque se houver outro marinheiro aliado adjacente ao alvo.", abilities: [{ name: "Sabre / Mosquete Padrão", cost: "Livre", info: "1d20+2 • Dano 1d8+1" }] },
-      { id: "bst_marine_captain", name: "Capitão da Marinha", saga: "Geral", arc: "Tropas Gerais", category: "Marinha", tier: "Elite", side: "enemy", bounty: 0, attrs: { for: 2, vig: 2, agi: 2, int: 1, sab: 1, pre: 2 }, hp: 75, pd: 6, ca: 14, initMod: 2, atkBonus: 4, dmgExpr: "1d8+3", devilFruit: "Nenhuma", haki: "Armamento Nv.1", trait: "Soru & Lâmina da Justiça: Move-se sem provocar oportunidade e possui Técnica Assinatura (2d10+3).", abilities: [{ name: "Corte da Justiça (1 PD)", cost: "1 PD", info: "2d10+3 — Avança com Soru e golpeia com Haki de Armamento." }] },
-      { id: "bst_vice_admiral", name: "Vice-Almirante", saga: "Geral", arc: "Elite da Marinha", category: "Marinha", tier: "Chefe", side: "enemy", bounty: 0, attrs: { for: 4, vig: 4, agi: 3, int: 2, sab: 3, pre: 4 }, hp: 135, pd: 10, ca: 17, initMod: 4, atkBonus: 7, dmgExpr: "1d12+5", devilFruit: "Variável", haki: "Obs. Nv.2 / Arm. Nv.2", trait: "Mestre do Rokushiki & Haki: Atinge usuários de Logia, soma +1d8 de dano de Haki e esquiva como reação (1x/rodada).", abilities: [{ name: "Impacto Rokushiki Revestido (1 PD)", cost: "1 PD", info: "2d10+5 (+1d8 Haki) — Ignora redução simples." }] },
-      { id: "bst_pirate_thug", name: "Pirata de Convés / Bandido", saga: "Geral", arc: "Tropas Gerais", category: "Piratas & Submundo", tier: "Capanga", side: "enemy", bounty: 1000000, attrs: { for: 1, vig: 1, agi: 1, int: -1, sab: 0, pre: 0 }, hp: 35, pd: 1, ca: 11, initMod: 1, atkBonus: 2, dmgExpr: "1d8+2", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Jogo Sujo: Ganha +2 no ataque contra alvos flanqueados, derrubados ou já feridos na rodada.", abilities: [{ name: "Cutelo Enferrujado", cost: "Livre", info: "1d20+2 • Dano 1d8+2" }] },
-      { id: "bst_bounty_hunter", name: "Caçador de Recompensas (Kairoseki)", saga: "Geral", arc: "Submundo", category: "Piratas & Submundo", tier: "Elite", side: "enemy", bounty: 0, attrs: { for: 2, vig: 2, agi: 3, int: 2, sab: 2, pre: 1 }, hp: 65, pd: 4, ca: 14, initMod: 3, atkBonus: 4, dmgExpr: "1d8+3", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Rede de Kairoseki: Em acerto crítico ou agarrão (FOR/AGI CD 14), anula poderes de Akuma no Mi e impõe -3 físico.", abilities: [{ name: "Disparo de Rede Kairoseki (1 PD)", cost: "1 PD", info: "AGI CD 14 — Prende e anula poderes de fruta." }] },
-      { id: "bst_supernova_rival", name: "Capitão Pirata Rival (Supernova)", saga: "Geral", arc: "Grand Line", category: "Piratas & Submundo", tier: "Chefe", side: "enemy", bounty: 85000000, attrs: { for: 3, vig: 3, agi: 4, int: 2, sab: 2, pre: 4 }, hp: 115, pd: 10, ca: 16, initMod: 4, atkBonus: 6, dmgExpr: "1d12+4", devilFruit: "Akuma no Mi Nv.1", haki: "Armamento Nv.1", trait: "Akuma no Mi Nv.1 & Ambição: Pode disparar Técnica Assinatura (2d10+4) até 2 vezes no combate.", abilities: [{ name: "Técnica Assinatura do Capitão (1 PD)", cost: "1 PD", info: "2d10+4 — Ataque devastador da fruta ou estilo." }] },
-      { id: "bst_cp9_agent", name: "Agente da Cipher Pol (CP9)", saga: "Geral", arc: "Governo Mundial", category: "Governo Mundial", tier: "Elite", side: "enemy", bounty: 0, attrs: { for: 3, vig: 2, agi: 4, int: 2, sab: 2, pre: 2 }, hp: 85, pd: 6, ca: 16, initMod: 4, atkBonus: 5, dmgExpr: "1d12+3", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Rokushiki Completo: Tekkai (+3 CA como reação), Rankyaku (corte à distância) e Shigan (ignora redução simples).", abilities: [{ name: "Shigan / Rankyaku (1 PD)", cost: "1 PD", info: "2d10+3 — Perfuração mortal ou lâmina de ar." }] },
-      { id: "bst_pacifista", name: "Pacifista (Unidade PX)", saga: "Geral", arc: "Ciência da Marinha", category: "Governo Mundial", tier: "Chefe", side: "enemy", bounty: 0, attrs: { for: 4, vig: 4, agi: 1, int: 2, sab: 1, pre: 0 }, hp: 140, pd: 4, ca: 17, initMod: 1, atkBonus: 6, dmgExpr: "2d10+4", devilFruit: "Laser Pika-Pika (Ciborgue)", haki: "Nenhum", trait: "Blindagem Wapometal & Laser: Reduz em 4 todo dano físico comum; disparo de laser em linha de 12m.", abilities: [{ name: "Feixe de Laser Kizaru (1 PD)", cost: "1 PD", info: "2d10+4 — Explosão de luz em linha reta de 12m." }] },
-      { id: "bst_seraphim", name: "Seraphim (Unidade S-)", saga: "Geral", arc: "Arma Suprema SSG", category: "Governo Mundial", tier: "Colosso", side: "enemy", bounty: 0, attrs: { for: 5, vig: 5, agi: 4, int: 3, sab: 3, pre: 3 }, hp: 185, pd: 8, ca: 19, initMod: 5, atkBonus: 8, dmgExpr: "2d10+6", devilFruit: "Green Blood (Paramecia)", haki: "Arm. Nv.2 / Obs. Nv.1", trait: "Chama Lunaria + Green Blood: Com chama acesa ganha +3 CA e reduz dano em 5; apagar a chama dá +2 AGI.", abilities: [{ name: "Laser & Técnica Green Blood (1 PD)", cost: "1 PD", info: "2d10+6 — Combinação de laser e poder de fruta." }] },
-      { id: "bst_grandline_beast", name: "Fera Gigante da Grand Line", saga: "Geral", arc: "Fauna Selvagem", category: "Feras & Reis dos Mares", tier: "Elite", side: "enemy", bounty: 0, attrs: { for: 4, vig: 3, agi: 2, int: -2, sab: 2, pre: 1 }, hp: 80, pd: 4, ca: 13, initMod: 2, atkBonus: 5, dmgExpr: "1d12+4", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Investida Selvagem: Ao avançar 6m em linha reta, derruba o alvo se falhar em FOR/AGI CD 14.", abilities: [{ name: "Investida & Presas (1 PD)", cost: "1 PD", info: "2d10+4 — Derruba alvos médios no impacto." }] },
-      { id: "bst_sea_king", name: "Rei dos Mares (Sea King)", saga: "Geral", arc: "Calm Belt / Oceano", category: "Feras & Reis dos Mares", tier: "Colosso", side: "enemy", bounty: 0, attrs: { for: 5, vig: 5, agi: 1, int: -2, sab: 2, pre: 3 }, hp: 210, pd: 8, ca: 15, initMod: 1, atkBonus: 7, dmgExpr: "2d10+6", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Terror Abissal: Causa dano dobrado no casco de navios e engole alvos médios em acerto crítico (10 dano/turno).", abilities: [{ name: "Esmagar Casco / Mordida Abissal (1 PD)", cost: "1 PD", info: "2d10+6 — Dano dobrado contra embarcações." }] },
-      { id: "bst_ruin_guardian", name: "Guardião Ancestral & Dial", saga: "Geral", arc: "Ruínas / Ilha do Céu", category: "Feras & Reis dos Mares", tier: "Chefe", side: "enemy", bounty: 0, attrs: { for: 3, vig: 4, agi: 2, int: 2, sab: 3, pre: 2 }, hp: 120, pd: 6, ca: 16, initMod: 2, atkBonus: 6, dmgExpr: "1d12+5", devilFruit: "Nenhuma (Dials)", haki: "Obs. Nv.1", trait: "Dial de Impacto: 1x/combate absorve um golpe corpo a corpo e devolve 2d10 de dano de onda de choque.", abilities: [{ name: "Descarga de Impact Dial (1 PD)", cost: "1 PD", info: "2d10+5 — Onda de choque interna que ignora armadura." }] }
+      { id: "bst_marine_recruit", name: "Marinheiro Recruta", category: "Marinha", tier: "Capanga", side: "enemy", hp: 30, ca: 11, initMod: 0, atkBonus: 2, dmgExpr: "1d8+1", haki: "Nenhum", trait: "Formação Naval: +1 na rolagem de ataque se houver outro marinheiro aliado adjacente ao alvo." },
+      { id: "bst_marine_captain", name: "Capitão da Marinha", category: "Marinha", tier: "Elite", side: "enemy", hp: 75, ca: 14, initMod: 2, atkBonus: 4, dmgExpr: "1d8+3", haki: "Armamento Nv.1", trait: "Soru & Lâmina da Justiça: Move-se sem provocar oportunidade e possui Técnica Assinatura (2d10+3)." },
+      { id: "bst_vice_admiral", name: "Vice-Almirante", category: "Marinha", tier: "Chefe", side: "enemy", hp: 135, ca: 17, initMod: 4, atkBonus: 7, dmgExpr: "1d12+5", haki: "Obs. Nv.2 / Arm. Nv.2", trait: "Mestre do Rokushiki & Haki: Atinge usuários de Logia, soma +1d8 de dano de Haki e esquiva como reação (1x/rodada)." },
+      { id: "bst_pirate_thug", name: "Pirata de Convés / Bandido", category: "Piratas & Submundo", tier: "Capanga", side: "enemy", hp: 35, ca: 11, initMod: 1, atkBonus: 2, dmgExpr: "1d8+2", haki: "Nenhum", trait: "Jogo Sujo: Ganha +2 no ataque contra alvos flanqueados, derrubados ou já feridos na rodada." },
+      { id: "bst_bounty_hunter", name: "Caçador de Recompensas (Kairoseki)", category: "Piratas & Submundo", tier: "Elite", side: "enemy", hp: 65, ca: 14, initMod: 3, atkBonus: 4, dmgExpr: "1d8+3", haki: "Nenhum", trait: "Rede de Kairoseki: Em acerto crítico ou agarrão (FOR/AGI CD 14), anula poderes de Akuma no Mi e impõe -3 físico." },
+      { id: "bst_supernova_rival", name: "Capitão Pirata Rival (Supernova)", category: "Piratas & Submundo", tier: "Chefe", side: "enemy", hp: 115, ca: 16, initMod: 4, atkBonus: 6, dmgExpr: "1d12+4", haki: "Armamento Nv.1", trait: "Akuma no Mi Nv.1 & Ambição: Pode disparar Técnica Assinatura (2d10+4) até 2 vezes no combate." },
+      { id: "bst_cp9_agent", name: "Agente da Cipher Pol (CP9)", category: "Governo Mundial", tier: "Elite", side: "enemy", hp: 85, ca: 16, initMod: 4, atkBonus: 5, dmgExpr: "1d12+3", haki: "Nenhum", trait: "Rokushiki Completo: Tekkai (+3 CA como reação), Rankyaku (corte à distância) e Shigan (ignora redução simples)." },
+      { id: "bst_pacifista", name: "Pacifista (Unidade PX)", category: "Governo Mundial", tier: "Chefe", side: "enemy", hp: 140, ca: 17, initMod: 1, atkBonus: 6, dmgExpr: "2d10+4", haki: "Nenhum", trait: "Blindagem Wapometal & Laser: Reduz em 4 todo dano físico comum; disparo de laser em linha de 12m." },
+      { id: "bst_seraphim", name: "Seraphim (Unidade S-)", category: "Governo Mundial", tier: "Colosso", side: "enemy", hp: 185, ca: 19, initMod: 5, atkBonus: 8, dmgExpr: "2d10+6", haki: "Arm. Nv.2 / Obs. Nv.1", trait: "Chama Lunaria + Green Blood: Com chama acesa ganha +3 CA e reduz dano em 5; apagar a chama dá +2 AGI." },
+      { id: "bst_grandline_beast", name: "Fera Gigante da Grand Line", category: "Feras & Reis dos Mares", tier: "Elite", side: "enemy", hp: 80, ca: 13, initMod: 2, atkBonus: 5, dmgExpr: "1d12+4", haki: "Nenhum", trait: "Investida Selvagem: Ao avançar 6m em linha reta, derruba o alvo se falhar em FOR/AGI CD 14." },
+      { id: "bst_sea_king", name: "Rei dos Mares (Sea King)", category: "Feras & Reis dos Mares", tier: "Colosso", side: "enemy", hp: 210, ca: 15, initMod: 1, atkBonus: 7, dmgExpr: "2d10+6", haki: "Nenhum", trait: "Terror Abissal: Causa dano dobrado no casco de navios e engole alvos médios em acerto crítico (10 dano/turno)." },
+      { id: "bst_ruin_guardian", name: "Guardião Ancestral & Dial", category: "Feras & Reis dos Mares", tier: "Chefe", side: "enemy", hp: 120, ca: 16, initMod: 2, atkBonus: 6, dmgExpr: "1d12+5", haki: "Obs. Nv.1", trait: "Dial de Impacto: 1x/combate absorve um golpe corpo a corpo e devolve 2d10 de dano de onda de choque." }
     ];
 
     let customBestiary = [];
@@ -5351,22 +4912,7 @@
     }
 
     function getAllBestiaryEntries() {
-      return [...customBestiary, ...EAST_BLUE_BESTIARY, ...DEFAULT_BESTIARY];
-    }
-
-    function formatBestiaryAttrsLine(attrs) {
-      if (!attrs) return "";
-      const labels = [
-        ["for", "FOR"],
-        ["vig", "VIG"],
-        ["agi", "AGI"],
-        ["int", "INT"],
-        ["sab", "SAB"],
-        ["pre", "PRE"]
-      ];
-      return labels
-        .map(([k, lbl]) => `${lbl} ${fmtMod(attrs[k] ?? 0)}`)
-        .join(" • ");
+      return [...customBestiary, ...DEFAULT_BESTIARY];
     }
 
     function renderBestiary() {
@@ -5375,92 +4921,55 @@
       if (!grid) return;
 
       const q = (document.getElementById("bestiarySearchInput")?.value || "").trim().toLowerCase();
-      const saga = document.getElementById("bestiarySagaFilter")?.value || "all";
       const cat = document.getElementById("bestiaryCategoryFilter")?.value || "all";
       const tier = document.getElementById("bestiaryTierFilter")?.value || "all";
 
       const all = getAllBestiaryEntries();
       const filtered = all.filter((item) => {
-        if (saga !== "all" && (item.saga || "Geral") !== saga) return false;
         if (cat !== "all" && item.category !== cat) return false;
         if (tier !== "all" && item.tier !== tier) return false;
         if (q) {
-          const abText = (item.abilities || []).map((a) => `${a.name} ${a.info}`).join(" ");
-          const hay = `${item.name} ${item.epithet || ""} ${item.saga || ""} ${item.arc || ""} ${item.category} ${item.tier} ${item.devilFruit || ""} ${item.trait} ${item.haki || ""} ${abText}`.toLowerCase();
+          const hay = `${item.name} ${item.category} ${item.tier} ${item.trait} ${item.haki || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
       if (badge) {
-        badge.textContent = `${filtered.length} ${filtered.length === 1 ? "Entrada" : "Entradas"}`;
+        badge.textContent = `${filtered.length} ${filtered.length === 1 ? "Criatura" : "Criaturas"}`;
       }
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="compendium-card"><p class="muted">Nenhuma criatura ou personagem encontrado com os filtros atuais.</p></div>`;
+        grid.innerHTML = `<div class="compendium-card"><p class="muted">Nenhuma criatura encontrada com os filtros atuais.</p></div>`;
         return;
       }
 
       grid.innerHTML = filtered.map((b) => {
         const tierPillClass = b.tier === "Capanga" ? "" : (b.tier === "Elite" ? "gold" : (b.tier === "Chefe" ? "crimson" : "purple"));
         const isCustom = b.category === "Customizado";
-        const pdVal = safeNum(b.pd, Math.max(1, 2 + (safeNum(b.attrs?.pre, 0) * 2)));
-        const attrsLine = formatBestiaryAttrsLine(b.attrs);
-        const abilitiesHtml = Array.isArray(b.abilities) && b.abilities.length
-          ? `<div class="mt-2" style="background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; padding:8px 10px;">
-              <div style="font-size:0.74rem; font-weight:700; color:var(--gold); text-transform:uppercase; margin-bottom:4px;">Habilidades & Técnicas</div>
-              ${b.abilities.map((ab) => `
-                <div style="font-size:0.79rem; margin-bottom:4px; line-height:1.4;">
-                  <strong style="color:var(--sea);">${escapeHtml(ab.name)}</strong>: <span class="muted">${escapeHtml(ab.info)}</span>
-                </div>
-              `).join("")}
-            </div>`
-          : "";
-
         return `
           <div class="compendium-card">
             <div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
-                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
-                  <div class="bestiary-token-thumb">
-                    <img src="${escapeHtml(getBestiaryTokenAvatar(b))}" alt="${escapeHtml(b.name)}" />
-                  </div>
-                  <div style="min-width:0;">
-                    <h3>${escapeHtml(b.name)}</h3>
-                    <p class="muted" style="font-size:0.76rem;">
-                      ${b.saga ? `<strong>${escapeHtml(b.saga)}</strong>` : ""}${b.arc ? ` (${escapeHtml(b.arc)})` : ""} • ${escapeHtml(b.category)}
-                      ${safeNum(b.bounty) > 0 ? ` • <span style="color:var(--gold); font-weight:600;">฿ ${fmtNum(b.bounty)}</span>` : ""}
-                    </p>
-                  </div>
-                </div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                <h3>${escapeHtml(b.name)}</h3>
                 <span class="pill ${tierPillClass}">${escapeHtml(b.tier)}</span>
               </div>
+              <p class="muted" style="font-size:0.78rem;">${escapeHtml(b.category)} • Haki: <strong>${escapeHtml(b.haki || "Nenhum")}</strong></p>
 
               <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
                 <span class="pill crimson">PV ${safeNum(b.hp)}</span>
-                <span class="pill purple">PD ${pdVal}</span>
                 <span class="pill">CA ${safeNum(b.ca)}</span>
                 <span class="pill gold">Atk 1d20${fmtMod(b.atkBonus)}</span>
                 <span class="pill">Dano ${escapeHtml(b.dmgExpr)}</span>
               </div>
 
-              ${attrsLine ? `<div class="mono muted mt-2" style="font-size:0.74rem; background:rgba(8,20,35,0.65); padding:5px 8px; border-radius:6px; border:1px solid var(--border-subtle);">${escapeHtml(attrsLine)}</div>` : ""}
-
-              <p class="muted mt-2" style="font-size:0.78rem;">
-                Akuma no Mi: <strong>${escapeHtml(b.devilFruit || "Nenhuma")}</strong> • Haki: <strong>${escapeHtml(b.haki || "Nenhum")}</strong>
-              </p>
-
-              <p class="muted mt-2" style="font-size:0.81rem;"><strong>Passiva / Traço:</strong> ${escapeHtml(b.trait || "")}</p>
-
-              ${abilitiesHtml}
+              <p class="muted mt-2" style="font-size:0.82rem;">${escapeHtml(b.trait || "")}</p>
             </div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
               <button class="btn sm" onclick="spawnBestiaryCreature('${escapeHtml(b.id)}', 1)">+ Invocar (1)</button>
               <button class="btn sm secondary" onclick="spawnBestiaryCreature('${escapeHtml(b.id)}', 3)">+3 Horda</button>
-              <button class="btn sm secondary" onclick="spawnBestiaryTokenOnMap('${escapeHtml(b.id)}')" title="Cria um token com a imagem deste personagem no Mapa">+ Token no Mapa</button>
               <button class="btn sm secondary" onclick="loadBestiaryToCombatForm('${escapeHtml(b.id)}')">Editar</button>
-              <button class="btn sm secondary" onclick="copyBestiaryCardText('${escapeHtml(b.id)}')">Copiar Ficha</button>
               ${isCustom ? `<button class="btn sm danger" onclick="deleteCustomBestiaryEntry('${escapeHtml(b.id)}')">Excluir</button>` : ""}
             </div>
           </div>
@@ -5472,30 +4981,9 @@
 
     window.resetBestiaryFilters = () => {
       document.getElementById("bestiarySearchInput").value = "";
-      if (document.getElementById("bestiarySagaFilter")) {
-        document.getElementById("bestiarySagaFilter").value = "all";
-      }
       document.getElementById("bestiaryCategoryFilter").value = "all";
       document.getElementById("bestiaryTierFilter").value = "all";
       renderBestiary();
-    };
-
-    window.copyBestiaryCardText = (bestiaryId) => {
-      const b = getAllBestiaryEntries().find((x) => x.id === bestiaryId);
-      if (!b) return;
-      const pdVal = safeNum(b.pd, 4);
-      const attrsStr = formatBestiaryAttrsLine(b.attrs) || "Padrão";
-      const abStr = (b.abilities || []).map((a) => `- ${a.name}: ${a.info}`).join("\n");
-      const txt = [
-        `=== ${b.name.toUpperCase()} (${b.saga || "Geral"} • ${b.tier}) ===`,
-        `PV: ${b.hp} | PD: ${pdVal} | CA: ${b.ca} | Ataque: 1d20${fmtMod(b.atkBonus)} | Dano: ${b.dmgExpr}`,
-        `Status: ${attrsStr}`,
-        `Akuma no Mi: ${b.devilFruit || "Nenhuma"} | Haki: ${b.haki || "Nenhum"}`,
-        `Passiva: ${b.trait || "-"}`,
-        abStr ? `Habilidades:\n${abStr}` : ""
-      ].filter(Boolean).join("\n");
-      navigator.clipboard?.writeText(txt);
-      showToast(`Ficha de "${b.name}" copiada!`);
     };
 
     window.spawnBestiaryCreature = (bestiaryId, count = 1) => {
@@ -5505,7 +4993,6 @@
 
       const qty = Math.max(1, Math.min(10, Number(count) || 1));
       const existingCount = combatants.filter((c) => c.bestiaryId === entry.id || c.name.startsWith(entry.name)).length;
-      const entryPd = safeNum(entry.pd, Math.max(1, 2 + (safeNum(entry.attrs?.pre, 0) * 2)));
 
       for (let i = 0; i < qty; i++) {
         const indexNum = existingCount + i + 1;
@@ -5520,22 +5007,18 @@
           side: entry.side || "enemy",
           hp: safeNum(entry.hp, 50),
           maxHp: safeNum(entry.hp, 50),
-          pd: entryPd,
-          maxPd: entryPd,
           ca: safeNum(entry.ca, 12),
           initMod: safeNum(entry.initMod, 0),
           initRoll,
           atkBonus: safeNum(entry.atkBonus, 2),
-          dmgExpr: entry.dmgExpr || "1d8+2",
-          trait: entry.trait || "",
-          abilities: Array.isArray(entry.abilities) ? entry.abilities : []
+          dmgExpr: entry.dmgExpr || "1d8+2"
         });
       }
 
       combatants.sort((a, b) => b.initRoll - a.initRoll);
       saveCombatLocal();
       renderCombatTracker();
-      pushCombatLog(`Bestiário: <strong>${qty}x ${escapeHtml(entry.name)}</strong> invocado(s) na cena (PV ${entry.hp} • PD ${entryPd})!`);
+      pushCombatLog(`Bestiário: <strong>${qty}x ${escapeHtml(entry.name)}</strong> invocado(s) na cena!`);
       showToast(`${qty}x ${entry.name} adicionado(s) ao combate!`);
     };
 
@@ -5572,25 +5055,16 @@
       customBestiary.unshift({
         id: "bst_custom_" + Math.random().toString(36).slice(2, 9),
         name,
-        saga: "Customizado",
-        arc: "Mesa Atual",
         category: "Customizado",
         tier: hp >= 160 ? "Colosso" : (hp >= 100 ? "Chefe" : (hp >= 60 ? "Elite" : "Capanga")),
         side,
-        bounty: 0,
-        attrs: { for: Math.max(0, atkBonus - 2), vig: Math.max(0, Math.round((hp - 50) / 10)), agi: initMod, int: 0, sab: 0, pre: 1 },
         hp,
-        pd: 4,
         ca,
         initMod,
         atkBonus,
         dmgExpr,
-        devilFruit: "Nenhuma",
         haki: "Customizado",
-        trait: "Criatura personalizada salva pelo Mestre da campanha.",
-        abilities: [
-          { name: "Ataque Principal", cost: "Livre", info: `1d20${fmtMod(atkBonus)} • Dano ${dmgExpr}` }
-        ]
+        trait: "Criatura personalizada salva pelo Mestre da campanha."
       });
 
       saveCustomBestiary();
@@ -5761,22 +5235,6 @@
                 <div class="progress-bar"><div class="progress-fill" style="width:${hpPct}%"></div></div>
               </div>
 
-              ${typeof c.pd === "number" ? `
-              <div>
-                <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
-                  <span>PD (Determinação): <strong>${c.pd} / ${c.maxPd || c.pd}</strong></span>
-                  <div style="display:flex; gap:4px;">
-                    <button class="btn sm secondary" onclick="adjustCombatantPd('${escapeHtml(c.id)}', -1)">-1 PD</button>
-                    <button class="btn sm secondary" onclick="adjustCombatantPd('${escapeHtml(c.id)}', 1)">+1 PD</button>
-                  </div>
-                </div>
-              </div>` : ""}
-
-              ${Array.isArray(c.abilities) && c.abilities.length ? `
-              <div style="font-size:0.76rem; background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; padding:6px 8px;">
-                ${c.abilities.map((ab) => `<div><strong style="color:var(--gold);">${escapeHtml(ab.name)}</strong>: <span class="muted">${escapeHtml(ab.info)}</span></div>`).join("")}
-              </div>` : ""}
-
               <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
                 <select id="target_sel_${escapeHtml(c.id)}" style="flex:1; min-width:160px; padding:6px 8px; font-size:0.8rem;">
                   ${targetOptions}
@@ -5906,16 +5364,6 @@
       const c = combatants.find((x) => x.id === id);
       if (!c) return;
       c.hp = Math.max(0, Math.min(c.maxHp, c.hp + delta));
-      saveCombatLocal();
-      renderCombatTracker();
-    };
-
-    window.adjustCombatantPd = (id, delta) => {
-      if (!ensureGmCombatAccess()) return;
-      const c = combatants.find((x) => x.id === id);
-      if (!c || typeof c.pd !== "number") return;
-      const maxPd = c.maxPd || c.pd;
-      c.pd = Math.max(0, Math.min(maxPd, c.pd + delta));
       saveCombatLocal();
       renderCombatTracker();
     };
@@ -6304,19 +5752,16 @@
       showToast("Tentativa de busca pela sorte liberada novamente!");
     };
 
-    window.addEventListener("beforeunload", (event) => {
-      if (currentUser && ultimaFichaConfirmada && !sameSheet(charData, ultimaFichaConfirmada)) {
-        event.preventDefault(); event.returnValue = "";
-      }
-    });
-
     // Inicialização
     initSelectors();
     loadCustomBestiary();
     loadCombatLocal();
     loadEconomyLocal();
 
-    // O cache antigo não identifica o dono. Mantido no navegador apenas para recuperação manual.
+    const localCharRaw = localStorage.getItem("op_rpg_char_local");
+    if (localCharRaw) {
+      try { charData = { ...DEFAULT_CHAR(), ...JSON.parse(localCharRaw) }; } catch {}
+    }
     const localShipRaw = localStorage.getItem("op_rpg_ship_local");
     if (localShipRaw) {
       try { shipData = { ...DEFAULT_SHIP(), ...JSON.parse(localShipRaw) }; } catch {}
@@ -6329,16 +5774,6 @@
     renderEconomyUI();
 
     observarUsuario(async (user) => {
-      sessaoVersao++; mesaVersao++;
-      clearTimeout(timerAutosavePlayer); clearTimeout(timerAutosaveMestre);
-      pararTudoTempoReal();
-      limparCampanhaAtiva();
-      currentUser = user;
-      editingTarget = null; ultimaFichaConfirmada = null;
-      window._gmRosterCache = [];
-      document.getElementById("gmEditingBanner").style.display = "none";
-      aplicarFicha(fichaEmBranco(), false);
-      statusFicha("Selecione uma campanha para sincronizar.");
       const telaLogin = document.getElementById("tela-login");
       const appAutenticado = document.getElementById("app-autenticado");
 
@@ -6359,7 +5794,6 @@
       if (currentUser?.uid !== user.uid) return;
       await restaurarSessaoDaCampanha(user, listas);
       if (currentUser?.uid !== user.uid) return;
-      if (!getCampanhaAtivaId()) switchTab("campaigns");
 
       if (unsubCampanhas) unsubCampanhas();
       let primeiroSnapshot = true;
@@ -6375,737 +5809,6 @@
         (err) => console.error("Campanhas ao vivo:", err)
       );
     });
-
-    // =========================================================================
-    // MAPA INTERATIVO DA CAMPANHA (TOKENS PLAYER / MESTRE + SINCRONIZAÇÃO)
-    // =========================================================================
-    function buildNpcPortraitSvg({ bg1, bg2, skin, hair, hairStyle, accessory, eyes, scar, label }) {
-      const hairs = {
-        spiky: `<path d="M24 44 L22 22 L34 30 L44 16 L50 28 L60 15 L66 30 L78 21 L76 44 Z" fill="${hair}"/>`,
-        long: `<path d="M24 42 Q22 16 50 16 Q78 16 76 42 L80 78 L68 74 L68 44 L32 44 L32 74 L20 78 Z" fill="${hair}"/>`,
-        slick: `<path d="M26 42 Q26 18 50 18 Q74 18 74 42 Q66 30 50 30 Q34 30 26 42 Z" fill="${hair}"/>`,
-        afro: `<circle cx="50" cy="36" r="28" fill="${hair}"/>`,
-        mohawk: `<path d="M43 12 L57 12 L55 34 L45 34 Z" fill="${hair}"/><path d="M27 42 Q28 24 50 24 Q72 24 73 42 Z" fill="${hair}"/>`,
-        hat_clown: `<path d="M20 34 Q50 14 80 34 L72 40 Q50 28 28 40 Z" fill="#1d4ed8"/><circle cx="24" cy="35" r="7" fill="#ef4444"/><circle cx="76" cy="35" r="7" fill="#ef4444"/><path d="M26 42 L24 68 L34 64 L34 44 Z" fill="${hair}"/><path d="M74 42 L76 68 L66 64 L66 44 Z" fill="${hair}"/>`,
-        hat_marine: `<path d="M26 32 Q50 16 74 32 L78 38 L22 38 Z" fill="#f8fafc"/><rect x="24" y="34" width="52" height="5" rx="2" fill="#1e3a8a"/><text x="50" y="30" font-size="8" font-weight="800" fill="#1e3a8a" text-anchor="middle" font-family="sans-serif">MARINE</text>`,
-        hat_mihawk: `<ellipse cx="50" cy="33" rx="38" ry="8" fill="#18181b"/><path d="M32 33 Q36 14 50 14 Q64 14 68 33 Z" fill="#18181b"/><path d="M62 20 Q78 8 84 16 Q74 22 64 25 Z" fill="#f8fafc"/>`,
-        hat_jango: `<path d="M30 34 Q50 14 70 34 Z" fill="#a855f7"/><rect x="24" y="33" width="52" height="4" rx="2" fill="#581c87"/>`,
-        bandana: `<path d="M27 38 Q50 20 73 38 L73 44 Q50 34 27 44 Z" fill="#b91c1c"/>`,
-        bald: `<path d="M28 42 Q29 20 50 20 Q71 20 72 42 Z" fill="${skin}"/>`
-      };
-
-      const accessories = {
-        clown_nose: `<circle cx="50" cy="54" r="6.5" fill="#dc2626"/><circle cx="48" cy="52" r="2" fill="#fca5a5"/>`,
-        glasses_kuro: `<rect x="33" y="45" width="13" height="8" rx="2" fill="rgba(255,255,255,0.25)" stroke="#111827" stroke-width="2"/><rect x="54" y="45" width="13" height="8" rx="2" fill="rgba(255,255,255,0.25)" stroke="#111827" stroke-width="2"/><line x1="46" y1="49" x2="54" y2="49" stroke="#111827" stroke-width="2"/>`,
-        heart_glasses: `<path d="M34 46 C34 43,39 43,40 46 C41 43,46 43,46 46 C46 50,40 54,40 54 C40 54,34 50,34 46 Z" fill="#ec4899"/><path d="M54 46 C54 43,59 43,60 46 C61 43,66 43,66 46 C66 50,60 54,60 54 C60 54,54 50,54 46 Z" fill="#ec4899"/>`,
-        tashigi_glasses: `<rect x="34" y="46" width="12" height="7" rx="2" fill="none" stroke="#dc2626" stroke-width="2"/><rect x="54" y="46" width="12" height="7" rx="2" fill="none" stroke="#dc2626" stroke-width="2"/><line x1="46" y1="49" x2="54" y2="49" stroke="#dc2626" stroke-width="2"/>`,
-        cigars: `<rect x="57" y="61" width="16" height="3.2" rx="1" transform="rotate(14 57 61)" fill="#92400e"/><circle cx="73" cy="65" r="2" fill="#f97316"/><path d="M74 60 Q78 52 73 45" stroke="rgba(255,255,255,0.75)" stroke-width="2" fill="none"/>`,
-        saw_nose: `<polygon points="50,36 45,56 55,56" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/><line x1="46" y1="44" x2="54" y2="44" stroke="#334155" stroke-width="1.2"/><line x1="45" y1="50" x2="55" y2="50" stroke="#334155" stroke-width="1.2"/>`,
-        octopus_snout: `<ellipse cx="50" cy="58" rx="8" ry="6" fill="${skin}" stroke="#7c2d12" stroke-width="1.5"/><circle cx="50" cy="58" r="3.5" fill="#451a03"/>`,
-        big_lips: `<ellipse cx="50" cy="61" rx="11" ry="5.5" fill="#fb7185" stroke="#881337" stroke-width="1.5"/><line x1="39" y1="61" x2="61" y2="61" stroke="#881337" stroke-width="1.3"/>`,
-        gold_armor: `<path d="M20 84 Q50 70 80 84 L84 100 L16 100 Z" fill="#eab308" stroke="#854d0e" stroke-width="2"/>`,
-        hawk_eyes: `<circle cx="40" cy="49" r="4.2" fill="#facc15"/><circle cx="40" cy="49" r="1.8" fill="#09090b"/><circle cx="60" cy="49" r="4.2" fill="#facc15"/><circle cx="60" cy="49" r="1.8" fill="#09090b"/><path d="M46 66 L50 70 L54 66" stroke="#18181b" stroke-width="2" fill="none"/>`,
-        gas_mask: `<rect x="36" y="55" width="28" height="14" rx="5" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/><circle cx="43" cy="62" r="3" fill="#0f172a"/><circle cx="57" cy="62" r="3" fill="#0f172a"/>`,
-        none: ``
-      };
-
-      const eyeSvg = accessory === "hawk_eyes" ? "" : `
-        <circle cx="40" cy="49" r="3" fill="${eyes || "#0f172a"}"/>
-        <circle cx="60" cy="49" r="3" fill="${eyes || "#0f172a"}"/>
-        <path d="M34 44 L45 46" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M66 44 L55 46" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-      `;
-
-      const scarSvg = scar ? `<path d="M56 38 L66 56" stroke="#991b1b" stroke-width="2.2" stroke-linecap="round"/>` : "";
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${bg1}"/>
-            <stop offset="100%" stop-color="${bg2}"/>
-          </linearGradient>
-        </defs>
-        <rect width="100" height="100" fill="url(#g)"/>
-        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(245,194,66,0.45)" stroke-width="2"/>
-        <path d="M22 98 Q26 74 50 74 Q74 74 78 98 Z" fill="#1e293b"/>
-        <rect x="42" y="64" width="16" height="14" rx="5" fill="${skin}"/>
-        <ellipse cx="50" cy="50" rx="22" ry="25" fill="${skin}"/>
-        ${hairs[hairStyle] || hairs.spiky}
-        ${eyeSvg}
-        ${scarSvg}
-        <path d="M42 63 Q50 67 58 63" stroke="#451a03" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        ${accessories[accessory] || ""}
-        ${label ? `<rect x="12" y="82" width="76" height="14" rx="7" fill="rgba(7,17,30,0.85)"/><text x="50" y="92" font-size="8.5" font-weight="800" fill="#f5c242" text-anchor="middle" font-family="sans-serif">${label}</text>` : ""}
-      </svg>`;
-
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-    }
-
-    const NAMED_NPC_PORTRAITS = {
-      eb_alvida_pre: buildNpcPortraitSvg({ bg1: "#7f1d1d", bg2: "#1f2937", skin: "#f5cba7", hair: "#111827", hairStyle: "long", accessory: "none", label: "ALVIDA" }),
-      eb_morgan: buildNpcPortraitSvg({ bg1: "#1e3a8a", bg2: "#0f172a", skin: "#e5b887", hair: "#f8fafc", hairStyle: "hat_marine", accessory: "none", scar: true, label: "MORGAN" }),
-      eb_cabaji: buildNpcPortraitSvg({ bg1: "#312e81", bg2: "#0f172a", skin: "#f3d2b3", hair: "#1e293b", hairStyle: "long", accessory: "none", label: "CABAJI" }),
-      eb_mohji_richie: buildNpcPortraitSvg({ bg1: "#78350f", bg2: "#1c1917", skin: "#f3d2b3", hair: "#f8fafc", hairStyle: "afro", accessory: "none", label: "MOHJI" }),
-      eb_buggy: buildNpcPortraitSvg({ bg1: "#991b1b", bg2: "#1e3a8a", skin: "#fef2f2", hair: "#38bdf8", hairStyle: "hat_clown", accessory: "clown_nose", label: "BUGGY" }),
-      eb_kuro: buildNpcPortraitSvg({ bg1: "#18181b", bg2: "#3f3f46", skin: "#f3d2b3", hair: "#09090b", hairStyle: "slick", accessory: "glasses_kuro", label: "KURO" }),
-      eb_jango: buildNpcPortraitSvg({ bg1: "#581c87", bg2: "#1e1b4b", skin: "#e5b887", hair: "#1f2937", hairStyle: "hat_jango", accessory: "heart_glasses", label: "JANGO" }),
-      eb_gin: buildNpcPortraitSvg({ bg1: "#374151", bg2: "#111827", skin: "#e2b48a", hair: "#111827", hairStyle: "bandana", accessory: "none", label: "GIN" }),
-      eb_don_krieg: buildNpcPortraitSvg({ bg1: "#a16207", bg2: "#1c1917", skin: "#d9a066", hair: "#475569", hairStyle: "slick", accessory: "gold_armor", label: "DON KRIEG" }),
-      eb_hatchan: buildNpcPortraitSvg({ bg1: "#9a3412", bg2: "#1e293b", skin: "#fdba74", hair: "#f8fafc", hairStyle: "spiky", accessory: "octopus_snout", label: "HATCHAN" }),
-      eb_kuroobi: buildNpcPortraitSvg({ bg1: "#1e40af", bg2: "#0f172a", skin: "#93c5fd", hair: "#0f172a", hairStyle: "slick", accessory: "none", label: "KUROOBI" }),
-      eb_chew: buildNpcPortraitSvg({ bg1: "#0369a1", bg2: "#0f172a", skin: "#7dd3fc", hair: "#0284c7", hairStyle: "spiky", accessory: "big_lips", label: "CHEW" }),
-      eb_arlong: buildNpcPortraitSvg({ bg1: "#0c4a6e", bg2: "#7f1d1d", skin: "#60a5fa", hair: "#09090b", hairStyle: "spiky", accessory: "saw_nose", label: "ARLONG" }),
-      eb_smoker: buildNpcPortraitSvg({ bg1: "#334155", bg2: "#0f172a", skin: "#e5b887", hair: "#f8fafc", hairStyle: "spiky", accessory: "cigars", scar: true, label: "SMOKER" }),
-      eb_tashigi: buildNpcPortraitSvg({ bg1: "#1d4ed8", bg2: "#0f172a", skin: "#fde2e4", hair: "#1e1b4b", hairStyle: "long", accessory: "tashigi_glasses", label: "TASHIGI" }),
-      eb_mihawk: buildNpcPortraitSvg({ bg1: "#3f0d12", bg2: "#09090b", skin: "#f3d2b3", hair: "#09090b", hairStyle: "hat_mihawk", accessory: "hawk_eyes", label: "MIHAWK" }),
-      bst_marine_captain: buildNpcPortraitSvg({ bg1: "#1e3a8a", bg2: "#0f172a", skin: "#e5b887", hair: "#1e293b", hairStyle: "hat_marine", accessory: "none", label: "CAP. MARINHA" }),
-      bst_vice_admiral: buildNpcPortraitSvg({ bg1: "#1d4ed8", bg2: "#111827", skin: "#d9a066", hair: "#cbd5e1", hairStyle: "slick", accessory: "cigars", scar: true, label: "VICE-ALM." }),
-      bst_supernova_rival: buildNpcPortraitSvg({ bg1: "#991b1b", bg2: "#18181b", skin: "#f3d2b3", hair: "#dc2626", hairStyle: "spiky", accessory: "none", scar: true, label: "SUPERNOVA" }),
-      bst_cp9_agent: buildNpcPortraitSvg({ bg1: "#18181b", bg2: "#27272a", skin: "#f3d2b3", hair: "#09090b", hairStyle: "slick", accessory: "gas_mask", label: "CP9" }),
-      bst_pacifista: buildNpcPortraitSvg({ bg1: "#7f1d1d", bg2: "#1f2937", skin: "#e5b887", hair: "#09090b", hairStyle: "long", accessory: "none", label: "PACIFISTA" }),
-      bst_seraphim: buildNpcPortraitSvg({ bg1: "#4c1d95", bg2: "#0f172a", skin: "#b45309", hair: "#f8fafc", hairStyle: "spiky", accessory: "hawk_eyes", label: "SERAPHIM" })
-    };
-
-    function getBestiaryTokenAvatar(entry) {
-      if (!entry) return "";
-      const custom = sanitizeAvatarSrc(entry.avatar || "");
-      if (custom) return custom;
-      if (entry.id && NAMED_NPC_PORTRAITS[entry.id]) return NAMED_NPC_PORTRAITS[entry.id];
-      const shortLbl = String(entry.name || "NPC").split("(")[0].trim().slice(0, 11).toUpperCase();
-      const isEnemy = (entry.side || "enemy") === "enemy";
-      return buildNpcPortraitSvg({
-        bg1: isEnemy ? "#7f1d1d" : "#0369a1",
-        bg2: "#0f172a",
-        skin: "#e5b887",
-        hair: "#1e293b",
-        hairStyle: "spiky",
-        accessory: "none",
-        label: shortLbl
-      });
-    }
-
-    function populateNamedNpcMapSelector() {
-      const sel = document.getElementById("mapNamedNpcSelect");
-      if (!sel) return;
-      const all = getAllBestiaryEntries();
-      sel.innerHTML = all.map((b) => {
-        const sagaTag = b.saga ? `[${b.saga}] ` : "";
-        return `<option value="${escapeHtml(b.id)}">${escapeHtml(sagaTag + b.name)}</option>`;
-      }).join("");
-    }
-
-    let pendingCustomNpcAvatar = "";
-
-    window.handleMapNpcAvatarFile = async (event) => {
-      const file = event.target?.files?.[0];
-      event.target.value = "";
-      if (!file) return;
-      if (!file.type.startsWith("image/")) {
-        showToast("Selecione um arquivo de imagem válido.");
-        return;
-      }
-      try {
-        pendingCustomNpcAvatar = await compressImageFileToDataUrl(file, 260, 0.82);
-        const urlInp = document.getElementById("mapNpcAvatarUrlInput");
-        if (urlInp) urlInp.value = "";
-        showToast("Foto do NPC carregada! Clique em + Token para colocar no mapa.");
-      } catch (err) {
-        showToast(err.message || "Erro ao processar foto do NPC.");
-      }
-    };
-
-    window.spawnBestiaryTokenOnMap = (bestiaryId, coords = null) => {
-      if (!isCurrentUserGm()) {
-        showToast("Apenas o Mestre pode invocar tokens de NPCs no mapa.");
-        return;
-      }
-      const entry = getAllBestiaryEntries().find((x) => x.id === bestiaryId);
-      if (!entry) return;
-
-      const sameCount = mapState.tokens.filter((t) => t.bestiaryId === entry.id).length;
-      const shortName = entry.name.split("(")[0].trim();
-      const displayName = sameCount > 0 ? `${shortName} #${sameCount + 1}` : shortName;
-      const avatar = getBestiaryTokenAvatar(entry);
-
-      const x = coords?.x ?? Math.min(88, 56 + ((sameCount * 7) % 28));
-      const y = coords?.y ?? Math.min(84, 30 + ((sameCount * 11) % 45));
-
-      mapState.tokens.push({
-        id: "npc_" + entry.id + "_" + Math.random().toString(36).slice(2, 6),
-        bestiaryId: entry.id,
-        uid: null,
-        name: displayName,
-        avatar,
-        side: entry.side || "enemy",
-        x,
-        y
-      });
-
-      renderMapStage();
-      saveMapStateToCloud(true);
-      switchTab("map");
-      showToast(`Token "${displayName}" posicionado no mapa!`);
-    };
-
-    window.addNamedNpcToMapFromSelect = () => {
-      const sel = document.getElementById("mapNamedNpcSelect");
-      if (!sel?.value) return;
-      window.spawnBestiaryTokenOnMap(sel.value);
-    };
-
-    window.spawnAllEastBlueNamedTokens = () => {
-      if (!isCurrentUserGm()) {
-        showToast("Apenas o Mestre pode invocar tokens de NPCs no mapa.");
-        return;
-      }
-      const keyIds = ["eb_alvida_pre", "eb_morgan", "eb_buggy", "eb_kuro", "eb_don_krieg", "eb_arlong", "eb_smoker", "eb_mihawk"];
-      let added = 0;
-      keyIds.forEach((id, i) => {
-        if (mapState.tokens.some((t) => t.bestiaryId === id)) return;
-        const entry = EAST_BLUE_BESTIARY.find((x) => x.id === id);
-        if (!entry) return;
-        const shortName = entry.name.split("(")[0].trim();
-        mapState.tokens.push({
-          id: "npc_" + entry.id + "_" + Math.random().toString(36).slice(2, 6),
-          bestiaryId: entry.id,
-          uid: null,
-          name: shortName,
-          avatar: getBestiaryTokenAvatar(entry),
-          side: entry.side || "enemy",
-          x: 56 + (i % 4) * 10,
-          y: 26 + Math.floor(i / 4) * 32
-        });
-        added++;
-      });
-      renderMapStage();
-      saveMapStateToCloud(true);
-      showToast(added > 0 ? `${added} NPCs nomeados do East Blue adicionados ao mapa!` : "Os NPCs principais do East Blue já estão no mapa.");
-    };
-
-    function syncPlayerAvatarToMapToken() {
-      if (!currentUser?.uid) return;
-      if (editingTarget) return;
-      const token = mapState.tokens.find((t) => t.uid === currentUser.uid);
-      if (!token) return;
-      const nextAvatar = sanitizeAvatarSrc(charData?.avatar || "");
-      const nextName = charData?.name || "Pirata";
-      if (token.avatar !== nextAvatar || token.name !== nextName) {
-        token.avatar = nextAvatar;
-        token.name = nextName;
-        renderMapStage();
-        scheduleRealtimeMapSync();
-      }
-    }
-
-    function refreshRosterAvatarsOnMap(rosterItems) {
-      if (!Array.isArray(rosterItems) || !rosterItems.length) return;
-      let changed = false;
-      rosterItems.forEach((p) => {
-        const uid = p.playerId || p.ownerUid || p.id;
-        if (!uid) return;
-        const token = mapState.tokens.find((t) => t.uid === uid);
-        if (!token) return;
-        const av = sanitizeAvatarSrc(p.avatar || "");
-        const nm = p.name || "Pirata";
-        if (token.avatar !== av || token.name !== nm) {
-          token.avatar = av;
-          token.name = nm;
-          changed = true;
-        }
-      });
-      if (changed) renderMapStage();
-    }
-
-    const MAP_PRESETS = {
-      grandline: {
-        name: "Grand Line — Rota dos Mares",
-        url: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=80"
-      },
-      eastblue: {
-        name: "East Blue — Arquipélagos",
-        url: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1400&q=80"
-      },
-      newworld: {
-        name: "Novo Mundo — Territórios Extremos",
-        url: "https://images.unsplash.com/photo-1468476396571-4d6f2a427997?auto=format&fit=crop&w=1400&q=80"
-      }
-    };
-
-    let mapState = {
-      preset: "grandline",
-      name: MAP_PRESETS.grandline.name,
-      url: MAP_PRESETS.grandline.url,
-      gridEnabled: false,
-      tokens: [],
-      updatedAt: 0,
-      updatedBy: ""
-    };
-
-    let unsubMap = null;
-    let draggingTokenId = null;
-    let mapSyncThrottleTimer = null;
-    let mapDragRafId = null;
-    let pendingDragCoords = null;
-    let lastRenderedMapUrl = "";
-
-    function isCurrentUserGm() {
-      return Boolean(isGmUnlocked || localStorage.getItem("papelAtivo") === "mestre");
-    }
-
-    function canMoveToken(token) {
-      if (!token) return false;
-      if (isCurrentUserGm()) return true;
-      return Boolean(currentUser?.uid && token.uid && token.uid === currentUser.uid);
-    }
-
-    function mapDocRef() {
-      const campId = getCampanhaAtivaId();
-      if (!db || !campId) return null;
-      return doc(db, "campanhas", campId, "meta", "map");
-    }
-
-    function getBestKnownPlayerAvatar(uid) {
-      if (uid === currentUser?.uid && !editingTarget) {
-        const own = sanitizeAvatarSrc(charData?.avatar || "");
-        if (own) return own;
-      }
-      const fromRoster = (window._gmRosterCache || []).find((p) => (p.playerId || p.ownerUid || p.id) === uid);
-      if (fromRoster) {
-        const rAv = sanitizeAvatarSrc(fromRoster.avatar || "");
-        if (rAv) return rAv;
-      }
-      return "";
-    }
-
-    function ensurePlayerTokenInMap() {
-      if (!currentUser?.uid) return;
-      if (Array.isArray(mapState.suppressedUids) && mapState.suppressedUids.includes(currentUser.uid)) {
-        return;
-      }
-      const existing = mapState.tokens.find((t) => t.uid === currentUser.uid);
-      const avatar = getBestKnownPlayerAvatar(currentUser.uid) || sanitizeAvatarSrc(charData?.avatar || "");
-      const name = (!editingTarget ? charData?.name : "") || existing?.name || "Pirata";
-      if (existing) {
-        existing.name = name;
-        if (avatar) existing.avatar = avatar;
-        existing.side = "ally";
-      } else {
-        mapState.tokens.push({
-          id: "tok_" + currentUser.uid,
-          uid: currentUser.uid,
-          name,
-          avatar,
-          side: "ally",
-          x: 35,
-          y: 55
-        });
-      }
-    }
-
-    window.syncMapTokensFromRoster = async () => {
-      mapState.suppressedUids = [];
-      let roster = window._gmRosterCache || [];
-      const campId = getCampanhaAtivaId();
-      if (db && campId) {
-        try {
-          const snap = await getDocs(collection(db, "campanhas", campId, "fichas"));
-          const fresh = [];
-          snap.forEach((d) => fresh.push({ ...d.data(), playerId: d.id }));
-          if (fresh.length) {
-            roster = fresh;
-            window._gmRosterCache = fresh;
-          }
-        } catch (err) {
-          console.error("Erro ao ler fichas para sincronizar mapa:", err);
-        }
-      }
-      roster.forEach((p, idx) => {
-        const uid = p.playerId || p.ownerUid || p.id;
-        if (!uid) return;
-        const found = mapState.tokens.find((t) => t.uid === uid);
-        const avatar = sanitizeAvatarSrc(p.avatar || "");
-        const name = p.name || "Pirata";
-        if (found) {
-          found.name = name;
-          found.avatar = avatar;
-          found.side = "ally";
-        } else {
-          mapState.tokens.push({
-            id: "tok_" + uid,
-            uid,
-            name,
-            avatar,
-            side: "ally",
-            x: Math.min(88, 20 + idx * 12),
-            y: Math.min(85, 35 + (idx % 3) * 16)
-          });
-        }
-      });
-      ensurePlayerTokenInMap();
-      renderMapStage();
-      saveMapStateToCloud(true);
-      showToast("Tokens e fotos do bando sincronizados no mapa!");
-    };
-
-    window.addMapNpcToken = () => {
-      if (!isCurrentUserGm()) {
-        showToast("Apenas o Mestre pode adicionar tokens de NPC/inimigo.");
-        return;
-      }
-      const name = (document.getElementById("mapNpcNameInput")?.value || "").trim() || "Inimigo";
-      const side = document.getElementById("mapNpcSideSelect")?.value || "enemy";
-      const urlVal = sanitizeAvatarSrc(document.getElementById("mapNpcAvatarUrlInput")?.value || "");
-      const matchedBestiary = getAllBestiaryEntries().find(
-        (b) => b.name.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(b.name.split("(")[0].trim().toLowerCase())
-      );
-      const avatar = pendingCustomNpcAvatar || urlVal || (matchedBestiary ? getBestiaryTokenAvatar(matchedBestiary) : buildNpcPortraitSvg({
-        bg1: side === "enemy" ? "#7f1d1d" : "#0369a1",
-        bg2: "#0f172a",
-        skin: "#e5b887",
-        hair: "#1e293b",
-        hairStyle: "spiky",
-        accessory: "none",
-        label: name.slice(0, 10).toUpperCase()
-      }));
-
-      mapState.tokens.push({
-        id: "npc_" + Math.random().toString(36).slice(2, 8),
-        uid: null,
-        name,
-        avatar,
-        side,
-        x: 65,
-        y: 45
-      });
-      pendingCustomNpcAvatar = "";
-      const inputEl = document.getElementById("mapNpcNameInput");
-      if (inputEl) inputEl.value = "";
-      const urlInput = document.getElementById("mapNpcAvatarUrlInput");
-      if (urlInput) urlInput.value = "";
-      renderMapStage();
-      saveMapStateToCloud(true);
-      showToast(`Token "${name}" adicionado ao mapa.`);
-    };
-
-    window.removeMapToken = (tokenId) => {
-      if (!isCurrentUserGm()) {
-        showToast("Apenas o Mestre pode apagar tokens.");
-        return;
-      }
-      const target = mapState.tokens.find((t) => t.id === tokenId);
-      if (!target) return;
-      if (target.uid) {
-        const sup = new Set(Array.isArray(mapState.suppressedUids) ? mapState.suppressedUids : []);
-        sup.add(target.uid);
-        mapState.suppressedUids = Array.from(sup);
-      }
-      mapState.tokens = mapState.tokens.filter((t) => t.id !== tokenId);
-      renderMapStage();
-      saveMapStateToCloud(true);
-      showToast(`Token "${target.name}" apagado do mapa.`);
-    };
-
-    window.clearNpcMapTokens = () => {
-      if (!isCurrentUserGm()) {
-        showToast("Apenas o Mestre pode limpar tokens.");
-        return;
-      }
-      const antes = mapState.tokens.length;
-      mapState.tokens = mapState.tokens.filter((t) => Boolean(t.uid));
-      if (mapState.tokens.length === antes) {
-        showToast("Não há tokens de NPCs ou inimigos para apagar.");
-        return;
-      }
-      renderMapStage();
-      saveMapStateToCloud(true);
-      showToast("Tokens de NPCs e inimigos removidos!");
-    };
-
-    window.clearAllMapTokens = () => {
-      if (!isCurrentUserGm()) {
-        showToast("Apenas o Mestre pode apagar todos os tokens.");
-        return;
-      }
-      if (!mapState.tokens.length) {
-        showToast("O mapa já está sem tokens.");
-        return;
-      }
-      const sup = new Set(Array.isArray(mapState.suppressedUids) ? mapState.suppressedUids : []);
-      mapState.tokens.forEach((t) => {
-        if (t.uid) sup.add(t.uid);
-      });
-      mapState.suppressedUids = Array.from(sup);
-      mapState.tokens = [];
-      renderMapStage();
-      saveMapStateToCloud(true);
-      showToast("Todos os tokens foram apagados do mapa!");
-    };
-
-    window.applyMapPreset = (presetKey) => {
-      if (!isCurrentUserGm()) return;
-      mapState.preset = presetKey;
-      if (MAP_PRESETS[presetKey]) {
-        mapState.name = MAP_PRESETS[presetKey].name;
-        mapState.url = MAP_PRESETS[presetKey].url;
-        const urlInput = document.getElementById("mapCustomUrlInput");
-        if (urlInput) urlInput.value = mapState.url;
-      }
-      renderMapStage();
-      saveMapStateToCloud(true);
-    };
-
-    window.setCustomMapUrl = (url) => {
-      if (!isCurrentUserGm()) return;
-      const clean = sanitizeAvatarSrc(url);
-      if (!clean) return;
-      mapState.preset = "custom";
-      mapState.name = "Mapa Personalizado";
-      mapState.url = clean;
-      renderMapStage();
-      saveMapStateToCloud(true);
-    };
-
-    window.toggleMapGrid = () => {
-      mapState.gridEnabled = !mapState.gridEnabled;
-      renderMapStage();
-    };
-
-    function scheduleRealtimeMapSync() {
-      if (mapSyncThrottleTimer) return;
-      mapSyncThrottleTimer = setTimeout(() => {
-        mapSyncThrottleTimer = null;
-        saveMapStateToCloud(true);
-      }, 140);
-    }
-
-    window.saveMapStateToCloud = async (silencioso = false) => {
-      const ref = mapDocRef();
-      if (!ref) {
-        if (!silencioso) showToast("Entre em uma campanha para salvar o mapa.");
-        return;
-      }
-      mapState.updatedAt = Date.now();
-      mapState.updatedBy = currentUser?.uid || "";
-      try {
-        await setDoc(ref, mapState, { merge: true });
-        if (!silencioso) showToast("Mapa sincronizado na campanha!");
-      } catch (err) {
-        console.error("Erro ao salvar mapa:", err);
-        if (!silencioso) showToast("Erro ao salvar mapa: " + traduzirErroFirestore(err));
-      }
-    };
-
-    function updateTokenPositionSmoothly(tokenId, clientX, clientY) {
-      const stage = document.getElementById("mapStageWrap");
-      const token = mapState.tokens.find((t) => t.id === tokenId);
-      if (!stage || !token || !canMoveToken(token)) return;
-
-      const rect = stage.getBoundingClientRect();
-      const xPct = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(6, Math.min(94, ((clientY - rect.top) / rect.height) * 100));
-      token.x = Number(xPct.toFixed(2));
-      token.y = Number(yPct.toFixed(2));
-
-      const domEl = document.querySelector(`.map-token[data-token-id="${CSS.escape(tokenId)}"]`);
-      if (domEl) {
-        domEl.style.left = `${token.x}%`;
-        domEl.style.top = `${token.y}%`;
-      } else {
-        renderMapStage();
-      }
-    }
-
-    window.handleMapStageClick = (event) => {
-      if (draggingTokenId) return;
-      if (event.target.closest(".map-token") || event.target.closest(".map-token-delete-btn")) return;
-      const myToken = mapState.tokens.find((t) => canMoveToken(t) && (!isCurrentUserGm() ? t.uid === currentUser?.uid : false));
-      if (!myToken) return;
-      updateTokenPositionSmoothly(myToken.id, event.clientX, event.clientY);
-      renderMapLegend();
-      saveMapStateToCloud(true);
-    };
-
-    function renderMapLegend() {
-      const legendEl = document.getElementById("mapTokenLegend");
-      if (!legendEl) return;
-      const gm = isCurrentUserGm();
-      legendEl.innerHTML = mapState.tokens.map((t) => `
-        <span class="pill ${t.side === "enemy" ? "crimson" : (canMoveToken(t) ? "gold" : "")}">
-          ${escapeHtml(t.name)} (${Math.round(safeNum(t.x, 50))}%, ${Math.round(safeNum(t.y, 50))}%)
-          ${gm ? `<button type="button" title="Apagar token" style="background:none;border:none;color:inherit;cursor:pointer;margin-left:5px;font-weight:800;" onclick="removeMapToken('${escapeHtml(t.id)}')">✕</button>` : ""}
-        </span>
-      `).join("");
-    }
-
-    function renderMapStage() {
-      const gmBox = document.getElementById("mapGmControls");
-      const hintEl = document.getElementById("mapPermissionHint");
-      const titleEl = document.getElementById("mapTitleDisplay");
-      const imgEl = document.getElementById("mapStageImg");
-      const gridEl = document.getElementById("mapGridOverlay");
-      const layerEl = document.getElementById("mapTokensLayer");
-      if (!layerEl || !imgEl) return;
-
-      const gm = isCurrentUserGm();
-      if (gmBox) {
-        gmBox.style.display = gm ? "block" : "none";
-        populateNamedNpcMapSelector();
-      }
-      if (hintEl) {
-        hintEl.textContent = gm
-          ? "Modo Mestre: arraste qualquer token livremente, clique no ✕ para apagar um token ou use os botões para limpar."
-          : "Modo Player: arraste apenas o seu personagem (ou clique no mapa para movê-lo).";
-      }
-      if (titleEl) titleEl.textContent = mapState.name || "Mapa";
-
-      const nextUrl = sanitizeAvatarSrc(mapState.url) || MAP_PRESETS.grandline.url;
-      if (lastRenderedMapUrl !== nextUrl) {
-        imgEl.src = nextUrl;
-        lastRenderedMapUrl = nextUrl;
-      }
-
-      if (gridEl) gridEl.style.display = mapState.gridEnabled ? "block" : "none";
-
-      const existingNodes = new Map();
-      layerEl.querySelectorAll(".map-token").forEach((el) => {
-        existingNodes.set(el.dataset.tokenId, el);
-      });
-
-      const validIds = new Set(mapState.tokens.map((t) => t.id));
-      existingNodes.forEach((el, id) => {
-        if (!validIds.has(id)) el.remove();
-      });
-
-      mapState.tokens.forEach((t) => {
-        const movable = canMoveToken(t);
-        const av = sanitizeAvatarSrc(t.avatar);
-        let el = existingNodes.get(t.id);
-
-        if (!el) {
-          el = document.createElement("div");
-          el.dataset.tokenId = t.id;
-          layerEl.appendChild(el);
-        }
-
-        el.className = `map-token ${t.side === "enemy" ? "enemy" : ""} ${movable ? "movable" : ""} ${draggingTokenId === t.id ? "dragging" : ""}`;
-        if (draggingTokenId !== t.id) {
-          el.style.left = `${safeNum(t.x, 50)}%`;
-          el.style.top = `${safeNum(t.y, 50)}%`;
-        }
-        el.onpointerdown = (ev) => startDraggingMapToken(ev, t.id);
-
-        const desiredInner = `
-          ${gm ? `<button type="button" class="map-token-delete-btn" title="Apagar token" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); removeMapToken('${escapeHtml(t.id)}')">✕</button>` : ""}
-          <div class="map-token-avatar">
-            ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(t.name)}" />` : (t.side === "enemy" ? "⚔️" : "🏴‍☠️")}
-          </div>
-          <span class="map-token-label">${escapeHtml(t.name)}</span>
-        `;
-        if (el.dataset.renderSig !== desiredInner) {
-          el.innerHTML = desiredInner;
-          el.dataset.renderSig = desiredInner;
-        }
-      });
-
-      renderMapLegend();
-    }
-
-    window.startDraggingMapToken = (event, tokenId) => {
-      if (event.target.closest(".map-token-delete-btn")) return;
-      const token = mapState.tokens.find((t) => t.id === tokenId);
-      if (!token || !canMoveToken(token)) return;
-      event.stopPropagation();
-      event.preventDefault();
-      draggingTokenId = tokenId;
-
-      const domEl = document.querySelector(`.map-token[data-token-id="${CSS.escape(tokenId)}"]`);
-      if (domEl) domEl.classList.add("dragging");
-
-      const onMove = (ev) => {
-        if (!draggingTokenId) return;
-        pendingDragCoords = { x: ev.clientX, y: ev.clientY };
-        if (!mapDragRafId) {
-          mapDragRafId = requestAnimationFrame(() => {
-            mapDragRafId = null;
-            if (!draggingTokenId || !pendingDragCoords) return;
-            updateTokenPositionSmoothly(draggingTokenId, pendingDragCoords.x, pendingDragCoords.y);
-            scheduleRealtimeMapSync();
-          });
-        }
-      };
-
-      const onUp = () => {
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        if (mapDragRafId) {
-          cancelAnimationFrame(mapDragRafId);
-          mapDragRafId = null;
-        }
-        if (mapSyncThrottleTimer) {
-          clearTimeout(mapSyncThrottleTimer);
-          mapSyncThrottleTimer = null;
-        }
-        if (domEl) domEl.classList.remove("dragging");
-        if (draggingTokenId) {
-          draggingTokenId = null;
-          renderMapLegend();
-          saveMapStateToCloud(true);
-        }
-      };
-
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
-    };
-
-    async function iniciarMapaDaCampanha() {
-      if (unsubMap) { unsubMap(); unsubMap = null; }
-      const ref = mapDocRef();
-      ensurePlayerTokenInMap();
-      renderMapStage();
-      if (!ref) return;
-
-      try {
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          const data = snap.data();
-          mapState = {
-            ...mapState,
-            ...data,
-            suppressedUids: Array.isArray(data.suppressedUids) ? data.suppressedUids : [],
-            tokens: Array.isArray(data.tokens) ? data.tokens : []
-          };
-        }
-        const campId = getCampanhaAtivaId();
-        if (db && campId) {
-          const fichasSnap = await getDocs(collection(db, "campanhas", campId, "fichas"));
-          const rosterList = [];
-          fichasSnap.forEach((d) => rosterList.push({ ...d.data(), playerId: d.id }));
-          if (rosterList.length) {
-            window._gmRosterCache = rosterList;
-            refreshRosterAvatarsOnMap(rosterList);
-          }
-        }
-        ensurePlayerTokenInMap();
-        renderMapStage();
-      } catch (err) {
-        console.error("Erro ao carregar mapa:", err);
-      }
-
-      unsubMap = onSnapshot(ref, (snap) => {
-        if (!snap.exists() || snap.metadata.hasPendingWrites || draggingTokenId) return;
-        const d = snap.data();
-        if (d.updatedBy === currentUser?.uid) return;
-        mapState = {
-          ...mapState,
-          ...d,
-          suppressedUids: Array.isArray(d.suppressedUids) ? d.suppressedUids : [],
-          tokens: Array.isArray(d.tokens) ? d.tokens : []
-        };
-        ensurePlayerTokenInMap();
-        renderMapStage();
-      }, (err) => console.error("Mapa ao vivo:", err));
-    }
-
   </script>
 </body>
 </html>
