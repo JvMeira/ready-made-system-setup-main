@@ -1957,24 +1957,37 @@
 
         <div class="grid-3 mt-4" id="gmRosterGrid"></div>
 
-        <!-- BESTIÁRIO DO MESTRE -->
+        <!-- BESTIÁRIO ESPECIAL DO MESTRE -->
         <div id="gmBestiarySection" class="card gold-border mt-4">
           <h2>
-            <span>Bestiário de One Piece — Invocação Rápida no Combate</span>
-            <span class="pill gold" id="bestiaryCountBadge">12 Criaturas</span>
+            <span>Bestiário Especial do Mestre — Sagas, Bosses & Criaturas</span>
+            <span class="pill gold" id="bestiaryCountBadge">28 Entradas</span>
           </h2>
-          <p class="muted mb-2">Filtre por facção ou patamar e clique em <strong>Invocar (+1)</strong> ou <strong>+3 Horda</strong> para lançar diretamente na ordem de iniciativa do combate.</p>
+          <p class="muted mb-2">Catálogo completo com <strong>Status (FOR, VIG, AGI, INT, SAB, PRE), PV, PD, CA, Akuma no Mi, Haki, Passivas e Habilidades</strong>. Clique em <strong>Invocar (+1)</strong> para jogar direto no combate com PV, PD e técnicas prontos.</p>
 
           <div class="form-grid mt-2">
             <div class="field">
-              <label for="bestiarySearchInput">Buscar Criatura ou Habilidade</label>
-              <input id="bestiarySearchInput" type="text" placeholder="Ex.: Pacifista, Kairoseki, Rei dos Mares, Haki..." oninput="renderBestiary()" />
+              <label for="bestiarySearchInput">Buscar Personagem, Arco, Fruta ou Habilidade</label>
+              <input id="bestiarySearchInput" type="text" placeholder="Ex.: Arlong, Buggy, Smoker, Mihawk, Bara Bara, Kairoseki..." oninput="renderBestiary()" />
+            </div>
+            <div class="field">
+              <label for="bestiarySagaFilter">Saga / Origem</label>
+              <select id="bestiarySagaFilter" onchange="renderBestiary()">
+                <option value="all">Todas as Sagas & Tropas</option>
+                <option value="East Blue">Saga East Blue (16 Personagens)</option>
+                <option value="Geral">Tropas & Feras do Mundo (12)</option>
+                <option value="Customizado">Meus Customizados</option>
+              </select>
             </div>
             <div class="field">
               <label for="bestiaryCategoryFilter">Facção / Categoria</label>
               <select id="bestiaryCategoryFilter" onchange="renderBestiary()">
                 <option value="all">Todas as Facções</option>
-                <option value="Marinha">Marinha</option>
+                <option value="East Blue — Vilões">East Blue — Vilões</option>
+                <option value="East Blue — Tritões">East Blue — Tritões (Arlong Park)</option>
+                <option value="East Blue — Marinha">East Blue — Marinha</option>
+                <option value="East Blue — Fora da Curva">East Blue — Fora da Curva</option>
+                <option value="Marinha">Marinha (Geral)</option>
                 <option value="Piratas & Submundo">Piratas & Submundo</option>
                 <option value="Governo Mundial">Governo Mundial</option>
                 <option value="Feras & Reis dos Mares">Feras & Reis dos Mares</option>
@@ -1983,20 +1996,20 @@
             </div>
             <div class="field">
               <label for="bestiaryTierFilter">Patamar de Ameaça</label>
-              <select id="bestiaryTierFilter" onchange="renderBestiary()">
-                <option value="all">Todos os Patamares</option>
-                <option value="Capanga">Capanga</option>
-                <option value="Elite">Elite</option>
-                <option value="Chefe">Chefe</option>
-                <option value="Colosso">Colosso / Supremo</option>
-              </select>
-            </div>
-            <div class="field" style="justify-content:flex-end;">
-              <button class="btn sm secondary" onclick="resetBestiaryFilters()">Limpar Filtros</button>
+              <div style="display:flex; gap:8px;">
+                <select id="bestiaryTierFilter" onchange="renderBestiary()" style="flex:1;">
+                  <option value="all">Todos os Patamares</option>
+                  <option value="Capanga">Capanga</option>
+                  <option value="Elite">Elite</option>
+                  <option value="Chefe">Chefe</option>
+                  <option value="Colosso">Colosso / Supremo</option>
+                </select>
+                <button class="btn sm secondary" onclick="resetBestiaryFilters()">Limpar</button>
+              </div>
             </div>
           </div>
 
-          <div class="grid-3 mt-3" id="gmBestiaryGrid"></div>
+          <div class="grid-2 mt-3" id="gmBestiaryGrid"></div>
         </div>
 
         <!-- CONTROLE DE COMBATE (TURNOS, INICIATIVA & ATAQUES) -->
@@ -4871,20 +4884,429 @@
       }
     });
 
-    // ===== BESTIÁRIO DO MESTRE =====
+    // ===== BESTIÁRIO ESPECIAL DO MESTRE =====
+    const EAST_BLUE_BESTIARY = [
+      {
+        id: "eb_alvida_pre",
+        name: "Alvida (Clava de Ferro)",
+        epithet: "Clava de Ferro",
+        saga: "East Blue",
+        arc: "Romance Dawn",
+        category: "East Blue — Vilões",
+        tier: "Capanga",
+        side: "enemy",
+        bounty: 5000000,
+        attrs: { for: 2, vig: 2, agi: -1, int: -1, sab: 0, pre: 1 },
+        hp: 70,
+        pd: 4,
+        ca: 10,
+        initMod: -1,
+        atkBonus: 3,
+        dmgExpr: "1d12+2",
+        devilFruit: "Nenhuma (Pré-Sube Sube no Mi)",
+        haki: "Nenhum",
+        trait: "Valentona dos Mares: Intimida marinheiros comuns (+2 Intimidação contra capangas) e ignora cobertura leve ao golpear com sua clava pesada.",
+        abilities: [
+          { name: "Esmagamento de Clava", cost: "Livre", info: "1d20+3 • Dano 1d12+2 — Empurra o alvo em 1,5m se acertar." },
+          { name: "Fúria da Capitã (1 PD)", cost: "1 PD", info: "2d10+2 — Golpe brutal de cima para baixo; derruba o alvo se falhar em FOR CD 13." }
+        ]
+      },
+      {
+        id: "eb_morgan",
+        name: "Capitão Morgan (Mão de Machado)",
+        epithet: "Mão de Machado",
+        saga: "East Blue",
+        arc: "Shells Town",
+        category: "East Blue — Marinha",
+        tier: "Elite",
+        side: "enemy",
+        bounty: 0,
+        attrs: { for: 3, vig: 2, agi: 0, int: 0, sab: -1, pre: 2 },
+        hp: 75,
+        pd: 6,
+        ca: 12,
+        initMod: 0,
+        atkBonus: 4,
+        dmgExpr: "1d12+3",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Tirania de Shells Town: Subordinados da Marinha sob seu comando não recuam enquanto Morgan estiver consciente; ataques destroem barreiras leves.",
+        abilities: [
+          { name: "Corte do Braço-Machado", cost: "Livre", info: "1d20+4 • Dano 1d12+3 — Corte pesado com lâmina acoplada." },
+          { name: "Onda Cortante de Solo (1 PD)", cost: "1 PD", info: "2d10+3 — Rasga o chão em linha reta de 6m, atingindo até 2 alvos alinhados." }
+        ]
+      },
+      {
+        id: "eb_cabaji",
+        name: "Cabaji, o Acrobata",
+        epithet: "O Acrobata",
+        saga: "East Blue",
+        arc: "Orange Town",
+        category: "East Blue — Vilões",
+        tier: "Capanga",
+        side: "enemy",
+        bounty: 0,
+        attrs: { for: 1, vig: 1, agi: 3, int: 1, sab: 0, pre: 1 },
+        hp: 60,
+        pd: 4,
+        ca: 13,
+        initMod: 3,
+        atkBonus: 4,
+        dmgExpr: "1d8+3",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Equilíbrio no Monociclo: Move-se sem penalidade em terrenos estreitos e ganha +2 em Acrobacia para esquivar ou flanquear.",
+        abilities: [
+          { name: "Espada Acrobática & Piões", cost: "Livre", info: "1d20+4 • Dano 1d8+3 — Ataque rápido em movimento sobre o monociclo." },
+          { name: "Truque de Fumaça & Cuspe de Fogo (1 PD)", cost: "1 PD", info: "2d10+3 — Cega o alvo por 1 turno (-2 ataque) enquanto desfere estocada." }
+        ]
+      },
+      {
+        id: "eb_mohji_richie",
+        name: "Mohji & Richie (Domador de Feras)",
+        epithet: "Domador de Feras",
+        saga: "East Blue",
+        arc: "Orange Town",
+        category: "East Blue — Vilões",
+        tier: "Capanga",
+        side: "enemy",
+        bounty: 0,
+        attrs: { for: 2, vig: 2, agi: 1, int: -1, sab: 1, pre: 1 },
+        hp: 70,
+        pd: 4,
+        ca: 12,
+        initMod: 1,
+        atkBonus: 3,
+        dmgExpr: "1d8+2",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Dupla de Picadeiro: Luta montado no leão gigante Richie; 1x/turno usa reação de Richie para interceptar golpe corpo a corpo.",
+        abilities: [
+          { name: "Patada & Mordida de Richie", cost: "Livre", info: "1d20+3 • Dano 1d8+2 — Empurra alvos médios em 3m." },
+          { name: "Investida Selvagem do Leão (1 PD)", cost: "1 PD", info: "2d10+2 — Avança 6m atropelando inimigos no caminho (AGI CD 13 para evitar queda)." }
+        ]
+      },
+      {
+        id: "eb_buggy",
+        name: "Buggy, o Palhaço Estrela",
+        epithet: "O Palhaço",
+        saga: "East Blue",
+        arc: "Orange Town",
+        category: "East Blue — Vilões",
+        tier: "Elite",
+        side: "enemy",
+        bounty: 15000000,
+        attrs: { for: 1, vig: 1, agi: 3, int: 2, sab: 0, pre: 2 },
+        hp: 65,
+        pd: 6,
+        ca: 14,
+        initMod: 3,
+        atkBonus: 5,
+        dmgExpr: "1d8+3",
+        devilFruit: "Bara Bara no Mi (Paramecia Nv.1)",
+        haki: "Nenhum",
+        trait: "Corpo Fragmentado (Bara Bara no Mi): Imunidade total a ataques cortantes comuns; levita partes do corpo em até 9m enquanto os pés tocam o chão. Fraqueza: dano de impacto/contusão normal e pés vulneráveis.",
+        abilities: [
+          { name: "Bara Bara Ho (Punho Voador com Facas)", cost: "Livre", info: "1d20+5 • Dano 1d8+3 — Ataque à distância (até 9m) com adagas entre os dedos." },
+          { name: "Bara Bara Festival (1 PD)", cost: "1 PD", info: "2d10+3 — Separa o corpo em dezenas de partes giratórias, atingindo até 3 alvos próximos." },
+          { name: "Bala Buggy / Muggy Ball (1 PD)", cost: "1 PD", info: "2d10+2 — Explosão de artilharia em área de 3m que destrói estruturas e ignora cobertura." }
+        ]
+      },
+      {
+        id: "eb_kuro",
+        name: "Capitão Kuro (Klahadore)",
+        epithet: "Plano de Cem Passos",
+        saga: "East Blue",
+        arc: "Vila Syrup",
+        category: "East Blue — Vilões",
+        tier: "Elite",
+        side: "enemy",
+        bounty: 16000000,
+        attrs: { for: 2, vig: 1, agi: 4, int: 3, sab: 1, pre: 2 },
+        hp: 70,
+        pd: 6,
+        ca: 15,
+        initMod: 4,
+        atkBonus: 6,
+        dmgExpr: "1d8+4",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Passo Silencioso (Nuki Ashi): Deslocamento dobrado sem provocar ataques de oportunidade; +2 em Furtividade e Iniciativa. Fraqueza: na técnica Shakushi perde controle de alvo.",
+        abilities: [
+          { name: "Garras de Dez Lâminas", cost: "Livre", info: "1d20+6 • Dano 1d8+4 — Corte veloz que causa 2 de sangramento no início do próximo turno do alvo." },
+          { name: "Emboscada Furtiva (1 PD)", cost: "1 PD", info: "2d10+4 — Surge das sombras com vantagem (2d20 pega maior) se estava oculto ou fora da linha de visão." },
+          { name: "Shakushi — Dança da Morte (1 PD)", cost: "1 PD", info: "2d10+4 — Ataca até 3 criaturas aleatórias na arena em velocidade quase invisível (sem distinguir aliado/inimigo)." }
+        ]
+      },
+      {
+        id: "eb_jango",
+        name: "Jango, o Hipnotizador",
+        epithet: "O Hipnotizador",
+        saga: "East Blue",
+        arc: "Vila Syrup",
+        category: "East Blue — Vilões",
+        tier: "Capanga",
+        side: "enemy",
+        bounty: 9000000,
+        attrs: { for: 0, vig: 1, agi: 2, int: 1, sab: 1, pre: 3 },
+        hp: 60,
+        pd: 8,
+        ca: 12,
+        initMod: 2,
+        atkBonus: 4,
+        dmgExpr: "1d8+2",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Pêndulo de Chakram: Suas argolas cortantes funcionam tanto como armas de arremesso quanto foco de hipnose (afeta o próprio Jango se falhar no teste).",
+        abilities: [
+          { name: "Arremesso de Chakram Afiado", cost: "Livre", info: "1d20+4 • Dano 1d8+2 — Alcance 12m; retorna ao ponto de lançamento." },
+          { name: "Um, Dois, Jango! — Hipnose (1 PD)", cost: "1 PD", info: "PRE CD 14 — Alvos que olharem o pêndulo dormem por 1 rodada ou aliados ganham +2 de ataque e +10 PV temp. (Jango também testa!)." }
+        ]
+      },
+      {
+        id: "eb_gin",
+        name: "Gin, o Homem-Demônio",
+        epithet: "Homem-Demônio",
+        saga: "East Blue",
+        arc: "Baratie",
+        category: "East Blue — Vilões",
+        tier: "Elite",
+        side: "enemy",
+        bounty: 12000000,
+        attrs: { for: 3, vig: 2, agi: 3, int: 1, sab: 1, pre: 2 },
+        hp: 80,
+        pd: 6,
+        ca: 14,
+        initMod: 3,
+        atkBonus: 5,
+        dmgExpr: "1d8+3",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Tonfas Esféricas Pesadas: Ignora escudos simples e bloqueios leves; ganha +2 na rolagem de ataque se lutar em honra direta 1 contra 1.",
+        abilities: [
+          { name: "Golpe Duplo de Tonfa", cost: "Livre", info: "1d20+5 • Dano 1d8+3 — Impacto contundente de alta velocidade." },
+          { name: "Giro Demolidor do Demônio (1 PD)", cost: "1 PD", info: "2d10+3 — Desfere impacto giratório que desequilibra o alvo (-2 CA até o próximo turno)." }
+        ]
+      },
+      {
+        id: "eb_don_krieg",
+        name: "Don Krieg (Almirante Pirata)",
+        epithet: "Governante do East Blue",
+        saga: "East Blue",
+        arc: "Baratie",
+        category: "East Blue — Vilões",
+        tier: "Chefe",
+        side: "enemy",
+        bounty: 17000000,
+        attrs: { for: 3, vig: 3, agi: 1, int: 2, sab: -1, pre: 2 },
+        hp: 95,
+        pd: 6,
+        ca: 16,
+        initMod: 1,
+        atkBonus: 5,
+        dmgExpr: "1d12+3",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Armadura Dourada de Wootz: Reduz em 3 todo dano físico comum recebido; carrega arsenal oculto (agulhas, bombas, manto de espinhos e gás MH5). Fraqueza: perde moral se sua armadura quebrar.",
+        abilities: [
+          { name: "Daisensou — Lança Explosiva", cost: "Livre", info: "1d20+5 • Dano 1d12+3 — Cada golpe bem-sucedido detona uma carga explosiva adicional (+1d6 fogo)." },
+          { name: "Barragem de Agulhas & Balas (1 PD)", cost: "1 PD", info: "2d10+3 — Disparo múltiplo oculto na armadura em cone de 6m (atinge até 3 alvos)." },
+          { name: "Bomba de Gás Venenoso MH5 (1 PD)", cost: "1 PD", info: "VIG CD 15 — Nuvem tóxica em 6m; quem falhar sofre 2d10 de dano e fica Envenenado (-2 em todos os testes por 2 rodadas)." }
+        ]
+      },
+      {
+        id: "eb_hatchan",
+        name: "Hatchan (Hachi)",
+        epithet: "Espadachim de Seis Espadas",
+        saga: "East Blue",
+        arc: "Arlong Park",
+        category: "East Blue — Tritões",
+        tier: "Elite",
+        side: "enemy",
+        bounty: 8000000,
+        attrs: { for: 3, vig: 2, agi: 2, int: 0, sab: 1, pre: 1 },
+        hp: 80,
+        pd: 4,
+        ca: 13,
+        initMod: 2,
+        atkBonus: 5,
+        dmgExpr: "1d8+3",
+        devilFruit: "Nenhuma (Tritão Polvo)",
+        haki: "Nenhum",
+        trait: "Fisiologia de Tritão Polvo: Respira sob a água, deslocamento duplo nadando, +2 em agarrões com múltiplos braços e jato de tinta cegante.",
+        abilities: [
+          { name: "Rokutoryu — Corte de Seis Lâminas", cost: "Livre", info: "1d20+5 • Dano 1d8+3 — Rajada coordenada de seis espadas de 300kg cada." },
+          { name: "Takoyaki Punch / New Year Open (1 PD)", cost: "1 PD", info: "2d10+3 — Investida giratória com todas as lâminas; empurra o alvo em 3m." }
+        ]
+      },
+      {
+        id: "eb_kuroobi",
+        name: "Kuroobi (Karatê Tritão)",
+        epithet: "Mestre do Karatê Tritão",
+        saga: "East Blue",
+        arc: "Arlong Park",
+        category: "East Blue — Tritões",
+        tier: "Elite",
+        side: "enemy",
+        bounty: 9000000,
+        attrs: { for: 3, vig: 3, agi: 2, int: 1, sab: 1, pre: 1 },
+        hp: 85,
+        pd: 4,
+        ca: 14,
+        initMod: 2,
+        atkBonus: 5,
+        dmgExpr: "1d12+3",
+        devilFruit: "Nenhuma (Tritão Arraia)",
+        haki: "Nenhum",
+        trait: "Karatê Tritão Faixa Preta: Ataques ignoram bloqueios simples e causam onda de choque interna; na água ganha +2 em ataque, CA e dano.",
+        abilities: [
+          { name: "Hyakumaigawara Seiken (Soco de Cem Telhas)", cost: "Livre", info: "1d20+5 • Dano 1d12+3 — Golpe direto de impacto profundo." },
+          { name: "Senmaigawara Seiken (Soco de Mil Telhas) (1 PD)", cost: "1 PD", info: "2d10+3 — Impacto devastador que arremessa o alvo 6m para trás e ignora redução de dano leve." }
+        ]
+      },
+      {
+        id: "eb_chew",
+        name: "Chew (Atirador Tritão)",
+        epithet: "Canhão de Água",
+        saga: "East Blue",
+        arc: "Arlong Park",
+        category: "East Blue — Tritões",
+        tier: "Capanga",
+        side: "enemy",
+        bounty: 5500000,
+        attrs: { for: 2, vig: 2, agi: 3, int: 0, sab: 1, pre: 1 },
+        hp: 65,
+        pd: 4,
+        ca: 13,
+        initMod: 3,
+        atkBonus: 5,
+        dmgExpr: "1d8+3",
+        devilFruit: "Nenhuma (Tritão Beijador)",
+        haki: "Nenhum",
+        trait: "Disparo Hidráulico: Converte água engolida em projéteis perfurantes à distância (até 18m); próximo a fontes de água recarrega instantaneamente.",
+        abilities: [
+          { name: "Mizu Teppo (Pistola de Água)", cost: "Livre", info: "1d20+5 • Dano 1d8+3 — Projétil comprimido de longo alcance." },
+          { name: "Hyappatsu Mizu Teppo (Rajada Hidráulica) (1 PD)", cost: "1 PD", info: "2d10+3 — Metralhadora de balas de água que atinge até 2 inimigos próximos." }
+        ]
+      },
+      {
+        id: "eb_arlong",
+        name: "Arlong, o Serra",
+        epithet: "Arlong, o Serra",
+        saga: "East Blue",
+        arc: "Arlong Park",
+        category: "East Blue — Tritões",
+        tier: "Chefe",
+        side: "enemy",
+        bounty: 20000000,
+        attrs: { for: 4, vig: 3, agi: 2, int: 1, sab: 1, pre: 3 },
+        hp: 110,
+        pd: 8,
+        ca: 15,
+        initMod: 2,
+        atkBonus: 6,
+        dmgExpr: "1d12+4",
+        devilFruit: "Nenhuma (Tritão Tubarão-Serra)",
+        haki: "Nenhum",
+        trait: "Apex do East Blue (Tritão Tubarão): Força 10x superior à humana; dentro ou saindo da água ganha +2 em ataque e dano. Dentes regeneram instantaneamente e esmagam armas comuns.",
+        abilities: [
+          { name: "Kiribachi (Espada-Serra Gigante)", cost: "Livre", info: "1d20+6 • Dano 1d12+4 — Corte serrilhado brutal que destrói coberturas e paredes." },
+          { name: "Shark on Darts (1 PD)", cost: "1 PD", info: "2d10+4 — Lança-se como torpedo perfurante de nariz serrilhado atravessando até 9m." },
+          { name: "Mandíbula de Tubarão (1 PD)", cost: "1 PD", info: "2d10+4 — Mordida esmagadora; prende o alvo (FOR CD 16 para escapar) e causa sangramento." }
+        ]
+      },
+      {
+        id: "eb_smoker",
+        name: "Capitão Smoker (Caçador Branco)",
+        epithet: "Caçador Branco",
+        saga: "East Blue",
+        arc: "Loguetown",
+        category: "East Blue — Marinha",
+        tier: "Chefe",
+        side: "enemy",
+        bounty: 0,
+        attrs: { for: 3, vig: 3, agi: 3, int: 2, sab: 2, pre: 3 },
+        hp: 115,
+        pd: 8,
+        ca: 16,
+        initMod: 3,
+        atkBonus: 6,
+        dmgExpr: "1d12+3",
+        devilFruit: "Moku Moku no Mi (Logia Nv.1)",
+        haki: "Nenhum (no East Blue)",
+        trait: "Corpo de Fumaça (Logia) + Nanashaku Jitte: Imune a dano físico comum sem Haki do Armamento ou ventos extremos; sua arma Jitte possui ponta de Kairoseki que anula frutas e impõe -3 físico ao tocar.",
+        abilities: [
+          { name: "Golpe de Jitte (Ponta de Kairoseki)", cost: "Livre", info: "1d20+6 • Dano 1d12+3 — Anula poderes de Akuma no Mi do alvo até o próximo turno." },
+          { name: "White Out (Aprisionamento de Fumaça) (1 PD)", cost: "1 PD", info: "AGI/FOR CD 15 — Envolve até 2 inimigos em nuvem densa de fumaça, deixando-os Imobilizados e Cegos (-2 CA)." },
+          { name: "White Blow (1 PD)", cost: "1 PD", info: "2d10+3 — Dispara o punho propelido por fumaça a até 12m, puxando ou arremessando o alvo." }
+        ]
+      },
+      {
+        id: "eb_tashigi",
+        name: "Sargento-Mor Tashigi",
+        epithet: "Espadachim da Marinha",
+        saga: "East Blue",
+        arc: "Loguetown",
+        category: "East Blue — Marinha",
+        tier: "Capanga",
+        side: "enemy",
+        bounty: 0,
+        attrs: { for: 1, vig: 1, agi: 3, int: 2, sab: 1, pre: 1 },
+        hp: 60,
+        pd: 4,
+        ca: 13,
+        initMod: 3,
+        atkBonus: 4,
+        dmgExpr: "1d8+3",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Estilo Shigure (Espadachim): Pode usar reação para aparar um ataque corpo a corpo (reduz dano em 1d8+3); +2 História para identificar espadas Meito.",
+        abilities: [
+          { name: "Estocada Precisa com Shigure", cost: "Livre", info: "1d20+4 • Dano 1d8+3 — Ataque ágil com lâmina Wazamono." },
+          { name: "Corte Defensivo (1 PD)", cost: "1 PD", info: "2d10+3 — Contra-ataque veloz que pode desarmar a arma do oponente (AGI CD 13)." }
+        ]
+      },
+      {
+        id: "eb_mihawk",
+        name: "Dracule Mihawk (Olhos de Falcão)",
+        epithet: "Maior Espadachim do Mundo",
+        saga: "East Blue",
+        arc: "Baratie (Fora da Curva)",
+        category: "East Blue — Fora da Curva",
+        tier: "Colosso",
+        side: "enemy",
+        bounty: 0,
+        attrs: { for: 5, vig: 4, agi: 5, int: 3, sab: 5, pre: 5 },
+        hp: 220,
+        pd: 12,
+        ca: 20,
+        initMod: 7,
+        atkBonus: 10,
+        dmgExpr: "2d10+6",
+        devilFruit: "Nenhuma (Lâmina Negra Yoru)",
+        haki: "Obs. Nv.3 / Arm. Nv.3 / Rei Nv.2",
+        trait: "Patamar Grand Line / Shichibukai (Fora da Curva no East Blue): Desvia projéteis com a ponta da lâmina, imune a surpresa (Obs. Nv.3) e desmoraliza oponentes comuns apenas com o olhar.",
+        abilities: [
+          { name: "Corte Casual da Lâmina Negra Yoru", cost: "Livre", info: "1d20+10 • Dano 2d10+6 — Onda de corte verde que parte galeões ao meio e ignora armaduras comuns." },
+          { name: "Adaga Kogatana (Teste de Honra) (0 PD)", cost: "Livre", info: "1d20+9 • Dano 1d8+5 — Usa apenas a pequena adaga no peito para testar espadachins novatos." },
+          { name: "Corte Colossal do Horizonte (2 PD)", cost: "2 PD", info: "3d10+8 — Rajada de energia cortante colossal que atravessa o campo inteiro em linha." }
+        ]
+      }
+    ];
+
     const DEFAULT_BESTIARY = [
-      { id: "bst_marine_recruit", name: "Marinheiro Recruta", category: "Marinha", tier: "Capanga", side: "enemy", hp: 30, ca: 11, initMod: 0, atkBonus: 2, dmgExpr: "1d8+1", haki: "Nenhum", trait: "Formação Naval: +1 na rolagem de ataque se houver outro marinheiro aliado adjacente ao alvo." },
-      { id: "bst_marine_captain", name: "Capitão da Marinha", category: "Marinha", tier: "Elite", side: "enemy", hp: 75, ca: 14, initMod: 2, atkBonus: 4, dmgExpr: "1d8+3", haki: "Armamento Nv.1", trait: "Soru & Lâmina da Justiça: Move-se sem provocar oportunidade e possui Técnica Assinatura (2d10+3)." },
-      { id: "bst_vice_admiral", name: "Vice-Almirante", category: "Marinha", tier: "Chefe", side: "enemy", hp: 135, ca: 17, initMod: 4, atkBonus: 7, dmgExpr: "1d12+5", haki: "Obs. Nv.2 / Arm. Nv.2", trait: "Mestre do Rokushiki & Haki: Atinge usuários de Logia, soma +1d8 de dano de Haki e esquiva como reação (1x/rodada)." },
-      { id: "bst_pirate_thug", name: "Pirata de Convés / Bandido", category: "Piratas & Submundo", tier: "Capanga", side: "enemy", hp: 35, ca: 11, initMod: 1, atkBonus: 2, dmgExpr: "1d8+2", haki: "Nenhum", trait: "Jogo Sujo: Ganha +2 no ataque contra alvos flanqueados, derrubados ou já feridos na rodada." },
-      { id: "bst_bounty_hunter", name: "Caçador de Recompensas (Kairoseki)", category: "Piratas & Submundo", tier: "Elite", side: "enemy", hp: 65, ca: 14, initMod: 3, atkBonus: 4, dmgExpr: "1d8+3", haki: "Nenhum", trait: "Rede de Kairoseki: Em acerto crítico ou agarrão (FOR/AGI CD 14), anula poderes de Akuma no Mi e impõe -3 físico." },
-      { id: "bst_supernova_rival", name: "Capitão Pirata Rival (Supernova)", category: "Piratas & Submundo", tier: "Chefe", side: "enemy", hp: 115, ca: 16, initMod: 4, atkBonus: 6, dmgExpr: "1d12+4", haki: "Armamento Nv.1", trait: "Akuma no Mi Nv.1 & Ambição: Pode disparar Técnica Assinatura (2d10+4) até 2 vezes no combate." },
-      { id: "bst_cp9_agent", name: "Agente da Cipher Pol (CP9)", category: "Governo Mundial", tier: "Elite", side: "enemy", hp: 85, ca: 16, initMod: 4, atkBonus: 5, dmgExpr: "1d12+3", haki: "Nenhum", trait: "Rokushiki Completo: Tekkai (+3 CA como reação), Rankyaku (corte à distância) e Shigan (ignora redução simples)." },
-      { id: "bst_pacifista", name: "Pacifista (Unidade PX)", category: "Governo Mundial", tier: "Chefe", side: "enemy", hp: 140, ca: 17, initMod: 1, atkBonus: 6, dmgExpr: "2d10+4", haki: "Nenhum", trait: "Blindagem Wapometal & Laser: Reduz em 4 todo dano físico comum; disparo de laser em linha de 12m." },
-      { id: "bst_seraphim", name: "Seraphim (Unidade S-)", category: "Governo Mundial", tier: "Colosso", side: "enemy", hp: 185, ca: 19, initMod: 5, atkBonus: 8, dmgExpr: "2d10+6", haki: "Arm. Nv.2 / Obs. Nv.1", trait: "Chama Lunaria + Green Blood: Com chama acesa ganha +3 CA e reduz dano em 5; apagar a chama dá +2 AGI." },
-      { id: "bst_grandline_beast", name: "Fera Gigante da Grand Line", category: "Feras & Reis dos Mares", tier: "Elite", side: "enemy", hp: 80, ca: 13, initMod: 2, atkBonus: 5, dmgExpr: "1d12+4", haki: "Nenhum", trait: "Investida Selvagem: Ao avançar 6m em linha reta, derruba o alvo se falhar em FOR/AGI CD 14." },
-      { id: "bst_sea_king", name: "Rei dos Mares (Sea King)", category: "Feras & Reis dos Mares", tier: "Colosso", side: "enemy", hp: 210, ca: 15, initMod: 1, atkBonus: 7, dmgExpr: "2d10+6", haki: "Nenhum", trait: "Terror Abissal: Causa dano dobrado no casco de navios e engole alvos médios em acerto crítico (10 dano/turno)." },
-      { id: "bst_ruin_guardian", name: "Guardião Ancestral & Dial", category: "Feras & Reis dos Mares", tier: "Chefe", side: "enemy", hp: 120, ca: 16, initMod: 2, atkBonus: 6, dmgExpr: "1d12+5", haki: "Obs. Nv.1", trait: "Dial de Impacto: 1x/combate absorve um golpe corpo a corpo e devolve 2d10 de dano de onda de choque." }
+      { id: "bst_marine_recruit", name: "Marinheiro Recruta", saga: "Geral", arc: "Tropas Gerais", category: "Marinha", tier: "Capanga", side: "enemy", bounty: 0, attrs: { for: 1, vig: 1, agi: 0, int: 0, sab: 0, pre: 0 }, hp: 30, pd: 1, ca: 11, initMod: 0, atkBonus: 2, dmgExpr: "1d8+1", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Formação Naval: +1 na rolagem de ataque se houver outro marinheiro aliado adjacente ao alvo.", abilities: [{ name: "Sabre / Mosquete Padrão", cost: "Livre", info: "1d20+2 • Dano 1d8+1" }] },
+      { id: "bst_marine_captain", name: "Capitão da Marinha", saga: "Geral", arc: "Tropas Gerais", category: "Marinha", tier: "Elite", side: "enemy", bounty: 0, attrs: { for: 2, vig: 2, agi: 2, int: 1, sab: 1, pre: 2 }, hp: 75, pd: 6, ca: 14, initMod: 2, atkBonus: 4, dmgExpr: "1d8+3", devilFruit: "Nenhuma", haki: "Armamento Nv.1", trait: "Soru & Lâmina da Justiça: Move-se sem provocar oportunidade e possui Técnica Assinatura (2d10+3).", abilities: [{ name: "Corte da Justiça (1 PD)", cost: "1 PD", info: "2d10+3 — Avança com Soru e golpeia com Haki de Armamento." }] },
+      { id: "bst_vice_admiral", name: "Vice-Almirante", saga: "Geral", arc: "Elite da Marinha", category: "Marinha", tier: "Chefe", side: "enemy", bounty: 0, attrs: { for: 4, vig: 4, agi: 3, int: 2, sab: 3, pre: 4 }, hp: 135, pd: 10, ca: 17, initMod: 4, atkBonus: 7, dmgExpr: "1d12+5", devilFruit: "Variável", haki: "Obs. Nv.2 / Arm. Nv.2", trait: "Mestre do Rokushiki & Haki: Atinge usuários de Logia, soma +1d8 de dano de Haki e esquiva como reação (1x/rodada).", abilities: [{ name: "Impacto Rokushiki Revestido (1 PD)", cost: "1 PD", info: "2d10+5 (+1d8 Haki) — Ignora redução simples." }] },
+      { id: "bst_pirate_thug", name: "Pirata de Convés / Bandido", saga: "Geral", arc: "Tropas Gerais", category: "Piratas & Submundo", tier: "Capanga", side: "enemy", bounty: 1000000, attrs: { for: 1, vig: 1, agi: 1, int: -1, sab: 0, pre: 0 }, hp: 35, pd: 1, ca: 11, initMod: 1, atkBonus: 2, dmgExpr: "1d8+2", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Jogo Sujo: Ganha +2 no ataque contra alvos flanqueados, derrubados ou já feridos na rodada.", abilities: [{ name: "Cutelo Enferrujado", cost: "Livre", info: "1d20+2 • Dano 1d8+2" }] },
+      { id: "bst_bounty_hunter", name: "Caçador de Recompensas (Kairoseki)", saga: "Geral", arc: "Submundo", category: "Piratas & Submundo", tier: "Elite", side: "enemy", bounty: 0, attrs: { for: 2, vig: 2, agi: 3, int: 2, sab: 2, pre: 1 }, hp: 65, pd: 4, ca: 14, initMod: 3, atkBonus: 4, dmgExpr: "1d8+3", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Rede de Kairoseki: Em acerto crítico ou agarrão (FOR/AGI CD 14), anula poderes de Akuma no Mi e impõe -3 físico.", abilities: [{ name: "Disparo de Rede Kairoseki (1 PD)", cost: "1 PD", info: "AGI CD 14 — Prende e anula poderes de fruta." }] },
+      { id: "bst_supernova_rival", name: "Capitão Pirata Rival (Supernova)", saga: "Geral", arc: "Grand Line", category: "Piratas & Submundo", tier: "Chefe", side: "enemy", bounty: 85000000, attrs: { for: 3, vig: 3, agi: 4, int: 2, sab: 2, pre: 4 }, hp: 115, pd: 10, ca: 16, initMod: 4, atkBonus: 6, dmgExpr: "1d12+4", devilFruit: "Akuma no Mi Nv.1", haki: "Armamento Nv.1", trait: "Akuma no Mi Nv.1 & Ambição: Pode disparar Técnica Assinatura (2d10+4) até 2 vezes no combate.", abilities: [{ name: "Técnica Assinatura do Capitão (1 PD)", cost: "1 PD", info: "2d10+4 — Ataque devastador da fruta ou estilo." }] },
+      { id: "bst_cp9_agent", name: "Agente da Cipher Pol (CP9)", saga: "Geral", arc: "Governo Mundial", category: "Governo Mundial", tier: "Elite", side: "enemy", bounty: 0, attrs: { for: 3, vig: 2, agi: 4, int: 2, sab: 2, pre: 2 }, hp: 85, pd: 6, ca: 16, initMod: 4, atkBonus: 5, dmgExpr: "1d12+3", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Rokushiki Completo: Tekkai (+3 CA como reação), Rankyaku (corte à distância) e Shigan (ignora redução simples).", abilities: [{ name: "Shigan / Rankyaku (1 PD)", cost: "1 PD", info: "2d10+3 — Perfuração mortal ou lâmina de ar." }] },
+      { id: "bst_pacifista", name: "Pacifista (Unidade PX)", saga: "Geral", arc: "Ciência da Marinha", category: "Governo Mundial", tier: "Chefe", side: "enemy", bounty: 0, attrs: { for: 4, vig: 4, agi: 1, int: 2, sab: 1, pre: 0 }, hp: 140, pd: 4, ca: 17, initMod: 1, atkBonus: 6, dmgExpr: "2d10+4", devilFruit: "Laser Pika-Pika (Ciborgue)", haki: "Nenhum", trait: "Blindagem Wapometal & Laser: Reduz em 4 todo dano físico comum; disparo de laser em linha de 12m.", abilities: [{ name: "Feixe de Laser Kizaru (1 PD)", cost: "1 PD", info: "2d10+4 — Explosão de luz em linha reta de 12m." }] },
+      { id: "bst_seraphim", name: "Seraphim (Unidade S-)", saga: "Geral", arc: "Arma Suprema SSG", category: "Governo Mundial", tier: "Colosso", side: "enemy", bounty: 0, attrs: { for: 5, vig: 5, agi: 4, int: 3, sab: 3, pre: 3 }, hp: 185, pd: 8, ca: 19, initMod: 5, atkBonus: 8, dmgExpr: "2d10+6", devilFruit: "Green Blood (Paramecia)", haki: "Arm. Nv.2 / Obs. Nv.1", trait: "Chama Lunaria + Green Blood: Com chama acesa ganha +3 CA e reduz dano em 5; apagar a chama dá +2 AGI.", abilities: [{ name: "Laser & Técnica Green Blood (1 PD)", cost: "1 PD", info: "2d10+6 — Combinação de laser e poder de fruta." }] },
+      { id: "bst_grandline_beast", name: "Fera Gigante da Grand Line", saga: "Geral", arc: "Fauna Selvagem", category: "Feras & Reis dos Mares", tier: "Elite", side: "enemy", bounty: 0, attrs: { for: 4, vig: 3, agi: 2, int: -2, sab: 2, pre: 1 }, hp: 80, pd: 4, ca: 13, initMod: 2, atkBonus: 5, dmgExpr: "1d12+4", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Investida Selvagem: Ao avançar 6m em linha reta, derruba o alvo se falhar em FOR/AGI CD 14.", abilities: [{ name: "Investida & Presas (1 PD)", cost: "1 PD", info: "2d10+4 — Derruba alvos médios no impacto." }] },
+      { id: "bst_sea_king", name: "Rei dos Mares (Sea King)", saga: "Geral", arc: "Calm Belt / Oceano", category: "Feras & Reis dos Mares", tier: "Colosso", side: "enemy", bounty: 0, attrs: { for: 5, vig: 5, agi: 1, int: -2, sab: 2, pre: 3 }, hp: 210, pd: 8, ca: 15, initMod: 1, atkBonus: 7, dmgExpr: "2d10+6", devilFruit: "Nenhuma", haki: "Nenhum", trait: "Terror Abissal: Causa dano dobrado no casco de navios e engole alvos médios em acerto crítico (10 dano/turno).", abilities: [{ name: "Esmagar Casco / Mordida Abissal (1 PD)", cost: "1 PD", info: "2d10+6 — Dano dobrado contra embarcações." }] },
+      { id: "bst_ruin_guardian", name: "Guardião Ancestral & Dial", saga: "Geral", arc: "Ruínas / Ilha do Céu", category: "Feras & Reis dos Mares", tier: "Chefe", side: "enemy", bounty: 0, attrs: { for: 3, vig: 4, agi: 2, int: 2, sab: 3, pre: 2 }, hp: 120, pd: 6, ca: 16, initMod: 2, atkBonus: 6, dmgExpr: "1d12+5", devilFruit: "Nenhuma (Dials)", haki: "Obs. Nv.1", trait: "Dial de Impacto: 1x/combate absorve um golpe corpo a corpo e devolve 2d10 de dano de onda de choque.", abilities: [{ name: "Descarga de Impact Dial (1 PD)", cost: "1 PD", info: "2d10+5 — Onda de choque interna que ignora armadura." }] }
     ];
 
     let customBestiary = [];
@@ -4912,7 +5334,22 @@
     }
 
     function getAllBestiaryEntries() {
-      return [...customBestiary, ...DEFAULT_BESTIARY];
+      return [...customBestiary, ...EAST_BLUE_BESTIARY, ...DEFAULT_BESTIARY];
+    }
+
+    function formatBestiaryAttrsLine(attrs) {
+      if (!attrs) return "";
+      const labels = [
+        ["for", "FOR"],
+        ["vig", "VIG"],
+        ["agi", "AGI"],
+        ["int", "INT"],
+        ["sab", "SAB"],
+        ["pre", "PRE"]
+      ];
+      return labels
+        .map(([k, lbl]) => `${lbl} ${fmtMod(attrs[k] ?? 0)}`)
+        .join(" • ");
     }
 
     function renderBestiary() {
@@ -4921,55 +5358,86 @@
       if (!grid) return;
 
       const q = (document.getElementById("bestiarySearchInput")?.value || "").trim().toLowerCase();
+      const saga = document.getElementById("bestiarySagaFilter")?.value || "all";
       const cat = document.getElementById("bestiaryCategoryFilter")?.value || "all";
       const tier = document.getElementById("bestiaryTierFilter")?.value || "all";
 
       const all = getAllBestiaryEntries();
       const filtered = all.filter((item) => {
+        if (saga !== "all" && (item.saga || "Geral") !== saga) return false;
         if (cat !== "all" && item.category !== cat) return false;
         if (tier !== "all" && item.tier !== tier) return false;
         if (q) {
-          const hay = `${item.name} ${item.category} ${item.tier} ${item.trait} ${item.haki || ""}`.toLowerCase();
+          const abText = (item.abilities || []).map((a) => `${a.name} ${a.info}`).join(" ");
+          const hay = `${item.name} ${item.epithet || ""} ${item.saga || ""} ${item.arc || ""} ${item.category} ${item.tier} ${item.devilFruit || ""} ${item.trait} ${item.haki || ""} ${abText}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
       if (badge) {
-        badge.textContent = `${filtered.length} ${filtered.length === 1 ? "Criatura" : "Criaturas"}`;
+        badge.textContent = `${filtered.length} ${filtered.length === 1 ? "Entrada" : "Entradas"}`;
       }
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="compendium-card"><p class="muted">Nenhuma criatura encontrada com os filtros atuais.</p></div>`;
+        grid.innerHTML = `<div class="compendium-card"><p class="muted">Nenhuma criatura ou personagem encontrado com os filtros atuais.</p></div>`;
         return;
       }
 
       grid.innerHTML = filtered.map((b) => {
         const tierPillClass = b.tier === "Capanga" ? "" : (b.tier === "Elite" ? "gold" : (b.tier === "Chefe" ? "crimson" : "purple"));
         const isCustom = b.category === "Customizado";
+        const pdVal = safeNum(b.pd, Math.max(1, 2 + (safeNum(b.attrs?.pre, 0) * 2)));
+        const attrsLine = formatBestiaryAttrsLine(b.attrs);
+        const abilitiesHtml = Array.isArray(b.abilities) && b.abilities.length
+          ? `<div class="mt-2" style="background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; padding:8px 10px;">
+              <div style="font-size:0.74rem; font-weight:700; color:var(--gold); text-transform:uppercase; margin-bottom:4px;">Habilidades & Técnicas</div>
+              ${b.abilities.map((ab) => `
+                <div style="font-size:0.79rem; margin-bottom:4px; line-height:1.4;">
+                  <strong style="color:var(--sea);">${escapeHtml(ab.name)}</strong>: <span class="muted">${escapeHtml(ab.info)}</span>
+                </div>
+              `).join("")}
+            </div>`
+          : "";
+
         return `
           <div class="compendium-card">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
-                <h3>${escapeHtml(b.name)}</h3>
+                <div>
+                  <h3>${escapeHtml(b.name)}</h3>
+                  <p class="muted" style="font-size:0.76rem;">
+                    ${b.saga ? `<strong>${escapeHtml(b.saga)}</strong>` : ""}${b.arc ? ` (${escapeHtml(b.arc)})` : ""} • ${escapeHtml(b.category)}
+                    ${safeNum(b.bounty) > 0 ? ` • <span style="color:var(--gold); font-weight:600;">฿ ${fmtNum(b.bounty)}</span>` : ""}
+                  </p>
+                </div>
                 <span class="pill ${tierPillClass}">${escapeHtml(b.tier)}</span>
               </div>
-              <p class="muted" style="font-size:0.78rem;">${escapeHtml(b.category)} • Haki: <strong>${escapeHtml(b.haki || "Nenhum")}</strong></p>
 
               <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
                 <span class="pill crimson">PV ${safeNum(b.hp)}</span>
+                <span class="pill purple">PD ${pdVal}</span>
                 <span class="pill">CA ${safeNum(b.ca)}</span>
                 <span class="pill gold">Atk 1d20${fmtMod(b.atkBonus)}</span>
                 <span class="pill">Dano ${escapeHtml(b.dmgExpr)}</span>
               </div>
 
-              <p class="muted mt-2" style="font-size:0.82rem;">${escapeHtml(b.trait || "")}</p>
+              ${attrsLine ? `<div class="mono muted mt-2" style="font-size:0.74rem; background:rgba(8,20,35,0.65); padding:5px 8px; border-radius:6px; border:1px solid var(--border-subtle);">${escapeHtml(attrsLine)}</div>` : ""}
+
+              <p class="muted mt-2" style="font-size:0.78rem;">
+                Akuma no Mi: <strong>${escapeHtml(b.devilFruit || "Nenhuma")}</strong> • Haki: <strong>${escapeHtml(b.haki || "Nenhum")}</strong>
+              </p>
+
+              <p class="muted mt-2" style="font-size:0.81rem;"><strong>Passiva / Traço:</strong> ${escapeHtml(b.trait || "")}</p>
+
+              ${abilitiesHtml}
             </div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
               <button class="btn sm" onclick="spawnBestiaryCreature('${escapeHtml(b.id)}', 1)">+ Invocar (1)</button>
               <button class="btn sm secondary" onclick="spawnBestiaryCreature('${escapeHtml(b.id)}', 3)">+3 Horda</button>
               <button class="btn sm secondary" onclick="loadBestiaryToCombatForm('${escapeHtml(b.id)}')">Editar</button>
+              <button class="btn sm secondary" onclick="copyBestiaryCardText('${escapeHtml(b.id)}')">Copiar Ficha</button>
               ${isCustom ? `<button class="btn sm danger" onclick="deleteCustomBestiaryEntry('${escapeHtml(b.id)}')">Excluir</button>` : ""}
             </div>
           </div>
@@ -4981,9 +5449,33 @@
 
     window.resetBestiaryFilters = () => {
       document.getElementById("bestiarySearchInput").value = "";
+      if (document.getElementById("bestiarySagaFilter")) {
+        document.getElementById("bestiarySagaFilter").value = "all";
+      }
       document.getElementById("bestiaryCategoryFilter").value = "all";
       document.getElementById("bestiaryTierFilter").value = "all";
       renderBestiary();
+    };
+
+    window.copyBestiaryCardText = (bestiaryId) => {
+      const b = getAllBestiaryEntries().find((x) => x.id === bestiaryId);
+      if (!b) return;
+      const pdVal = safeNum(b.pd, 4);
+      const attrsStr = formatBestiaryAttrsLine(b.attrs) || "Padrão";
+      const abStr = (b.abilities || []).map((a) => `- ${a.name}: ${a.info}`).join("
+");
+      const txt = [
+        `=== ${b.name.toUpperCase()} (${b.saga || "Geral"} • ${b.tier}) ===`,
+        `PV: ${b.hp} | PD: ${pdVal} | CA: ${b.ca} | Ataque: 1d20${fmtMod(b.atkBonus)} | Dano: ${b.dmgExpr}`,
+        `Status: ${attrsStr}`,
+        `Akuma no Mi: ${b.devilFruit || "Nenhuma"} | Haki: ${b.haki || "Nenhum"}`,
+        `Passiva: ${b.trait || "-"}`,
+        abStr ? `Habilidades:
+${abStr}` : ""
+      ].filter(Boolean).join("
+");
+      navigator.clipboard?.writeText(txt);
+      showToast(`Ficha de "${b.name}" copiada!`);
     };
 
     window.spawnBestiaryCreature = (bestiaryId, count = 1) => {
@@ -4993,6 +5485,7 @@
 
       const qty = Math.max(1, Math.min(10, Number(count) || 1));
       const existingCount = combatants.filter((c) => c.bestiaryId === entry.id || c.name.startsWith(entry.name)).length;
+      const entryPd = safeNum(entry.pd, Math.max(1, 2 + (safeNum(entry.attrs?.pre, 0) * 2)));
 
       for (let i = 0; i < qty; i++) {
         const indexNum = existingCount + i + 1;
@@ -5007,18 +5500,22 @@
           side: entry.side || "enemy",
           hp: safeNum(entry.hp, 50),
           maxHp: safeNum(entry.hp, 50),
+          pd: entryPd,
+          maxPd: entryPd,
           ca: safeNum(entry.ca, 12),
           initMod: safeNum(entry.initMod, 0),
           initRoll,
           atkBonus: safeNum(entry.atkBonus, 2),
-          dmgExpr: entry.dmgExpr || "1d8+2"
+          dmgExpr: entry.dmgExpr || "1d8+2",
+          trait: entry.trait || "",
+          abilities: Array.isArray(entry.abilities) ? entry.abilities : []
         });
       }
 
       combatants.sort((a, b) => b.initRoll - a.initRoll);
       saveCombatLocal();
       renderCombatTracker();
-      pushCombatLog(`Bestiário: <strong>${qty}x ${escapeHtml(entry.name)}</strong> invocado(s) na cena!`);
+      pushCombatLog(`Bestiário: <strong>${qty}x ${escapeHtml(entry.name)}</strong> invocado(s) na cena (PV ${entry.hp} • PD ${entryPd})!`);
       showToast(`${qty}x ${entry.name} adicionado(s) ao combate!`);
     };
 
@@ -5055,16 +5552,25 @@
       customBestiary.unshift({
         id: "bst_custom_" + Math.random().toString(36).slice(2, 9),
         name,
+        saga: "Customizado",
+        arc: "Mesa Atual",
         category: "Customizado",
         tier: hp >= 160 ? "Colosso" : (hp >= 100 ? "Chefe" : (hp >= 60 ? "Elite" : "Capanga")),
         side,
+        bounty: 0,
+        attrs: { for: Math.max(0, atkBonus - 2), vig: Math.max(0, Math.round((hp - 50) / 10)), agi: initMod, int: 0, sab: 0, pre: 1 },
         hp,
+        pd: 4,
         ca,
         initMod,
         atkBonus,
         dmgExpr,
+        devilFruit: "Nenhuma",
         haki: "Customizado",
-        trait: "Criatura personalizada salva pelo Mestre da campanha."
+        trait: "Criatura personalizada salva pelo Mestre da campanha.",
+        abilities: [
+          { name: "Ataque Principal", cost: "Livre", info: `1d20${fmtMod(atkBonus)} • Dano ${dmgExpr}` }
+        ]
       });
 
       saveCustomBestiary();
@@ -5235,6 +5741,22 @@
                 <div class="progress-bar"><div class="progress-fill" style="width:${hpPct}%"></div></div>
               </div>
 
+              ${typeof c.pd === "number" ? `
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+                  <span>PD (Determinação): <strong>${c.pd} / ${c.maxPd || c.pd}</strong></span>
+                  <div style="display:flex; gap:4px;">
+                    <button class="btn sm secondary" onclick="adjustCombatantPd('${escapeHtml(c.id)}', -1)">-1 PD</button>
+                    <button class="btn sm secondary" onclick="adjustCombatantPd('${escapeHtml(c.id)}', 1)">+1 PD</button>
+                  </div>
+                </div>
+              </div>` : ""}
+
+              ${Array.isArray(c.abilities) && c.abilities.length ? `
+              <div style="font-size:0.76rem; background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; padding:6px 8px;">
+                ${c.abilities.map((ab) => `<div><strong style="color:var(--gold);">${escapeHtml(ab.name)}</strong>: <span class="muted">${escapeHtml(ab.info)}</span></div>`).join("")}
+              </div>` : ""}
+
               <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
                 <select id="target_sel_${escapeHtml(c.id)}" style="flex:1; min-width:160px; padding:6px 8px; font-size:0.8rem;">
                   ${targetOptions}
@@ -5364,6 +5886,16 @@
       const c = combatants.find((x) => x.id === id);
       if (!c) return;
       c.hp = Math.max(0, Math.min(c.maxHp, c.hp + delta));
+      saveCombatLocal();
+      renderCombatTracker();
+    };
+
+    window.adjustCombatantPd = (id, delta) => {
+      if (!ensureGmCombatAccess()) return;
+      const c = combatants.find((x) => x.id === id);
+      if (!c || typeof c.pd !== "number") return;
+      const maxPd = c.maxPd || c.pd;
+      c.pd = Math.max(0, Math.min(maxPd, c.pd + delta));
       saveCombatLocal();
       renderCombatTracker();
     };
