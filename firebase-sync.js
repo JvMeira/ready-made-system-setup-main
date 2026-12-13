@@ -222,6 +222,9 @@ export async function saveCharacterSheet({
     const payload = await runTransaction(db, async (transaction) => {
       const snapshot = await transaction.get(syncToCampaign ? sheetRef : privateRef);
       const latest = snapshot.exists() ? snapshot.data() : {};
+      if (syncToCampaign && !snapshot.exists() && baseline && !activate) {
+        throw new Error("A ficha ativa foi removida da campanha. Crie uma nova ficha ou ative outra antes de salvar.");
+      }
       if (latest.id && latest.id !== captured.id && !activate) {
         throw new Error("A ficha ativa mudou. Reabra a ficha antes de salvar; suas alterações não foram enviadas.");
       }
@@ -241,6 +244,31 @@ export async function saveCharacterSheet({
       return data;
     });
     return { ok: true, id: captured.id, campaignCode: camp, payload };
+  } catch (error) { throw syncError(error); }
+}
+
+// Exclui a ficha ativa e seus espelhos sem apagar a biblioteca privada pelo Mestre.
+// A checagem do id evita excluir uma ficha nova ativada enquanto o painel estava aberto.
+export async function deleteCharacterSheet({
+  db = getFirestoreInstance(), campaignId, memberUid, characterId, actorUid,
+}) {
+  try {
+    if (!campaignId || !memberUid || !characterId || !actorUid) {
+      throw new Error("Indique campanha, jogador e ficha antes de excluir.");
+    }
+    const sheetRef = campaignMemberSheetRef(db, campaignId, memberUid);
+    const mirrorRef = userCharacterDocRef(db, memberUid, campaignId);
+    const libraryRef = userCharacterDocRef(db, memberUid, `${campaignId}__${characterId}`);
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(sheetRef);
+      if (snapshot.exists() && snapshot.data().id !== characterId) {
+        throw new Error("O jogador trocou de ficha. Atualize o painel antes de excluir.");
+      }
+      transaction.delete(sheetRef);
+      transaction.delete(mirrorRef);
+      if (actorUid === memberUid) transaction.delete(libraryRef);
+    });
+    return { ok: true, id: characterId };
   } catch (error) { throw syncError(error); }
 }
 

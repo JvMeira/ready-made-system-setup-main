@@ -2392,7 +2392,7 @@
     import { doc, getDoc, getDocFromServer, setDoc, updateDoc, deleteDoc, writeBatch,
       addDoc, collection, getDocs, onSnapshot, query, where, orderBy, limit,
       serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { saveCharacterSheet, updateSheetVitals } from "./firebase-sync.js";
+    import { saveCharacterSheet, updateSheetVitals, deleteCharacterSheet } from "./firebase-sync.js";
     import { sameSheet, mergeSheetChanges } from "./sheet-state.js";
 
     const ROLES = [
@@ -3270,39 +3270,38 @@
     };
 
     window.createNewCharacterSlot = async () => {
+      if (trocandoFicha) return;
+      trocandoFicha = true;
       const estavaEditando = !!editingTarget;
-      await salvarPendenteDoMestre();
-      editingTarget = null;
-      document.getElementById("gmEditingBanner").style.display = "none";
-
       const campId = getCampanhaAtivaId();
       const nuvem = !!(db && currentUser && campId);
-
       try {
-        if (nuvem && !estavaEditando) await guardarFichaAtualNaBiblioteca();
-      } catch (err) {
-        console.error(err);
-        showToast("Não consegui guardar a ficha atual. Nada foi apagado; tente de novo.");
-        atualizarMenuFichas();
-        return;
-      }
+        await salvarPendenteDoMestre();
+        editingTarget = null;
+        document.getElementById("gmEditingBanner").style.display = "none";
+        clearTimeout(timerAutosavePlayer);
 
-      charData = fichaEmBranco();
-      writeCharToForm();
-      syncAll();
+        // Sem ficha ativa confirmada não há uma cópia da campanha para salvar novamente.
+        if (nuvem && !estavaEditando && ultimaFichaConfirmada) {
+          await guardarFichaAtualNaBiblioteca();
+        }
 
-      if (nuvem) {
-        try {
+        // aplicarFicha evita que o formulário novo dispare o autosave da ficha anterior.
+        aplicarFicha(fichaEmBranco(), false);
+        if (nuvem) {
           await publicarFichaAtiva();
           showToast("Nova ficha criada! A anterior continua guardada no menu.");
-        } catch (err) {
-          console.error(err);
-          showToast("Nova ficha criada, mas não foi salva na nuvem: " + traduzirErroFirestore(err));
+        } else {
+          ultimaFichaConfirmada = null;
+          showToast("Nova ficha iniciada!");
         }
-      } else {
-        showToast("Nova ficha iniciada!");
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível criar a nova ficha: " + traduzirErroFirestore(err));
+      } finally {
+        trocandoFicha = false;
+        atualizarMenuFichas();
       }
-      atualizarMenuFichas();
     };
 
     window.copySheetText = () => {
@@ -3971,7 +3970,16 @@
       const ctx = contextoAtual();
       unsubFicha = onSnapshot(doc(db, "campanhas", campId, "fichas", uid), (snap) => {
         if (!contextoValido(ctx) || editingTarget || trocandoFicha || snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
-        if (!snap.exists()) return; // A biblioteca privada continua disponível após remoção pelo Mestre.
+        if (!snap.exists()) {
+          // Não deixe o autosave recriar uma ficha que o Mestre removeu.
+          clearTimeout(timerAutosavePlayer);
+          if (ultimaFichaConfirmada) {
+            ultimaFichaConfirmada = null;
+            statusFicha("A ficha ativa foi removida da campanha. Ative outra ou crie uma nova.");
+            atualizarMenuFichas();
+          }
+          return; // A biblioteca privada continua disponível após remoção pelo Mestre.
+        }
         const remote = snap.data();
         if (remote.mutationId && remote.mutationId === ultimaFichaConfirmada?.mutationId) return;
         if (remote.id !== charData.id && !sameSheet(charData, ultimaFichaConfirmada)) {
@@ -4174,7 +4182,7 @@
       if (!db || !currentUser || !campId || editingTarget) return;
       trocandoFicha = true;
       try {
-        await guardarFichaAtualNaBiblioteca();
+        if (ultimaFichaConfirmada) await guardarFichaAtualNaBiblioteca();
         let alvo = bibliotecaFichas.find((f) => f.id === novoId);
         if (!alvo) {
           const snap = await getDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, novoId)));
@@ -4197,12 +4205,22 @@
 
     window.excluirFichaAtiva = async () => {
       const campId = getCampanhaAtivaId();
-      if (!db || !currentUser || !campId || editingTarget) return;
+      if (!db || !currentUser || !campId || editingTarget || trocandoFicha) return;
+      const ctx = contextoAtual();
+      const excluidaId = charData.id;
       const nome = charData.name || "esta ficha";
-      if (!window.confirm(`Excluir a ficha "${nome}"?\n\nEla some do seu menu e não dá para desfazer.`)) return;
+      if (!window.confirm(`Excluir a ficha "${nome}"?\n\nEla some da campanha e do seu menu, e não dá para desfazer.`)) return;
+      trocandoFicha = true;
+      clearTimeout(timerAutosavePlayer);
       try {
-        await deleteDoc(doc(db, "users", currentUser.uid, "characters", idBiblioteca(campId, charData.id)));
-        bibliotecaFichas = bibliotecaFichas.filter((f) => f.id !== charData.id);
+        // Termina gravações antigas antes da exclusão para que nenhuma recrie a ficha.
+        await filaSalvamento;
+        if (!contextoValido(ctx)) return;
+        await deleteCharacterSheet({ db, campaignId: campId, memberUid: ctx.uid,
+          characterId: excluidaId, actorUid: ctx.uid });
+        if (!contextoValido(ctx)) return;
+        bibliotecaFichas = bibliotecaFichas.filter((f) => f.id !== excluidaId);
+        ultimaFichaConfirmada = null;
         const proxima = bibliotecaFichas[0];
         await ativarFicha(proxima ? proxima : fichaEmBranco());
         showToast(`Ficha "${nome}" excluída.`);
@@ -4210,6 +4228,7 @@
         console.error(err);
         showToast("Não foi possível excluir: " + traduzirErroFirestore(err));
       } finally {
+        trocandoFicha = false;
         atualizarMenuFichas();
       }
     };
@@ -4419,8 +4438,11 @@
         const found = library.docs.find((d) => d.id.startsWith(ctx.camp + "__"));
         dados = found ? found.data() : fichaEmBranco();
       }
-      aplicarFicha({ ...DEFAULT_CHAR(), ...dados, campaignCode: ctx.camp });
-      statusFicha(snap.exists() ? "✓ Ficha carregada da campanha." : "Ficha pronta. Clique em Salvar para publicar.");
+      aplicarFicha({ ...DEFAULT_CHAR(), ...dados, campaignCode: ctx.camp }, snap.exists());
+      if (!snap.exists()) ultimaFichaConfirmada = null;
+      statusFicha(snap.exists()
+        ? "✓ Ficha carregada da campanha."
+        : "Nenhuma ficha ativa na campanha. Clique em Salvar para publicar ou crie uma nova.");
     }
 
     async function loadSharedBestiaryFromCloud() {
@@ -4474,13 +4496,14 @@
       const silencioso = !!opts?.silencioso;
       readFormToChar();
       const ctx = contextoAtual();
-      if (!ctx.camp || !currentUser || !ultimaFichaConfirmada) {
+      if (!ctx.camp || !currentUser || (editingTarget && !ultimaFichaConfirmada)) {
         if (!silencioso) showToast("Entre na conta e carregue uma campanha antes de salvar.");
         return false;
       }
       const alvoUid = editingTarget?.uid || ctx.uid;
       const captured = structuredClone({ ...charData, campaignCode: ctx.camp });
       const base = structuredClone(ultimaFichaConfirmada);
+      const ativando = !editingTarget && !base;
       const email = currentUser.email || "";
       clearTimeout(timerAutosavePlayer); clearTimeout(timerAutosaveMestre);
       const salvar = async () => {
@@ -4488,7 +4511,8 @@
         statusFicha("Salvando na campanha...");
         try {
           const result = await saveCharacterSheet({ db, charData: captured, actorUid: ctx.uid,
-            actorEmail: email, targetUid: alvoUid, campaignCode: ctx.camp, baseline: base });
+            actorEmail: email, targetUid: alvoUid, campaignCode: ctx.camp,
+            baseline: ativando ? null : base, activate: ativando });
           if (!contextoValido(ctx) || (editingTarget?.uid || ctx.uid) !== alvoUid) return true;
           const editsNovas = mergeSheetChanges(result.payload, captured, charData);
           ultimaFichaConfirmada = structuredClone(result.payload);
@@ -4726,11 +4750,13 @@
       );
       if (!ok) return;
 
+      const ctx = contextoAtual();
       try {
-        const batch = writeBatch(db);
-        batch.delete(doc(db, "campanhas", campId, "fichas", playerId));
-        batch.delete(doc(db, "users", playerId, "characters", campId));
-        await batch.commit();
+        if (editingTarget?.uid === playerId) clearTimeout(timerAutosaveMestre);
+        await filaSalvamento;
+        if (!contextoValido(ctx)) return;
+        await deleteCharacterSheet({ db, campaignId: campId, memberUid: playerId,
+          characterId: p.id, actorUid: ctx.uid });
 
         if (editingTarget?.uid === playerId) {
           editingTarget = null;

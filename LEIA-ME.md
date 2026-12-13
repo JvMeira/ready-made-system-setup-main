@@ -1,6 +1,6 @@
 # One Piece RPG — pacote corrigido
 
-Este pacote preserva o sistema enviado e corrige o salvamento das fichas, a troca da ficha ativa, a sincronização entre jogador e Mestre e as permissões de acesso.
+Este pacote preserva o sistema enviado e corrige o salvamento das fichas, a troca da ficha ativa, a sincronização entre jogador e Mestre, a criação e exclusão de fichas e as permissões de acesso.
 
 ## Arquivos que devem acompanhar a página
 
@@ -40,6 +40,10 @@ As regras precisam ser publicadas no banco `oprpg`. Publicar somente no banco `(
 - A biblioteca privada continua acessível ao seu dono mesmo depois que ele deixa uma campanha.
 - Entrar por convite, restaurar backups e carregar o navio e o mapa usam os mesmos caminhos e campos das regras.
 - Os acompanhamentos em tempo real são encerrados ao sair ou trocar de campanha, evitando que dados da sessão anterior continuem chegando.
+- Excluir uma ficha aguarda os salvamentos pendentes e impede que uma gravação antiga a recrie.
+- Quando o Mestre remove uma ficha ativa, o salvamento automático do jogador não a publica novamente.
+- Jogadores podem criar novas fichas e excluir somente as próprias; a exclusão de fichas de outras pessoas continua bloqueada.
+- A exclusão confere o identificador da ficha para não apagar uma nova ficha ativada durante a operação.
 
 ## Verificação recomendada no Firebase real
 
@@ -50,16 +54,19 @@ Use uma conta de Mestre e uma conta de jogador de teste, em navegadores diferent
 3. Com o Mestre, altere PV e PD; confirme que o jogador recebe os novos valores sem perder o nome e o atributo alterados.
 4. Troque a ficha ativa do jogador, recarregue, saia e entre novamente; confirme que a ficha escolhida continua ativa.
 5. Confirme que o Mestre vê somente a ficha ativa compartilhada e não as outras fichas da biblioteca privada.
-6. Remova o jogador de teste da campanha; ele deve perder o acesso à ficha compartilhada da campanha, mas conservar as fichas da própria biblioteca.
+6. Com o jogador, crie uma nova ficha, confirme que ela aparece no menu e recarregue a página.
+7. Com o jogador, exclua uma ficha dele, recarregue e confirme que ela não reaparece. Tente excluir a ficha de outra pessoa somente se houver uma conta de teste para isso; o acesso deve ser recusado.
+8. Com o Mestre, exclua a ficha ativa do jogador enquanto a conta dele estiver aberta. Ela não deve reaparecer; o jogador ainda deve conseguir criar ou ativar outra ficha.
+9. Remova o jogador de teste da campanha; ele deve perder o acesso à ficha compartilhada da campanha, mas conservar as fichas da própria biblioteca.
 
 A validação no Firebase real precisa ser feita depois da publicação das regras e com contas do proprietário. Os testes deste pacote usaram somente o emulador local.
 
 ## Testes incluídos
 
-Foram aprovados 15 testes locais:
+Foram aprovados 20 testes locais:
 
 - 3 testes de comparação, mesclagem e preservação de alterações;
-- 12 testes no emulador do Firestore, cobrindo salvamento, concorrência, troca de ficha, convites, restauração e permissões.
+- 17 testes no emulador do Firestore, cobrindo salvamento, concorrência, troca, criação e exclusão de ficha, convites, restauração e permissões.
 
 Para repeti-los em um computador com Node.js e Java instalados:
 
