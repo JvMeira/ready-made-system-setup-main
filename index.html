@@ -981,16 +981,44 @@
       z-index: 20;
     }
     .map-token-avatar {
-      width: 46px;
-      height: 46px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       border: 2.5px solid var(--sea);
       background: var(--bg-card);
       overflow: hidden;
       display: grid;
       place-items: center;
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+      position: relative;
+    }
+    .map-token-avatar svg,
+    .map-token-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      pointer-events: none;
+    }
+    .bestiary-token-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid var(--border-gold);
+      background: var(--bg-input);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .bestiary-token-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
     }
     .map-token.enemy .map-token-avatar {
       border-color: var(--crimson);
@@ -2311,20 +2339,30 @@
                 <input id="mapCustomUrlInput" type="url" placeholder="https://..." oninput="setCustomMapUrl(this.value)" />
               </div>
               <div class="field">
-                <label for="mapNpcNameInput">Nome do NPC / Inimigo no Mapa</label>
-                <input id="mapNpcNameInput" type="text" placeholder="Ex.: Navio da Marinha / Arlong" />
+                <label for="mapNamedNpcSelect">NPC Nomeado (Bestiário — com retrato próprio)</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <select id="mapNamedNpcSelect" style="flex:1; min-width:180px;"></select>
+                  <button type="button" class="btn sm" onclick="addNamedNpcToMapFromSelect()">+ Invocar NPC</button>
+                  <button type="button" class="btn sm secondary" onclick="spawnAllEastBlueNamedTokens()" title="Coloca tokens dos principais NPCs nomeados no mapa">Todos East Blue</button>
+                </div>
               </div>
               <div class="field">
-                <label for="mapNpcSideSelect">Tipo de Token</label>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <select id="mapNpcSideSelect" style="flex:1; min-width:130px;">
-                    <option value="enemy">Inimigo / Rival</option>
+                <label for="mapNpcNameInput">Token Avulso / Customizado (Nome + Imagem opcional)</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <input id="mapNpcNameInput" type="text" placeholder="Ex.: Navio da Marinha / Capitão" style="flex:1; min-width:130px;" />
+                  <select id="mapNpcSideSelect" style="width:128px;">
+                    <option value="enemy">Inimigo</option>
                     <option value="ally">Aliado / NPC</option>
                   </select>
+                  <button type="button" class="btn sm secondary" onclick="document.getElementById('mapNpcAvatarFileInput').click()" title="Escolher imagem do aparelho">📷 Foto</button>
+                  <input type="file" id="mapNpcAvatarFileInput" accept="image/*" style="display:none;" onchange="handleMapNpcAvatarFile(event)" />
                   <button type="button" class="btn sm" onclick="addMapNpcToken()">+ Token</button>
-                  <button type="button" class="btn sm secondary" onclick="clearNpcMapTokens()" title="Remove apenas tokens de NPCs e inimigos">Limpar NPCs</button>
-                  <button type="button" class="btn sm danger" onclick="clearAllMapTokens()" title="Remove todos os tokens do mapa">Limpar Todos</button>
                 </div>
+                <input id="mapNpcAvatarUrlInput" type="url" placeholder="Ou cole URL da imagem do NPC (https://...) — opcional" style="margin-top:6px; font-size:0.82rem; padding:7px 10px;" />
+              </div>
+              <div class="field full" style="display:flex; flex-direction:row; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn sm secondary" onclick="clearNpcMapTokens()" title="Remove apenas tokens de NPCs e inimigos">Limpar NPCs</button>
+                <button type="button" class="btn sm danger" onclick="clearAllMapTokens()" title="Remove todos os tokens do mapa">Limpar Todos</button>
               </div>
             </div>
           </div>
@@ -2774,6 +2812,7 @@
       const s = String(src || "").trim();
       if (!s) return "";
       if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return s;
+      if (/^data:image\/svg\+xml;utf8,/i.test(s)) return s;
       if (/^https?:\/\//i.test(s)) return s;
       return "";
     }
@@ -3282,6 +3321,7 @@
       if (typeof renderEconomyUI === "function") renderEconomyUI();
       localStorage.setItem("op_rpg_char_local", JSON.stringify(charData));
       atualizarRotuloFichaAtual();
+      if (typeof syncPlayerAvatarToMapToken === "function") syncPlayerAvatarToMapToken();
       if (editingTarget) agendarAutosaveMestre();
     }
 
@@ -4821,6 +4861,7 @@
           const items = [];
           snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
           renderRosterCards(items);
+          if (typeof refreshRosterAvatarsOnMap === "function") refreshRosterAvatarsOnMap(items);
         },
         (err) => {
           console.error("Erro ao escutar fichas:", err);
@@ -5585,13 +5626,18 @@
         return `
           <div class="compendium-card">
             <div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
-                <div>
-                  <h3>${escapeHtml(b.name)}</h3>
-                  <p class="muted" style="font-size:0.76rem;">
-                    ${b.saga ? `<strong>${escapeHtml(b.saga)}</strong>` : ""}${b.arc ? ` (${escapeHtml(b.arc)})` : ""} • ${escapeHtml(b.category)}
-                    ${safeNum(b.bounty) > 0 ? ` • <span style="color:var(--gold); font-weight:600;">฿ ${fmtNum(b.bounty)}</span>` : ""}
-                  </p>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                  <div class="bestiary-token-thumb">
+                    <img src="${escapeHtml(getBestiaryTokenAvatar(b))}" alt="${escapeHtml(b.name)}" />
+                  </div>
+                  <div style="min-width:0;">
+                    <h3>${escapeHtml(b.name)}</h3>
+                    <p class="muted" style="font-size:0.76rem;">
+                      ${b.saga ? `<strong>${escapeHtml(b.saga)}</strong>` : ""}${b.arc ? ` (${escapeHtml(b.arc)})` : ""} • ${escapeHtml(b.category)}
+                      ${safeNum(b.bounty) > 0 ? ` • <span style="color:var(--gold); font-weight:600;">฿ ${fmtNum(b.bounty)}</span>` : ""}
+                    </p>
+                  </div>
                 </div>
                 <span class="pill ${tierPillClass}">${escapeHtml(b.tier)}</span>
               </div>
@@ -5618,6 +5664,7 @@
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
               <button class="btn sm" onclick="spawnBestiaryCreature('${escapeHtml(b.id)}', 1)">+ Invocar (1)</button>
               <button class="btn sm secondary" onclick="spawnBestiaryCreature('${escapeHtml(b.id)}', 3)">+3 Horda</button>
+              <button class="btn sm secondary" onclick="spawnBestiaryTokenOnMap('${escapeHtml(b.id)}')" title="Cria um token com a imagem deste personagem no Mapa">+ Token no Mapa</button>
               <button class="btn sm secondary" onclick="loadBestiaryToCombatForm('${escapeHtml(b.id)}')">Editar</button>
               <button class="btn sm secondary" onclick="copyBestiaryCardText('${escapeHtml(b.id)}')">Copiar Ficha</button>
               ${isCustom ? `<button class="btn sm danger" onclick="deleteCustomBestiaryEntry('${escapeHtml(b.id)}')">Excluir</button>` : ""}
@@ -6524,6 +6571,243 @@
     // =========================================================================
     // MAPA INTERATIVO DA CAMPANHA (TOKENS PLAYER / MESTRE + SINCRONIZAÇÃO)
     // =========================================================================
+    function buildNpcPortraitSvg({ bg1, bg2, skin, hair, hairStyle, accessory, eyes, scar, label }) {
+      const hairs = {
+        spiky: `<path d="M24 44 L22 22 L34 30 L44 16 L50 28 L60 15 L66 30 L78 21 L76 44 Z" fill="${hair}"/>`,
+        long: `<path d="M24 42 Q22 16 50 16 Q78 16 76 42 L80 78 L68 74 L68 44 L32 44 L32 74 L20 78 Z" fill="${hair}"/>`,
+        slick: `<path d="M26 42 Q26 18 50 18 Q74 18 74 42 Q66 30 50 30 Q34 30 26 42 Z" fill="${hair}"/>`,
+        afro: `<circle cx="50" cy="36" r="28" fill="${hair}"/>`,
+        mohawk: `<path d="M43 12 L57 12 L55 34 L45 34 Z" fill="${hair}"/><path d="M27 42 Q28 24 50 24 Q72 24 73 42 Z" fill="${hair}"/>`,
+        hat_clown: `<path d="M20 34 Q50 14 80 34 L72 40 Q50 28 28 40 Z" fill="#1d4ed8"/><circle cx="24" cy="35" r="7" fill="#ef4444"/><circle cx="76" cy="35" r="7" fill="#ef4444"/><path d="M26 42 L24 68 L34 64 L34 44 Z" fill="${hair}"/><path d="M74 42 L76 68 L66 64 L66 44 Z" fill="${hair}"/>`,
+        hat_marine: `<path d="M26 32 Q50 16 74 32 L78 38 L22 38 Z" fill="#f8fafc"/><rect x="24" y="34" width="52" height="5" rx="2" fill="#1e3a8a"/><text x="50" y="30" font-size="8" font-weight="800" fill="#1e3a8a" text-anchor="middle" font-family="sans-serif">MARINE</text>`,
+        hat_mihawk: `<ellipse cx="50" cy="33" rx="38" ry="8" fill="#18181b"/><path d="M32 33 Q36 14 50 14 Q64 14 68 33 Z" fill="#18181b"/><path d="M62 20 Q78 8 84 16 Q74 22 64 25 Z" fill="#f8fafc"/>`,
+        hat_jango: `<path d="M30 34 Q50 14 70 34 Z" fill="#a855f7"/><rect x="24" y="33" width="52" height="4" rx="2" fill="#581c87"/>`,
+        bandana: `<path d="M27 38 Q50 20 73 38 L73 44 Q50 34 27 44 Z" fill="#b91c1c"/>`,
+        bald: `<path d="M28 42 Q29 20 50 20 Q71 20 72 42 Z" fill="${skin}"/>`
+      };
+
+      const accessories = {
+        clown_nose: `<circle cx="50" cy="54" r="6.5" fill="#dc2626"/><circle cx="48" cy="52" r="2" fill="#fca5a5"/>`,
+        glasses_kuro: `<rect x="33" y="45" width="13" height="8" rx="2" fill="rgba(255,255,255,0.25)" stroke="#111827" stroke-width="2"/><rect x="54" y="45" width="13" height="8" rx="2" fill="rgba(255,255,255,0.25)" stroke="#111827" stroke-width="2"/><line x1="46" y1="49" x2="54" y2="49" stroke="#111827" stroke-width="2"/>`,
+        heart_glasses: `<path d="M34 46 C34 43,39 43,40 46 C41 43,46 43,46 46 C46 50,40 54,40 54 C40 54,34 50,34 46 Z" fill="#ec4899"/><path d="M54 46 C54 43,59 43,60 46 C61 43,66 43,66 46 C66 50,60 54,60 54 C60 54,54 50,54 46 Z" fill="#ec4899"/>`,
+        tashigi_glasses: `<rect x="34" y="46" width="12" height="7" rx="2" fill="none" stroke="#dc2626" stroke-width="2"/><rect x="54" y="46" width="12" height="7" rx="2" fill="none" stroke="#dc2626" stroke-width="2"/><line x1="46" y1="49" x2="54" y2="49" stroke="#dc2626" stroke-width="2"/>`,
+        cigars: `<rect x="57" y="61" width="16" height="3.2" rx="1" transform="rotate(14 57 61)" fill="#92400e"/><circle cx="73" cy="65" r="2" fill="#f97316"/><path d="M74 60 Q78 52 73 45" stroke="rgba(255,255,255,0.75)" stroke-width="2" fill="none"/>`,
+        saw_nose: `<polygon points="50,36 45,56 55,56" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/><line x1="46" y1="44" x2="54" y2="44" stroke="#334155" stroke-width="1.2"/><line x1="45" y1="50" x2="55" y2="50" stroke="#334155" stroke-width="1.2"/>`,
+        octopus_snout: `<ellipse cx="50" cy="58" rx="8" ry="6" fill="${skin}" stroke="#7c2d12" stroke-width="1.5"/><circle cx="50" cy="58" r="3.5" fill="#451a03"/>`,
+        big_lips: `<ellipse cx="50" cy="61" rx="11" ry="5.5" fill="#fb7185" stroke="#881337" stroke-width="1.5"/><line x1="39" y1="61" x2="61" y2="61" stroke="#881337" stroke-width="1.3"/>`,
+        gold_armor: `<path d="M20 84 Q50 70 80 84 L84 100 L16 100 Z" fill="#eab308" stroke="#854d0e" stroke-width="2"/>`,
+        hawk_eyes: `<circle cx="40" cy="49" r="4.2" fill="#facc15"/><circle cx="40" cy="49" r="1.8" fill="#09090b"/><circle cx="60" cy="49" r="4.2" fill="#facc15"/><circle cx="60" cy="49" r="1.8" fill="#09090b"/><path d="M46 66 L50 70 L54 66" stroke="#18181b" stroke-width="2" fill="none"/>`,
+        gas_mask: `<rect x="36" y="55" width="28" height="14" rx="5" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/><circle cx="43" cy="62" r="3" fill="#0f172a"/><circle cx="57" cy="62" r="3" fill="#0f172a"/>`,
+        none: ``
+      };
+
+      const eyeSvg = accessory === "hawk_eyes" ? "" : `
+        <circle cx="40" cy="49" r="3" fill="${eyes || "#0f172a"}"/>
+        <circle cx="60" cy="49" r="3" fill="${eyes || "#0f172a"}"/>
+        <path d="M34 44 L45 46" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M66 44 L55 46" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+      `;
+
+      const scarSvg = scar ? `<path d="M56 38 L66 56" stroke="#991b1b" stroke-width="2.2" stroke-linecap="round"/>` : "";
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" fill="url(#g)"/>
+        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(245,194,66,0.45)" stroke-width="2"/>
+        <path d="M22 98 Q26 74 50 74 Q74 74 78 98 Z" fill="#1e293b"/>
+        <rect x="42" y="64" width="16" height="14" rx="5" fill="${skin}"/>
+        <ellipse cx="50" cy="50" rx="22" ry="25" fill="${skin}"/>
+        ${hairs[hairStyle] || hairs.spiky}
+        ${eyeSvg}
+        ${scarSvg}
+        <path d="M42 63 Q50 67 58 63" stroke="#451a03" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        ${accessories[accessory] || ""}
+        ${label ? `<rect x="12" y="82" width="76" height="14" rx="7" fill="rgba(7,17,30,0.85)"/><text x="50" y="92" font-size="8.5" font-weight="800" fill="#f5c242" text-anchor="middle" font-family="sans-serif">${label}</text>` : ""}
+      </svg>`;
+
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    const NAMED_NPC_PORTRAITS = {
+      eb_alvida_pre: buildNpcPortraitSvg({ bg1: "#7f1d1d", bg2: "#1f2937", skin: "#f5cba7", hair: "#111827", hairStyle: "long", accessory: "none", label: "ALVIDA" }),
+      eb_morgan: buildNpcPortraitSvg({ bg1: "#1e3a8a", bg2: "#0f172a", skin: "#e5b887", hair: "#f8fafc", hairStyle: "hat_marine", accessory: "none", scar: true, label: "MORGAN" }),
+      eb_cabaji: buildNpcPortraitSvg({ bg1: "#312e81", bg2: "#0f172a", skin: "#f3d2b3", hair: "#1e293b", hairStyle: "long", accessory: "none", label: "CABAJI" }),
+      eb_mohji_richie: buildNpcPortraitSvg({ bg1: "#78350f", bg2: "#1c1917", skin: "#f3d2b3", hair: "#f8fafc", hairStyle: "afro", accessory: "none", label: "MOHJI" }),
+      eb_buggy: buildNpcPortraitSvg({ bg1: "#991b1b", bg2: "#1e3a8a", skin: "#fef2f2", hair: "#38bdf8", hairStyle: "hat_clown", accessory: "clown_nose", label: "BUGGY" }),
+      eb_kuro: buildNpcPortraitSvg({ bg1: "#18181b", bg2: "#3f3f46", skin: "#f3d2b3", hair: "#09090b", hairStyle: "slick", accessory: "glasses_kuro", label: "KURO" }),
+      eb_jango: buildNpcPortraitSvg({ bg1: "#581c87", bg2: "#1e1b4b", skin: "#e5b887", hair: "#1f2937", hairStyle: "hat_jango", accessory: "heart_glasses", label: "JANGO" }),
+      eb_gin: buildNpcPortraitSvg({ bg1: "#374151", bg2: "#111827", skin: "#e2b48a", hair: "#111827", hairStyle: "bandana", accessory: "none", label: "GIN" }),
+      eb_don_krieg: buildNpcPortraitSvg({ bg1: "#a16207", bg2: "#1c1917", skin: "#d9a066", hair: "#475569", hairStyle: "slick", accessory: "gold_armor", label: "DON KRIEG" }),
+      eb_hatchan: buildNpcPortraitSvg({ bg1: "#9a3412", bg2: "#1e293b", skin: "#fdba74", hair: "#f8fafc", hairStyle: "spiky", accessory: "octopus_snout", label: "HATCHAN" }),
+      eb_kuroobi: buildNpcPortraitSvg({ bg1: "#1e40af", bg2: "#0f172a", skin: "#93c5fd", hair: "#0f172a", hairStyle: "slick", accessory: "none", label: "KUROOBI" }),
+      eb_chew: buildNpcPortraitSvg({ bg1: "#0369a1", bg2: "#0f172a", skin: "#7dd3fc", hair: "#0284c7", hairStyle: "spiky", accessory: "big_lips", label: "CHEW" }),
+      eb_arlong: buildNpcPortraitSvg({ bg1: "#0c4a6e", bg2: "#7f1d1d", skin: "#60a5fa", hair: "#09090b", hairStyle: "spiky", accessory: "saw_nose", label: "ARLONG" }),
+      eb_smoker: buildNpcPortraitSvg({ bg1: "#334155", bg2: "#0f172a", skin: "#e5b887", hair: "#f8fafc", hairStyle: "spiky", accessory: "cigars", scar: true, label: "SMOKER" }),
+      eb_tashigi: buildNpcPortraitSvg({ bg1: "#1d4ed8", bg2: "#0f172a", skin: "#fde2e4", hair: "#1e1b4b", hairStyle: "long", accessory: "tashigi_glasses", label: "TASHIGI" }),
+      eb_mihawk: buildNpcPortraitSvg({ bg1: "#3f0d12", bg2: "#09090b", skin: "#f3d2b3", hair: "#09090b", hairStyle: "hat_mihawk", accessory: "hawk_eyes", label: "MIHAWK" }),
+      bst_marine_captain: buildNpcPortraitSvg({ bg1: "#1e3a8a", bg2: "#0f172a", skin: "#e5b887", hair: "#1e293b", hairStyle: "hat_marine", accessory: "none", label: "CAP. MARINHA" }),
+      bst_vice_admiral: buildNpcPortraitSvg({ bg1: "#1d4ed8", bg2: "#111827", skin: "#d9a066", hair: "#cbd5e1", hairStyle: "slick", accessory: "cigars", scar: true, label: "VICE-ALM." }),
+      bst_supernova_rival: buildNpcPortraitSvg({ bg1: "#991b1b", bg2: "#18181b", skin: "#f3d2b3", hair: "#dc2626", hairStyle: "spiky", accessory: "none", scar: true, label: "SUPERNOVA" }),
+      bst_cp9_agent: buildNpcPortraitSvg({ bg1: "#18181b", bg2: "#27272a", skin: "#f3d2b3", hair: "#09090b", hairStyle: "slick", accessory: "gas_mask", label: "CP9" }),
+      bst_pacifista: buildNpcPortraitSvg({ bg1: "#7f1d1d", bg2: "#1f2937", skin: "#e5b887", hair: "#09090b", hairStyle: "long", accessory: "none", label: "PACIFISTA" }),
+      bst_seraphim: buildNpcPortraitSvg({ bg1: "#4c1d95", bg2: "#0f172a", skin: "#b45309", hair: "#f8fafc", hairStyle: "spiky", accessory: "hawk_eyes", label: "SERAPHIM" })
+    };
+
+    function getBestiaryTokenAvatar(entry) {
+      if (!entry) return "";
+      const custom = sanitizeAvatarSrc(entry.avatar || "");
+      if (custom) return custom;
+      if (entry.id && NAMED_NPC_PORTRAITS[entry.id]) return NAMED_NPC_PORTRAITS[entry.id];
+      const shortLbl = String(entry.name || "NPC").split("(")[0].trim().slice(0, 11).toUpperCase();
+      const isEnemy = (entry.side || "enemy") === "enemy";
+      return buildNpcPortraitSvg({
+        bg1: isEnemy ? "#7f1d1d" : "#0369a1",
+        bg2: "#0f172a",
+        skin: "#e5b887",
+        hair: "#1e293b",
+        hairStyle: "spiky",
+        accessory: "none",
+        label: shortLbl
+      });
+    }
+
+    function populateNamedNpcMapSelector() {
+      const sel = document.getElementById("mapNamedNpcSelect");
+      if (!sel) return;
+      const all = getAllBestiaryEntries();
+      sel.innerHTML = all.map((b) => {
+        const sagaTag = b.saga ? `[${b.saga}] ` : "";
+        return `<option value="${escapeHtml(b.id)}">${escapeHtml(sagaTag + b.name)}</option>`;
+      }).join("");
+    }
+
+    let pendingCustomNpcAvatar = "";
+
+    window.handleMapNpcAvatarFile = async (event) => {
+      const file = event.target?.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Selecione um arquivo de imagem válido.");
+        return;
+      }
+      try {
+        pendingCustomNpcAvatar = await compressImageFileToDataUrl(file, 260, 0.82);
+        const urlInp = document.getElementById("mapNpcAvatarUrlInput");
+        if (urlInp) urlInp.value = "";
+        showToast("Foto do NPC carregada! Clique em + Token para colocar no mapa.");
+      } catch (err) {
+        showToast(err.message || "Erro ao processar foto do NPC.");
+      }
+    };
+
+    window.spawnBestiaryTokenOnMap = (bestiaryId, coords = null) => {
+      if (!isCurrentUserGm()) {
+        showToast("Apenas o Mestre pode invocar tokens de NPCs no mapa.");
+        return;
+      }
+      const entry = getAllBestiaryEntries().find((x) => x.id === bestiaryId);
+      if (!entry) return;
+
+      const sameCount = mapState.tokens.filter((t) => t.bestiaryId === entry.id).length;
+      const shortName = entry.name.split("(")[0].trim();
+      const displayName = sameCount > 0 ? `${shortName} #${sameCount + 1}` : shortName;
+      const avatar = getBestiaryTokenAvatar(entry);
+
+      const x = coords?.x ?? Math.min(88, 56 + ((sameCount * 7) % 28));
+      const y = coords?.y ?? Math.min(84, 30 + ((sameCount * 11) % 45));
+
+      mapState.tokens.push({
+        id: "npc_" + entry.id + "_" + Math.random().toString(36).slice(2, 6),
+        bestiaryId: entry.id,
+        uid: null,
+        name: displayName,
+        avatar,
+        side: entry.side || "enemy",
+        x,
+        y
+      });
+
+      renderMapStage();
+      saveMapStateToCloud(true);
+      switchTab("map");
+      showToast(`Token "${displayName}" posicionado no mapa!`);
+    };
+
+    window.addNamedNpcToMapFromSelect = () => {
+      const sel = document.getElementById("mapNamedNpcSelect");
+      if (!sel?.value) return;
+      window.spawnBestiaryTokenOnMap(sel.value);
+    };
+
+    window.spawnAllEastBlueNamedTokens = () => {
+      if (!isCurrentUserGm()) {
+        showToast("Apenas o Mestre pode invocar tokens de NPCs no mapa.");
+        return;
+      }
+      const keyIds = ["eb_alvida_pre", "eb_morgan", "eb_buggy", "eb_kuro", "eb_don_krieg", "eb_arlong", "eb_smoker", "eb_mihawk"];
+      let added = 0;
+      keyIds.forEach((id, i) => {
+        if (mapState.tokens.some((t) => t.bestiaryId === id)) return;
+        const entry = EAST_BLUE_BESTIARY.find((x) => x.id === id);
+        if (!entry) return;
+        const shortName = entry.name.split("(")[0].trim();
+        mapState.tokens.push({
+          id: "npc_" + entry.id + "_" + Math.random().toString(36).slice(2, 6),
+          bestiaryId: entry.id,
+          uid: null,
+          name: shortName,
+          avatar: getBestiaryTokenAvatar(entry),
+          side: entry.side || "enemy",
+          x: 56 + (i % 4) * 10,
+          y: 26 + Math.floor(i / 4) * 32
+        });
+        added++;
+      });
+      renderMapStage();
+      saveMapStateToCloud(true);
+      showToast(added > 0 ? `${added} NPCs nomeados do East Blue adicionados ao mapa!` : "Os NPCs principais do East Blue já estão no mapa.");
+    };
+
+    function syncPlayerAvatarToMapToken() {
+      if (!currentUser?.uid) return;
+      if (editingTarget) return;
+      const token = mapState.tokens.find((t) => t.uid === currentUser.uid);
+      if (!token) return;
+      const nextAvatar = sanitizeAvatarSrc(charData?.avatar || "");
+      const nextName = charData?.name || "Pirata";
+      if (token.avatar !== nextAvatar || token.name !== nextName) {
+        token.avatar = nextAvatar;
+        token.name = nextName;
+        renderMapStage();
+        scheduleRealtimeMapSync();
+      }
+    }
+
+    function refreshRosterAvatarsOnMap(rosterItems) {
+      if (!Array.isArray(rosterItems) || !rosterItems.length) return;
+      let changed = false;
+      rosterItems.forEach((p) => {
+        const uid = p.playerId || p.ownerUid || p.id;
+        if (!uid) return;
+        const token = mapState.tokens.find((t) => t.uid === uid);
+        if (!token) return;
+        const av = sanitizeAvatarSrc(p.avatar || "");
+        const nm = p.name || "Pirata";
+        if (token.avatar !== av || token.name !== nm) {
+          token.avatar = av;
+          token.name = nm;
+          changed = true;
+        }
+      });
+      if (changed) renderMapStage();
+    }
+
     const MAP_PRESETS = {
       grandline: {
         name: "Grand Line — Rota dos Mares",
@@ -6572,17 +6856,30 @@
       return doc(db, "campanhas", campId, "meta", "map");
     }
 
+    function getBestKnownPlayerAvatar(uid) {
+      if (uid === currentUser?.uid && !editingTarget) {
+        const own = sanitizeAvatarSrc(charData?.avatar || "");
+        if (own) return own;
+      }
+      const fromRoster = (window._gmRosterCache || []).find((p) => (p.playerId || p.ownerUid || p.id) === uid);
+      if (fromRoster) {
+        const rAv = sanitizeAvatarSrc(fromRoster.avatar || "");
+        if (rAv) return rAv;
+      }
+      return "";
+    }
+
     function ensurePlayerTokenInMap() {
       if (!currentUser?.uid) return;
       if (Array.isArray(mapState.suppressedUids) && mapState.suppressedUids.includes(currentUser.uid)) {
         return;
       }
       const existing = mapState.tokens.find((t) => t.uid === currentUser.uid);
-      const avatar = sanitizeAvatarSrc(charData?.avatar || "");
-      const name = charData?.name || "Pirata";
+      const avatar = getBestKnownPlayerAvatar(currentUser.uid) || sanitizeAvatarSrc(charData?.avatar || "");
+      const name = (!editingTarget ? charData?.name : "") || existing?.name || "Pirata";
       if (existing) {
         existing.name = name;
-        existing.avatar = avatar;
+        if (avatar) existing.avatar = avatar;
         existing.side = "ally";
       } else {
         mapState.tokens.push({
@@ -6597,9 +6894,23 @@
       }
     }
 
-    window.syncMapTokensFromRoster = () => {
+    window.syncMapTokensFromRoster = async () => {
       mapState.suppressedUids = [];
-      const roster = window._gmRosterCache || [];
+      let roster = window._gmRosterCache || [];
+      const campId = getCampanhaAtivaId();
+      if (db && campId) {
+        try {
+          const snap = await getDocs(collection(db, "campanhas", campId, "fichas"));
+          const fresh = [];
+          snap.forEach((d) => fresh.push({ ...d.data(), playerId: d.id }));
+          if (fresh.length) {
+            roster = fresh;
+            window._gmRosterCache = fresh;
+          }
+        } catch (err) {
+          console.error("Erro ao ler fichas para sincronizar mapa:", err);
+        }
+      }
       roster.forEach((p, idx) => {
         const uid = p.playerId || p.ownerUid || p.id;
         if (!uid) return;
@@ -6625,7 +6936,7 @@
       ensurePlayerTokenInMap();
       renderMapStage();
       saveMapStateToCloud(true);
-      showToast("Tokens do bando sincronizados no mapa!");
+      showToast("Tokens e fotos do bando sincronizados no mapa!");
     };
 
     window.addMapNpcToken = () => {
@@ -6635,17 +6946,34 @@
       }
       const name = (document.getElementById("mapNpcNameInput")?.value || "").trim() || "Inimigo";
       const side = document.getElementById("mapNpcSideSelect")?.value || "enemy";
+      const urlVal = sanitizeAvatarSrc(document.getElementById("mapNpcAvatarUrlInput")?.value || "");
+      const matchedBestiary = getAllBestiaryEntries().find(
+        (b) => b.name.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(b.name.split("(")[0].trim().toLowerCase())
+      );
+      const avatar = pendingCustomNpcAvatar || urlVal || (matchedBestiary ? getBestiaryTokenAvatar(matchedBestiary) : buildNpcPortraitSvg({
+        bg1: side === "enemy" ? "#7f1d1d" : "#0369a1",
+        bg2: "#0f172a",
+        skin: "#e5b887",
+        hair: "#1e293b",
+        hairStyle: "spiky",
+        accessory: "none",
+        label: name.slice(0, 10).toUpperCase()
+      }));
+
       mapState.tokens.push({
         id: "npc_" + Math.random().toString(36).slice(2, 8),
         uid: null,
         name,
-        avatar: "",
+        avatar,
         side,
         x: 65,
         y: 45
       });
+      pendingCustomNpcAvatar = "";
       const inputEl = document.getElementById("mapNpcNameInput");
       if (inputEl) inputEl.value = "";
+      const urlInput = document.getElementById("mapNpcAvatarUrlInput");
+      if (urlInput) urlInput.value = "";
       renderMapStage();
       saveMapStateToCloud(true);
       showToast(`Token "${name}" adicionado ao mapa.`);
@@ -6811,7 +7139,10 @@
       if (!layerEl || !imgEl) return;
 
       const gm = isCurrentUserGm();
-      if (gmBox) gmBox.style.display = gm ? "block" : "none";
+      if (gmBox) {
+        gmBox.style.display = gm ? "block" : "none";
+        populateNamedNpcMapSelector();
+      }
       if (hintEl) {
         hintEl.textContent = gm
           ? "Modo Mestre: arraste qualquer token livremente, clique no ✕ para apagar um token ou use os botões para limpar."
@@ -6935,9 +7266,19 @@
             suppressedUids: Array.isArray(data.suppressedUids) ? data.suppressedUids : [],
             tokens: Array.isArray(data.tokens) ? data.tokens : []
           };
-          ensurePlayerTokenInMap();
-          renderMapStage();
         }
+        const campId = getCampanhaAtivaId();
+        if (db && campId) {
+          const fichasSnap = await getDocs(collection(db, "campanhas", campId, "fichas"));
+          const rosterList = [];
+          fichasSnap.forEach((d) => rosterList.push({ ...d.data(), playerId: d.id }));
+          if (rosterList.length) {
+            window._gmRosterCache = rosterList;
+            refreshRosterAvatarsOnMap(rosterList);
+          }
+        }
+        ensurePlayerTokenInMap();
+        renderMapStage();
       } catch (err) {
         console.error("Erro ao carregar mapa:", err);
       }
