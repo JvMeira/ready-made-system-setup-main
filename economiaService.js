@@ -5,6 +5,32 @@ import {
   updateDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+export const CATALOGO_FRUTAS_ALEATORIAS = [
+  { id: "df_gomu", nome: "Gomu Gomu no Mi (Fruta da Borracha)", tipo: "Paramecia", passiva: "Corpo elástico: reduz em 4 dano físico de impacto comum e imune a eletricidade comum.", tecnica: { name: "Gomu Gomu no Bazooka", attr: "for", effect: "Empurra o alvo em 6m e derruba se falhar em FOR/VIG CD 15." } },
+  { id: "df_mera", nome: "Mera Mera no Mi (Fruta do Fogo)", tipo: "Logia", passiva: "Intangível sem Haki/água; imune a fogo e ataques corpo a corpo causam 1d6 queimadura.", tecnica: { name: "Hiken (Punho de Fogo)", attr: "pre", effect: "Coluna de fogo em linha de 12m." } },
+  { id: "df_hie", nome: "Hie Hie no Mi (Fruta do Gelo)", tipo: "Logia", passiva: "Intangível sem Haki/fogo; congela líquidos ao toque.", tecnica: { name: "Ice Age / Partisan", attr: "pre", effect: "Congela o alvo no lugar (FOR CD 16)." } },
+  { id: "df_ope", nome: "Ope Ope no Mi (Fruta da Operação)", tipo: "Paramecia", passiva: "Esfera ROOM (12m): +2 Medicina e troca posição de objetos/aliados.", tecnica: { name: "Shambles / Gamma Knife", attr: "int", effect: "Teleporta o alvo ou aplica choque interno." } },
+  { id: "df_goro", nome: "Goro Goro no Mi (Fruta do Trovão)", tipo: "Logia", passiva: "Intangível sem Haki/borracha; teleporte elétrico e amplifica Observação.", tecnica: { name: "El Thor", attr: "pre", effect: "Coluna vertical de relâmpago do céu." } },
+  { id: "df_fenix", nome: "Tori Tori no Mi, Modelo Fênix", tipo: "Zoan", passiva: "Voo + Chamas Azuis: regenera 10 PV no início de cada turno.", tecnica: { name: "Bluebird", attr: "pre", effect: "Onda de choque flamejante que empurra e cura 10 PV." } },
+  { id: "df_leopardo", nome: "Neko Neko no Mi, Modelo Leopardo", tipo: "Zoan", passiva: "Forma Híbrida: +15 PV temp., +2 AGI e garras/presas (1d12 + AGI).", tecnica: { name: "Rokuogan", attr: "agi", effect: "Avança em linha reta ignorando cobertura." } },
+  { id: "df_bari", nome: "Bari Bari no Mi (Fruta da Barreira)", tipo: "Paramecia", passiva: "Barreiras translúcidas indestrutíveis contra golpes comuns (+3 CA).", tecnica: { name: "Barrier Crash", attr: "pre", effect: "Avança esmagando o inimigo com uma parede sólida." } },
+  { id: "df_suna", nome: "Suna Suna no Mi (Fruta da Areia)", tipo: "Logia", passiva: "Desidrata umidade ao toque e sente vibrações no solo.", tecnica: { name: "Desert Spada", attr: "pre", effect: "Lâmina de areia cortante no solo." } },
+  { id: "df_mochi", nome: "Mochi Mochi no Mi (Fruta do Mochi)", tipo: "Paramecia", passiva: "Corpo moldável como Logia com Observação + massa pegajosa.", tecnica: { name: "Zan Giri Mochi", attr: "for", effect: "Golpe giratório que prende o alvo ao solo." } }
+];
+
+export function sortearFrutaCatalogo(listaCustom = CATALOGO_FRUTAS_ALEATORIAS) {
+  const pool = Array.isArray(listaCustom) && listaCustom.length ? listaCustom : CATALOGO_FRUTAS_ALEATORIAS;
+  const pesos = { Paramecia: 58, Zoan: 30, Logia: 12 };
+  const total = pool.reduce((acc, f) => acc + (pesos[f.tipo || f.type] || 50), 0);
+  let r = Math.random() * total;
+  for (const f of pool) {
+    const w = pesos[f.tipo || f.type] || 50;
+    if (r < w) return f;
+    r -= w;
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 import {
   COLLECTIONS,
   DOC_IDS,
@@ -72,6 +98,15 @@ export const LOJA_DOS_MARES = [
     alvo: "navio",
     preco: 750000,
     efeito: "Mantém direção fixa para uma ilha específica.",
+  },
+  {
+    id: "akuma_misteriosa",
+    nome: "Akuma no Mi Misteriosa (Sorteio)",
+    categoria: "mercado_negro",
+    alvo: "personagem",
+    preco: 100000000,
+    aleatoria: true,
+    efeito: "Sorteia automaticamente uma Akuma no Mi da lista e equipa na ficha (ou guarda no inventário se já tiver fruta).",
   },
 ];
 
@@ -358,6 +393,149 @@ export async function aplicarRecompensaArco({
     }
 
     return { ok: true, ...calculo };
+  } catch (err) {
+    throw new Error(firebaseSyncErrorMessage(err));
+  }
+}
+
+/**
+ * Concede uma Akuma no Mi sorteada ao personagem (equipa direto se estiver sem fruta, ou guarda no inventário)
+ */
+export async function concederFrutaSorteada({
+  db = getFirestoreInstance(),
+  campaignId = "",
+  memberUid,
+  characterId,
+  fruta,
+  origem = "Sorteio",
+  actorUid = "",
+}) {
+  try {
+    if (!memberUid || !characterId) throw new Error("Informe memberUid e characterId.");
+    const selecionada = fruta || sortearFrutaCatalogo();
+    const charRef = userCharacterDocRef(db, memberUid, characterId);
+    const snap = await getDoc(charRef);
+    if (!snap.exists()) throw new Error("Ficha do personagem não encontrada.");
+
+    const data = snap.data();
+    const jaTemFruta = Boolean(data.dfName && data.dfType && data.dfType !== "Nenhuma");
+    const nomeFruta = selecionada.nome || selecionada.name;
+    const tipoFruta = selecionada.tipo || selecionada.type || "Paramecia";
+    const passivaFruta = selecionada.passiva || selecionada.passive || "";
+
+    let patch = {
+      updatedBy: actorUid || null,
+      updatedAt: Date.now(),
+      syncedAt: serverTimestamp(),
+    };
+
+    if (!jaTemFruta) {
+      const tecnicasAtuais = Array.isArray(data.techniques) ? data.techniques : [];
+      const novaTec = selecionada.tecnica || (selecionada.techName
+        ? { name: selecionada.techName, attr: selecionada.techAttr || "pre", effect: selecionada.techEffect || "" }
+        : null);
+      patch = {
+        ...patch,
+        dfName: nomeFruta,
+        dfType: tipoFruta,
+        dfLevel: Math.max(1, Number(data.dfLevel || 0)),
+        dfPassive: passivaFruta,
+        techniques: novaTec ? [...tecnicasAtuais, novaTec] : tecnicasAtuais,
+      };
+    } else {
+      const invAtual = Array.isArray(data.inventory) ? data.inventory : [];
+      patch = {
+        ...patch,
+        inventory: [
+          ...invAtual,
+          {
+            id: `df_box_${Date.now()}`,
+            itemId: selecionada.id || "akuma_no_mi",
+            nome: `Baú: ${nomeFruta} (${tipoFruta})`,
+            categoria: "akuma_no_mi",
+            quantidade: 1,
+            efeito: `${passivaFruta} (Obtida via ${origem})`,
+          },
+        ],
+      };
+    }
+
+    await setDoc(charRef, patch, { merge: true });
+    if (campaignId) {
+      await setDoc(campaignMemberSheetRef(db, campaignId, memberUid), patch, { merge: true });
+    }
+
+    return { ok: true, fruta: selecionada, equipadaDireto: !jaTemFruta };
+  } catch (err) {
+    throw new Error(firebaseSyncErrorMessage(err));
+  }
+}
+
+/**
+ * Realiza teste de exploração pela sorte (1d100) para encontrar uma Akuma no Mi
+ */
+export async function buscarAkumaNoMiPelaSorte({
+  db = getFirestoreInstance(),
+  campaignId = "",
+  memberUid,
+  characterId,
+  actorUid = "",
+  ignorarCooldown = false,
+}) {
+  try {
+    if (!memberUid || !characterId) throw new Error("Informe memberUid e characterId.");
+    const charRef = userCharacterDocRef(db, memberUid, characterId);
+    const snap = await getDoc(charRef);
+    if (!snap.exists()) throw new Error("Ficha não encontrada.");
+
+    const data = snap.data();
+    const agora = Date.now();
+    const cooldownMs = 24 * 60 * 60 * 1000;
+    const ultima = Number(data.lastFruitLuckSearchAt || 0);
+
+    if (!ignorarCooldown && ultima && agora - ultima < cooldownMs) {
+      const horas = Math.ceil((cooldownMs - (agora - ultima)) / (1000 * 60 * 60));
+      throw new Error(`Você já procurou uma fruta recentemente. Tente novamente em ${horas}h.`);
+    }
+
+    const sab = Number(data.attrs?.sab || 0);
+    const pre = Number(data.attrs?.pre || 0);
+    const chance = Math.max(2, Math.min(45, 5 + (sab + pre) * 2));
+    const d100 = Math.floor(Math.random() * 100) + 1;
+    const encontrou = d100 <= chance;
+
+    const patchTime = {
+      lastFruitLuckSearchAt: agora,
+      updatedBy: actorUid || null,
+      updatedAt: agora,
+      syncedAt: serverTimestamp(),
+    };
+    await setDoc(charRef, patchTime, { merge: true });
+    if (campaignId) {
+      await setDoc(campaignMemberSheetRef(db, campaignId, memberUid), patchTime, { merge: true });
+    }
+
+    if (!encontrou) {
+      return { ok: true, encontrou: false, d100, chance };
+    }
+
+    const resFruta = await concederFrutaSorteada({
+      db,
+      campaignId,
+      memberUid,
+      characterId,
+      origem: `Busca pela Sorte (1d100=${d100})`,
+      actorUid,
+    });
+
+    return {
+      ok: true,
+      encontrou: true,
+      d100,
+      chance,
+      fruta: resFruta.fruta,
+      equipadaDireto: resFruta.equipadaDireto,
+    };
   } catch (err) {
     throw new Error(firebaseSyncErrorMessage(err));
   }

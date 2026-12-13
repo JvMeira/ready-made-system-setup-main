@@ -1880,6 +1880,49 @@
 
           <div class="grid-3" id="ecoMarketGrid"></div>
         </div>
+
+        <!-- EXPLORAÇÃO POR SORTE & COMPRA ALEATÓRIA DE AKUMA NO MI -->
+        <div class="card gold-border mt-4">
+          <h2>
+            <span>Exploração pela Sorte & Compra Aleatória de Akuma no Mi</span>
+            <span class="pill purple" id="fruitLuckChanceBadge">Chance Atual: 5%</span>
+          </h2>
+          <p class="muted mb-2">
+            Compre uma <strong>Akuma no Mi Misteriosa</strong> (sorteada automaticamente do catálogo) ou vasculhe ilhas, destroços e baús usando sua <strong>Sorte</strong> (<code class="inline">1d100</code> baseado em Sabedoria + Presença). Se o personagem ainda não tiver fruta, ela é equipada automaticamente na ficha; se já tiver, vai para Equipamentos.
+          </p>
+
+          <div class="grid-3 mt-3">
+            <div class="stat-card">
+              <div class="stat-label">Índice de Sorte do Pirata</div>
+              <div class="stat-value" id="fruitLuckAttrDisplay">+1</div>
+              <div class="stat-formula">Base 5% + (SAB + PRE) × 2%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Fruta Atual na Ficha</div>
+              <div class="stat-value" style="font-size:1.15rem;" id="fruitCurrentEquippedDisplay">Nenhuma</div>
+              <div class="stat-formula" id="fruitCurrentEquippedType">Pronto para equipar automaticamente</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Status da Busca por Sorte</div>
+              <div class="stat-value" style="font-size:1.15rem;" id="fruitSearchCooldownDisplay">Disponível</div>
+              <div class="stat-formula">1 tentativa a cada 24h (ou reset do Mestre)</div>
+            </div>
+          </div>
+
+          <div class="mt-4" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <button type="button" class="btn" onclick="comprarFrutaAleatoriaDireto()">
+              Comprar Fruta Aleatória (<span id="btnBuyRandomFruitPrice">150.000.000 ฿</span>)
+            </button>
+            <button type="button" class="btn secondary" onclick="procurarFrutaPelaSorte()">
+              Procurar Akuma no Mi pela Sorte (1d100)
+            </button>
+            <button type="button" class="btn sm secondary" id="btnResetLuckCooldownGm" style="display:none;" onclick="resetarBuscaFrutaSorte()">
+              Resetar Busca (Mestre)
+            </button>
+          </div>
+
+          <div id="fruitGachaFeedbackBox" class="tech-card mt-3" style="display:none; border-color: var(--gold);"></div>
+        </div>
       </section>
 
       <!-- ABA 6: PAINEL DO MESTRE -->
@@ -3348,7 +3391,7 @@
       { id: "mkt_cannon_upgrade", name: "Canhões Pesados de Convés", category: "Naval & Engenharia", basePrice: 1200000, shipUpgrade: "Canhões Pesados (+1 Poder de Fogo)", desc: "Registra melhoria de artilharia pesada nas melhorias do navio." },
       { id: "mkt_kairoseki_cuffs", name: "Algemas / Rede de Kairoseki", category: "Mercado Negro", basePrice: 2200000, itemText: "Algemas de Kairoseki", desc: "Pedra do mar que neutraliza usuários de Akuma no Mi em contato direto." },
       { id: "mkt_smuggled_info", name: "Dossiê do Submundo / Mapa Secreto", category: "Mercado Negro", basePrice: 800000, itemText: "Mapa do Submundo", desc: "Revela rota oculta, base da Marinha ou fraqueza de alvo do arco." },
-      { id: "mkt_devil_fruit", name: "Akuma no Mi Misteriosa (Leilão)", category: "Mercado Negro", basePrice: 100000000, itemText: "Baú de Akuma no Mi", desc: "Fruta do Diabo rara negociada no submundo ou leilões piratas." }
+      { id: "mkt_devil_fruit", name: "Akuma no Mi Misteriosa (Leilão)", category: "Mercado Negro", basePrice: 100000000, isRandomDevilFruit: true, desc: "Sorteia automaticamente uma Akuma no Mi aleatória do catálogo do mundo e equipa na ficha (ou guarda nos equipamentos se já tiver fruta)." }
     ];
 
     let economyData = {
@@ -3502,6 +3545,7 @@
       }
 
       renderEconomyMarket();
+      if (typeof atualizarPainelSorteFruta === "function") atualizarPainelSorteFruta();
     }
 
     window.adjustCrewTreasury = async (delta) => {
@@ -3607,7 +3651,12 @@
         document.getElementById("charBerries").value = charData.berries;
       }
 
-      if (item.itemText) {
+      let extraFruitMsg = "";
+      if (item.isRandomDevilFruit) {
+        const sorteada = sortearAkumaNoMiAleatoria();
+        const entrega = await aplicarFrutaSorteadaNaFicha(sorteada, "Mercado Negro (Compra Aleatória)", { salvarNuvem: false });
+        extraFruitMsg = ` → Fruta revelada: <strong>${escapeHtml(sorteada.name)}</strong> (${escapeHtml(sorteada.type)}) — ${entrega.modoTexto}!`;
+      } else if (item.itemText) {
         const curEq = document.getElementById("charEquipment").value.trim();
         document.getElementById("charEquipment").value = curEq ? `${curEq}, ${item.itemText}` : item.itemText;
       }
@@ -3630,9 +3679,12 @@
 
       syncAll();
       const buyerLabel = buyer === "crew" ? "Cofre do Bando" : charData.name;
-      pushEcoLedger(`<strong>${escapeHtml(buyerLabel)}</strong> comprou <strong>${escapeHtml(item.name)}</strong> (-${fmtNum(price)} ฿).`, -price, buyer);
+      pushEcoLedger(`<strong>${escapeHtml(buyerLabel)}</strong> comprou <strong>${escapeHtml(item.name)}</strong> (-${fmtNum(price)} ฿)${extraFruitMsg}`, -price, buyer);
       if (buyer === "crew") await window.saveEconomyToCloud();
-      showToast(`Comprou "${item.name}"!`);
+      if (db && currentUser && getCampanhaAtivaId()) {
+        await window.saveCharacterToCloud({ silencioso: true });
+      }
+      showToast(item.isRandomDevilFruit ? `Akuma no Mi obtida! Veja os detalhes na Ficha ou Economia.` : `Comprou "${item.name}"!`);
     };
 
     window.clearEcoLedger = async () => {
@@ -5491,6 +5543,213 @@
       syncAll();
       switchTab("sheet");
       showToast(`Fruta "${df.name}" aplicada na ficha ativa!`);
+    };
+
+    // ===== SISTEMA DE COMPRA DE FRUTA ALEATÓRIA & BUSCA PELA SORTE =====
+    const FRUIT_RARITY_WEIGHTS = {
+      Paramecia: 58,
+      Zoan: 30,
+      Logia: 12
+    };
+
+    function calcularChanceSorteFruta() {
+      const sab = safeNum(charData?.attrs?.sab, 0);
+      const pre = safeNum(charData?.attrs?.pre, 0);
+      const roleBonus = charData?.roleId === "arqueologo" || charData?.roleId === "navegador" ? 2 : 0;
+      const indiceSorte = sab + pre + roleBonus;
+      const chance = Math.max(2, Math.min(45, 5 + indiceSorte * 2));
+      return { indiceSorte, chance };
+    }
+
+    function atualizarPainelSorteFruta() {
+      const mult = getSeaMultiplier();
+      const precoFruta = Math.round(100000000 * mult);
+      const { indiceSorte, chance } = calcularChanceSorteFruta();
+
+      const badge = document.getElementById("fruitLuckChanceBadge");
+      const attrEl = document.getElementById("fruitLuckAttrDisplay");
+      const eqEl = document.getElementById("fruitCurrentEquippedDisplay");
+      const eqTypeEl = document.getElementById("fruitCurrentEquippedType");
+      const cdEl = document.getElementById("fruitSearchCooldownDisplay");
+      const priceEl = document.getElementById("btnBuyRandomFruitPrice");
+      const resetBtn = document.getElementById("btnResetLuckCooldownGm");
+
+      if (badge) badge.textContent = `Chance Atual: ${chance}%`;
+      if (attrEl) attrEl.textContent = fmtMod(indiceSorte);
+      if (priceEl) priceEl.textContent = `${fmtNum(precoFruta)} ฿`;
+
+      const temFruta = Boolean(charData?.dfName && charData?.dfType && charData.dfType !== "Nenhuma");
+      if (eqEl) eqEl.textContent = temFruta ? charData.dfName : "Nenhuma";
+      if (eqTypeEl) {
+        eqTypeEl.textContent = temFruta
+          ? `${charData.dfType} (Nv.${safeNum(charData.dfLevel, 1)}) • Novas irão p/ Equipamentos`
+          : "Pronto para equipar automaticamente";
+      }
+
+      const agora = Date.now();
+      const cooldownMs = 24 * 60 * 60 * 1000;
+      const ultima = Number(charData?.lastFruitLuckSearchAt || 0);
+      if (cdEl) {
+        if (ultima && agora - ultima < cooldownMs) {
+          const horas = Math.ceil((cooldownMs - (agora - ultima)) / (1000 * 60 * 60));
+          cdEl.textContent = `Aguarde ${horas}h`;
+          cdEl.style.color = "#fda4af";
+        } else {
+          cdEl.textContent = "Disponível";
+          cdEl.style.color = "var(--emerald)";
+        }
+      }
+
+      const papel = localStorage.getItem("papelAtivo");
+      if (resetBtn) {
+        resetBtn.style.display = (isGmUnlocked || papel === "mestre") ? "inline-flex" : "none";
+      }
+    }
+
+    function sortearAkumaNoMiAleatoria() {
+      const usadasNaMesa = new Set(
+        (window._gmRosterCache || [])
+          .map((p) => String(p.dfName || "").trim().toLowerCase())
+          .filter(Boolean)
+      );
+      if (charData?.dfName) {
+        usadasNaMesa.add(String(charData.dfName).trim().toLowerCase());
+      }
+
+      const disponiveis = DEVIL_FRUITS_CATALOG.filter(
+        (df) => !usadasNaMesa.has(df.name.trim().toLowerCase())
+      );
+      const pool = disponiveis.length > 0 ? disponiveis : DEVIL_FRUITS_CATALOG;
+
+      const weighted = pool.map((df) => ({
+        df,
+        weight: FRUIT_RARITY_WEIGHTS[df.type] || 50
+      }));
+      const totalWeight = weighted.reduce((acc, item) => acc + item.weight, 0);
+      let roll = Math.random() * totalWeight;
+
+      for (const item of weighted) {
+        if (roll < item.weight) return item.df;
+        roll -= item.weight;
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    async function aplicarFrutaSorteadaNaFicha(fruta, origem, { salvarNuvem = true } = {}) {
+      const jaTemFruta = Boolean(charData?.dfName && charData?.dfType && charData.dfType !== "Nenhuma");
+      let modoTexto = "";
+
+      if (!jaTemFruta) {
+        document.getElementById("dfName").value = fruta.name;
+        document.getElementById("dfType").value = fruta.type;
+        if (Number(document.getElementById("dfLevel").value) === 0) {
+          document.getElementById("dfLevel").value = "1";
+        }
+        document.getElementById("dfPassive").value = fruta.passive;
+
+        charData.techniques = Array.isArray(charData.techniques) ? charData.techniques : [];
+        charData.techniques.push({
+          name: fruta.techName,
+          attr: fruta.techAttr,
+          effect: fruta.techEffect
+        });
+        renderTechniques();
+        modoTexto = "equipada automaticamente na Ficha Pirata (Nv.1 + Técnica Assinatura)";
+      } else {
+        const curEq = document.getElementById("charEquipment").value.trim();
+        const itemLabel = `Baú: ${fruta.name} [${fruta.type}]`;
+        document.getElementById("charEquipment").value = curEq ? `${curEq}, ${itemLabel}` : itemLabel;
+        modoTexto = "guardada em Equipamentos (você já possui uma Akuma no Mi ativa)";
+      }
+
+      syncAll();
+      atualizarPainelSorteFruta();
+
+      if (salvarNuvem && db && currentUser && getCampanhaAtivaId()) {
+        await window.saveCharacterToCloud({ silencioso: true });
+      }
+
+      return { fruta, jaTemFruta, modoTexto };
+    }
+
+    function exibirFeedbackFruta(html) {
+      const box = document.getElementById("fruitGachaFeedbackBox");
+      if (!box) return;
+      box.style.display = "block";
+      box.innerHTML = html;
+    }
+
+    window.comprarFrutaAleatoriaDireto = async () => {
+      await window.buyMarketItem("mkt_devil_fruit");
+      atualizarPainelSorteFruta();
+    };
+
+    window.procurarFrutaPelaSorte = async () => {
+      readFormToChar();
+      const agora = Date.now();
+      const cooldownMs = 24 * 60 * 60 * 1000;
+      const ultima = Number(charData.lastFruitLuckSearchAt || 0);
+
+      if (ultima && agora - ultima < cooldownMs) {
+        const horas = Math.ceil((cooldownMs - (agora - ultima)) / (1000 * 60 * 60));
+        exibirFeedbackFruta(`⏳ <strong>Exploração em recarga:</strong> você já vasculhou esta região recentemente. Tente novamente em <strong>${horas}h</strong> ou peça ao Mestre para liberar uma nova busca.`);
+        return;
+      }
+
+      const { indiceSorte, chance } = calcularChanceSorteFruta();
+      const d100 = Math.floor(Math.random() * 100) + 1;
+      const sucesso = d100 <= chance;
+
+      charData.lastFruitLuckSearchAt = agora;
+      syncAll();
+      atualizarPainelSorteFruta();
+
+      registrarRolagem({
+        tipo: "Busca de Akuma no Mi (Sorte)",
+        resumo: `1d100 = ${d100} (precisava ≤ ${chance}% | Sorte ${fmtMod(indiceSorte)}) → ${sucesso ? "ENCONTROU UMA FRUTA!" : "Nada encontrado"}`,
+        total: d100,
+        critico: sucesso,
+        falha: d100 === 100
+      });
+
+      if (!sucesso) {
+        if (db && currentUser && getCampanhaAtivaId()) {
+          await window.saveCharacterToCloud({ silencioso: true });
+        }
+        exibirFeedbackFruta(`
+          <strong>Teste de Sorte:</strong> rolou <strong>${d100}</strong> no <code class="inline">1d100</code> (precisava tirar <strong>≤ ${chance}</strong> | Base 5% + Sorte ${fmtMod(indiceSorte)}).<br>
+          <span class="muted">Você vasculhou destroços, mercados ocultos e cavernas costeiras, mas não encontrou nenhuma Akuma no Mi desta vez.</span>
+        `);
+        showToast(`Rolou ${d100} (precisava ≤ ${chance}). Nenhuma fruta encontrada.`);
+        return;
+      }
+
+      const sorteada = sortearAkumaNoMiAleatoria();
+      const entrega = await aplicarFrutaSorteadaNaFicha(sorteada, "Busca pela Sorte (1d100)", { salvarNuvem: true });
+
+      pushEcoLedger(
+        `<strong>${escapeHtml(charData.name)}</strong> encontrou a <strong>${escapeHtml(sorteada.name)}</strong> (${escapeHtml(sorteada.type)}) pela sorte (1d100 = ${d100})!`,
+        0,
+        "personal"
+      );
+
+      exibirFeedbackFruta(`
+        <strong>SORTE LENDÁRIA! (1d100 = ${d100} ≤ ${chance}%)</strong><br>
+        Você encontrou a <strong>${escapeHtml(sorteada.name)}</strong> (<span class="pill gold">${escapeHtml(sorteada.type)}</span>)!<br>
+        <span class="muted">Status: ${entrega.modoTexto}.</span><br>
+        <small class="muted">Passiva: ${escapeHtml(sorteada.passive)}</small>
+      `);
+      showToast(`INCRÍVEL! Você encontrou a ${sorteada.name}!`);
+    };
+
+    window.resetarBuscaFrutaSorte = async () => {
+      charData.lastFruitLuckSearchAt = 0;
+      syncAll();
+      atualizarPainelSorteFruta();
+      if (db && currentUser && getCampanhaAtivaId()) {
+        await window.saveCharacterToCloud({ silencioso: true });
+      }
+      showToast("Tentativa de busca pela sorte liberada novamente!");
     };
 
     // Inicialização

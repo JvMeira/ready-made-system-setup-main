@@ -6,6 +6,8 @@ import {
   comprarItemLoja,
   adicionarArmaArsenal,
   aplicarRecompensaArco,
+  concederFrutaSorteada,
+  buscarAkumaNoMiPelaSorte,
 } from "./economiaService.js";
 import { getFirestoreInstance, watchSharedShip } from "./firebase-sync.js";
 
@@ -104,6 +106,16 @@ export function montarAbaEconomia({
         </div>
 
         <div style="padding:14px;border:1px solid #334155;border-radius:10px;">
+          <h3 style="margin:0 0 10px;">Exploração de Akuma no Mi pela Sorte</h3>
+          <p style="font-size:12px;opacity:.85;margin:0 0 10px;">
+            Role 1d100 contra sua chance de sorte (Base 5% + (SAB + PRE) × 2%). Se encontrar, a fruta é sorteada e aplicada automaticamente.
+          </p>
+          <button type="button" id="btn-buscar-fruta-sorte" ${!temPersonagem ? "disabled" : ""}>
+            Procurar Akuma no Mi pela Sorte
+          </button>
+        </div>
+
+        <div style="padding:14px;border:1px solid #334155;border-radius:10px;">
           <h3 style="margin:0 0 10px;">Arsenal & Lâminas Negras</h3>
           <form id="form-arsenal" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
             <input type="text" id="arsenal-nome" placeholder="Nome da arma (ex: Wado Ichimonji)" required />
@@ -186,8 +198,22 @@ export function montarAbaEconomia({
             characterId: charData.id,
             actorUid: ctx.actorUid,
           });
-          await onRefreshCharacter?.();
-          onNotify(`Comprado: ${res.item.nome} (${formatarBerries(res.custoTotal)}).`, "success");
+          if (res.item?.aleatoria && ctx.memberUid && charData.id) {
+            const sorteadaRes = await concederFrutaSorteada({
+              db,
+              campaignId: ctx.campaignId,
+              memberUid: ctx.memberUid,
+              characterId: charData.id,
+              origem: "Compra Aleatória na Loja",
+              actorUid: ctx.actorUid,
+            });
+            const nomeF = sorteadaRes.fruta?.nome || sorteadaRes.fruta?.name || "Akuma no Mi";
+            await onRefreshCharacter?.();
+            onNotify(`Fruta aleatória revelada: ${nomeF}!`, "success");
+          } else {
+            await onRefreshCharacter?.();
+            onNotify(`Comprado: ${res.item.nome} (${formatarBerries(res.custoTotal)}).`, "success");
+          }
         } catch (err) {
           onNotify(err.message || "Não foi possível concluir a compra.", "error");
         }
@@ -218,6 +244,30 @@ export function montarAbaEconomia({
         onNotify("Arma adicionada ao arsenal!", "success");
       } catch (err) {
         onNotify(err.message || "Erro ao adicionar arma.", "error");
+      }
+    });
+
+    const btnSorteFruta = container.querySelector("#btn-buscar-fruta-sorte");
+    btnSorteFruta?.addEventListener("click", async () => {
+      const ctx = getContext() || {};
+      const charData = ctx.character || {};
+      try {
+        const res = await buscarAkumaNoMiPelaSorte({
+          db,
+          campaignId: ctx.campaignId,
+          memberUid: ctx.memberUid,
+          characterId: charData.id,
+          actorUid: ctx.actorUid,
+        });
+        await onRefreshCharacter?.();
+        if (res.encontrou) {
+          const nomeF = res.fruta?.nome || res.fruta?.name || "Akuma no Mi";
+          onNotify(`Sorte grande (1d100=${res.d100} <= ${res.chance}%)! Encontrou: ${nomeF}!`, "success");
+        } else {
+          onNotify(`Rolou ${res.d100} (precisava <= ${res.chance}%). Nenhuma fruta encontrada desta vez.`, "info");
+        }
+      } catch (err) {
+        onNotify(err.message || "Erro ao procurar fruta pela sorte.", "error");
       }
     });
 
