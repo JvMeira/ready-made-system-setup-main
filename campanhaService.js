@@ -1,13 +1,11 @@
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { auth, db } from "./firebaseConfig.js";
 import {
-  getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore,
   doc,
   getDoc,
   updateDoc,
@@ -21,22 +19,6 @@ import {
   serverTimestamp,
   arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-// Substitua pelos dados reais do seu projeto no Firebase Console
-const firebaseConfig = {
-  apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
-  authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
-  projectId: "one-piece-rpg-8dbd2",
-  messagingSenderId: "867712919066",
-  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3"
-};
-
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-// ID do banco no Firestore (Console > Firestore Database > seletor de banco, no topo).
-// Seu Playground mostrava "oprpg". Se os dados estiverem no banco padrão, use "(default)".
-const FIRESTORE_DATABASE_ID = "oprpg";
-export const db = getFirestore(app, FIRESTORE_DATABASE_ID);
 
 export function observarUsuario(callback) {
   return onAuthStateChanged(auth, callback);

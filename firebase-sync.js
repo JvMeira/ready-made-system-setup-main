@@ -1,6 +1,7 @@
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { db as configuredDb, projectConfig, FIRESTORE_DATABASE_ID } from "./firebaseConfig.js";
+export { projectConfig, FIRESTORE_DATABASE_ID } from "./firebaseConfig.js";
+import { mergeSheetChanges } from "./sheet-state.js";
 import {
-  getFirestore,
   doc,
   collection,
   getDoc,
@@ -10,14 +11,12 @@ import {
   deleteDoc,
   onSnapshot,
   writeBatch,
+  runTransaction,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const BACKUP_SCHEMA_VERSION = 1;
 const FIRESTORE_BATCH_LIMIT = 400;
-// Deve corresponder ao ID da base no Firestore usado no campanhaService.js ("oprpg" ou "(default)")
-export const FIRESTORE_DATABASE_ID = "oprpg";
-
 export const COLLECTIONS = {
   users: "users",
   characters: "characters",
@@ -29,16 +28,6 @@ export const COLLECTIONS = {
 
 export const DOC_IDS = {
   ship: "ship",
-};
-
-export const projectConfig = {
-  apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
-  authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
-  projectId: "one-piece-rpg-8dbd2",
-  storageBucket: "one-piece-rpg-8dbd2.firebasestorage.app",
-  messagingSenderId: "867712919066",
-  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3",
-  measurementId: "G-1LE6V3EQTF",
 };
 
 export function validateFirebaseConfig(config = projectConfig) {
@@ -90,7 +79,7 @@ export function firebaseSyncErrorMessage(error) {
   if (code.startsWith("auth/")) return firebaseAuthErrorMessage(error);
   switch (code) {
     case "cloud/timeout":
-      return "A nuvem não respondeu. Verifique se a base do Firestore foi criada e tente guardar novamente.";
+      return "A nuvem não confirmou a operação. Ela ainda pode ser concluída; confira os dados antes de tentar novamente.";
     case "permission-denied":
       return "A base recusou a gravação. Verifique as Regras (Rules) do Firestore na consola do Firebase.";
     case "unauthenticated":
@@ -100,6 +89,14 @@ export function firebaseSyncErrorMessage(error) {
     default:
       return "Não foi possível sincronizar: " + (detail || "tente novamente.");
   }
+}
+
+
+function syncError(error) {
+  if (!error?.code) return error instanceof Error ? error : new Error(String(error));
+  const translated = new Error(firebaseSyncErrorMessage(error));
+  translated.code = error.code;
+  return translated;
 }
 
 export function createSubscriptionManager() {
@@ -136,8 +133,10 @@ function withTimeout(promise, timeoutMs = 10000) {
 
 export function getFirestoreInstance(config = projectConfig, databaseId = FIRESTORE_DATABASE_ID) {
   validateFirebaseConfig(config);
-  const app = getApps().length ? getApp() : initializeApp(config);
-  return databaseId ? getFirestore(app, databaseId) : getFirestore(app);
+  if (config.projectId !== projectConfig.projectId || databaseId !== FIRESTORE_DATABASE_ID) {
+    throw new Error("Altere o projeto e o banco somente em firebaseConfig.js.");
+  }
+  return configuredDb;
 }
 
 export const getFirebaseDb = getFirestoreInstance;
@@ -181,7 +180,7 @@ export async function listUserCharacters({ db = getFirestoreInstance(), uid }) {
     const snap = await withTimeout(getDocs(userCharactersColRef(db, uid)));
     return snap.docs.map((d) => ({ ...d.data(), id: d.data()?.id || d.id, _docId: d.id }));
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -191,7 +190,7 @@ export async function deleteUserCharacter({ db = getFirestoreInstance(), uid, ch
     await withTimeout(deleteDoc(userCharacterDocRef(db, uid, characterDocId)));
     return { ok: true, id: characterDocId };
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -202,81 +201,73 @@ export async function loadCampaignMemberSheet({ db = getFirestoreInstance(), cam
     if (!snap.exists()) return null;
     return { ...snap.data(), playerId: snap.id };
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
 export async function saveCharacterSheet({
-  db = getFirestoreInstance(),
-  charData,
-  actorUid,
-  actorEmail = "",
-  targetUid = actorUid,
-  campaignCode = "",
-  syncToCampaign = true,
+  db = getFirestoreInstance(), charData, actorUid, actorEmail = "",
+  targetUid = actorUid, campaignCode = "", syncToCampaign = true,
+  baseline = null, activate = false,
 }) {
   try {
-    if (!targetUid) throw new Error("Utilizador não autenticado para guardar a ficha.");
+    if (!actorUid || !targetUid) throw new Error("Entre na conta antes de salvar a ficha.");
     if (!charData?.id) throw new Error("Ficha sem id.");
-
-    const now = Date.now();
-    const payload = {
-      ...charData,
-      id: charData.id,
-      campaignCode: campaignCode || charData.campaignCode || "",
-      playerId: targetUid,
-      ownerUid: targetUid,
-      ownerEmail: targetUid === actorUid ? (actorEmail || charData.ownerEmail || "") : (charData.ownerEmail || ""),
-      updatedBy: actorUid || null,
-      updatedAt: now,
-      syncedAt: serverTimestamp(),
-    };
-
-    const batch = writeBatch(db);
-    batch.set(userCharacterDocRef(db, targetUid, charData.id), payload, { merge: true });
-
-    if (syncToCampaign && payload.campaignCode) {
-      batch.set(campaignMemberSheetRef(db, payload.campaignCode, targetUid), payload, { merge: true });
-    }
-
-    await withTimeout(batch.commit());
-    return { ok: true, id: charData.id, campaignCode: payload.campaignCode };
-  } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
-  }
+    const camp = campaignCode || charData.campaignCode || "";
+    if (syncToCampaign && !camp) throw new Error("Selecione uma campanha antes de salvar.");
+    const captured = structuredClone(charData);
+    const mutationId = crypto.randomUUID();
+    const sheetRef = camp ? campaignMemberSheetRef(db, camp, targetUid) : null;
+    const privateRef = userCharacterDocRef(db, targetUid, camp || captured.id);
+    const payload = await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(syncToCampaign ? sheetRef : privateRef);
+      const latest = snapshot.exists() ? snapshot.data() : {};
+      if (latest.id && latest.id !== captured.id && !activate) {
+        throw new Error("A ficha ativa mudou. Reabra a ficha antes de salvar; suas alterações não foram enviadas.");
+      }
+      if (activate && actorUid !== targetUid) throw new Error("Só o jogador pode trocar sua ficha ativa.");
+      const merged = baseline && !activate ? mergeSheetChanges(latest, baseline, captured) : captured;
+      const data = {
+        ...merged, id: captured.id, campaignCode: camp, playerId: targetUid, ownerUid: targetUid,
+        ownerEmail: actorUid === targetUid ? actorEmail : (latest.ownerEmail || captured.ownerEmail || ""),
+        updatedBy: actorUid, updatedAt: Date.now(), revision: (Number(latest.revision) || 0) + 1,
+        mutationId, syncedAt: serverTimestamp(),
+      };
+      if (syncToCampaign) transaction.set(sheetRef, data);
+      transaction.set(privateRef, data);
+      if (actorUid === targetUid && camp) {
+        transaction.set(userCharacterDocRef(db, targetUid, `${camp}__${captured.id}`), data);
+      }
+      return data;
+    });
+    return { ok: true, id: captured.id, campaignCode: camp, payload };
+  } catch (error) { throw syncError(error); }
 }
 
 export async function updateSheetVitals({
-  db = getFirestoreInstance(),
-  campaignId,
-  memberUid,
-  characterId,
-  currentHp,
-  currentPd,
-  actorUid,
+  db = getFirestoreInstance(), campaignId, memberUid, characterId,
+  currentHp, currentPd, actorUid, deltaHp, deltaPd, maxHp, maxPd,
 }) {
   try {
-    const now = Date.now();
-    const patch = { currentHp, currentPd, updatedAt: now, ...(actorUid ? { updatedBy: actorUid } : {}) };
-    const batch = writeBatch(db);
-    let hasWrites = false;
-
-    if (campaignId && memberUid && memberUid !== "local") {
-      batch.set(campaignMemberSheetRef(db, campaignId, memberUid), patch, { merge: true });
-      hasWrites = true;
-    }
-    if (memberUid && memberUid !== "local" && characterId) {
-      batch.set(userCharacterDocRef(db, memberUid, characterId), patch, { merge: true });
-      hasWrites = true;
-    }
-
-    if (hasWrites) {
-      await withTimeout(batch.commit());
-    }
+    if (!campaignId || !memberUid || !actorUid) throw new Error("Selecione uma campanha e entre na conta.");
+    const ref = campaignMemberSheetRef(db, campaignId, memberUid);
+    await runTransaction(db, async (transaction) => {
+      const snap = await transaction.get(ref);
+      if (!snap.exists()) throw new Error("Ficha não encontrada. Atualize o painel.");
+      const latest = snap.data();
+      if (characterId && latest.id !== characterId) throw new Error("O jogador trocou de ficha. Atualize o painel.");
+      const hp = deltaHp === undefined ? currentHp : Math.max(0, Math.min(maxHp, (latest.currentHp ?? maxHp) + deltaHp));
+      const pd = deltaPd === undefined ? currentPd : Math.max(0, Math.min(maxPd, (latest.currentPd ?? maxPd) + deltaPd));
+      if (!Number.isFinite(hp) || !Number.isFinite(pd)) throw new Error("PV e PD inválidos.");
+      const data = { ...latest, currentHp: hp, currentPd: pd, updatedBy: actorUid,
+        updatedAt: Date.now(), revision: (Number(latest.revision) || 0) + 1,
+        mutationId: crypto.randomUUID(), syncedAt: serverTimestamp() };
+      transaction.set(ref, data);
+      transaction.set(userCharacterDocRef(db, memberUid, campaignId), data);
+      if (memberUid === actorUid) transaction.set(userCharacterDocRef(db, memberUid, `${campaignId}__${data.id}`), data);
+    });
     return { ok: true };
-  } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
-  }
+  } catch (error) { throw syncError(error); }
 }
 
 export async function removeSheetFromCampaign({ db = getFirestoreInstance(), campaignId, memberUid }) {
@@ -285,7 +276,7 @@ export async function removeSheetFromCampaign({ db = getFirestoreInstance(), cam
     await withTimeout(deleteDoc(campaignMemberSheetRef(db, campaignId, memberUid)));
     return { ok: true };
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -312,7 +303,7 @@ export async function listCampaignRosterOnce({ db = getFirestoreInstance(), camp
     snap.forEach((d) => items.push({ ...d.data(), playerId: d.id }));
     return items;
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -324,7 +315,7 @@ export async function loadSharedShip({ db = getFirestoreInstance(), campaignId }
     if (!snap.exists()) return null;
     return { id: snap.id, ...snap.data() };
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -345,7 +336,7 @@ export async function saveSharedShip({ db = getFirestoreInstance(), campaignId, 
     );
     return { ok: true };
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -378,7 +369,7 @@ export async function patchDocumentFields({ db = getFirestoreInstance(), pathSeg
     );
     return { ok: true };
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -414,7 +405,7 @@ export async function exportCampaignBackup({
 
     return backupBundle;
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -495,7 +486,7 @@ export async function createBackupSnapshot({
 
     return { ok: true, snapshotId, sheetsCount: bundle.sheets.length };
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -507,7 +498,7 @@ export async function listBackupSnapshots({ db = getFirestoreInstance(), campaig
       .map((d) => ({ id: d.id, ...d.data() }))
       .sort((a, b) => Number(b.id) - Number(a.id));
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }
 
@@ -528,20 +519,13 @@ export async function restoreCampaignBackup({
     const operations = [];
 
     if (backupPayload.campaign) {
-      const { id: _ignoredCampaignId, ...campaignFields } = backupPayload.campaign;
-      operations.push((batch) => {
-        batch.set(
-          campaignDocRef(db, campaignId),
-          {
-            ...campaignFields,
-            restoredAt: now,
-            restoredBy: actorUid || null,
-            updatedAt: now,
-            syncedAt: serverTimestamp(),
-          },
-          { merge: true }
-        );
-      });
+      const campaignFields = {};
+      for (const key of ["nome", "descricao"]) {
+        if (typeof backupPayload.campaign[key] === "string") campaignFields[key] = backupPayload.campaign[key];
+      }
+      operations.push((batch) => batch.update(campaignDocRef(db, campaignId), {
+        ...campaignFields, restoredAt: now, restoredBy: actorUid || null, atualizadoEm: serverTimestamp(),
+      }));
     }
 
     if (backupPayload.ship) {
@@ -587,7 +571,7 @@ export async function restoreCampaignBackup({
       const charId = sheetFields.id;
       if (charId && memberUid !== "local") {
         operations.push((batch) => {
-          batch.set(userCharacterDocRef(db, memberUid, charId), sheetPayload, { merge: true });
+          batch.set(userCharacterDocRef(db, memberUid, campaignId), sheetPayload, { merge: true });
         });
       }
     }
@@ -612,6 +596,6 @@ export async function restoreCampaignBackup({
 
     return { ok: true, restoredCount: restoredMemberIds.size };
   } catch (error) {
-    throw new Error(firebaseSyncErrorMessage(error));
+    throw syncError(error);
   }
 }

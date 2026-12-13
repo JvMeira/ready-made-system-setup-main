@@ -1,0 +1,207 @@
+rules_version = '2';
+
+// Publique estas regras no MESMO banco que o app usa (banco "oprpg"):
+// Firebase Console > Firestore Database > (selecione o banco oprpg) > Regras > Publicar.
+
+service cloud.firestore {
+match /databases/{database}/documents {
+
+// ------------------------------------------------------------------
+// Funções auxiliares
+// ------------------------------------------------------------------
+function logado() {
+  return request.auth != null;
+}
+
+function docCampanha(campId) {
+  return /databases/$(database)/documents/campanhas/$(campId);
+}
+
+// Mestre = quem criou a campanha (campo mestreId). Vale só no servidor.
+function ehMestre(campId) {
+  return logado()
+    && exists(docCampanha(campId))
+    && get(docCampanha(campId)).data.mestreId == request.auth.uid;
+}
+
+// Membro = está em membrosIds (o Mestre também está).
+function ehMembro(campId) {
+  return logado()
+    && exists(docCampanha(campId))
+    && request.auth.uid in get(docCampanha(campId)).data.membrosIds;
+}
+
+function alvoEhMembro(campId, uid) {
+  return exists(docCampanha(campId))
+    && uid in get(docCampanha(campId)).data.membrosIds;
+}
+
+// ------------------------------------------------------------------
+// Campanhas
+// ------------------------------------------------------------------
+match /campanhas/{campId} {
+
+  // Só o Mestre e os membros enxergam a campanha (e o código de convite dela).
+  allow read: if logado()
+    && resource != null
+    && (resource.data.mestreId == request.auth.uid
+        || request.auth.uid in resource.data.membrosIds);
+
+  // Criar: você só pode se declarar Mestre e único membro.
+  allow create: if logado()
+    && request.resource.data.keys().hasAll(['id', 'nome', 'descricao', 'codigoConvite', 'mestreId', 'mestreEmail', 'membrosIds', 'criadaEm'])
+    && request.resource.data.keys().hasOnly(['id', 'nome', 'descricao', 'codigoConvite', 'mestreId', 'mestreEmail', 'membrosIds', 'criadaEm', 'atualizadoEm'])
+    && request.resource.data.id == campId
+    && request.resource.data.mestreId == request.auth.uid
+    && request.resource.data.membrosIds == [request.auth.uid]
+    && request.resource.data.nome is string
+    && request.resource.data.nome.size() > 0
+    && request.resource.data.nome.size() <= 60
+    && request.resource.data.descricao is string
+    && request.resource.data.descricao.size() <= 500
+    && request.resource.data.codigoConvite is string
+    && request.resource.data.criadaEm == request.time;
+
+  allow update: if logado() && (
+
+    // 1) Mestre edita a campanha (sem trocar o dono, o id, nem sair da lista)
+    (resource.data.mestreId == request.auth.uid
+      && request.resource.data.mestreId == resource.data.mestreId
+      && request.resource.data.id == resource.data.id
+      && request.resource.data.membrosIds.hasAll([request.auth.uid]))
+
+    ||
+
+    // 2) Jogador entra: só mexe em membrosIds (e opcionalmente atualizadoEm) e só adiciona o próprio uid
+    (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membrosIds', 'atualizadoEm'])
+      && request.resource.data.membrosIds is list
+      && request.resource.data.membrosIds.hasAll(resource.data.membrosIds)
+      && request.resource.data.membrosIds.hasAll([request.auth.uid])
+      && request.resource.data.membrosIds.removeAll(resource.data.membrosIds).hasOnly([request.auth.uid])
+      && request.resource.data.membrosIds.size() <= resource.data.membrosIds.size() + 1)
+  );
+
+  // Só o Mestre exclui a campanha.
+  allow delete: if logado() && resource.data.mestreId == request.auth.uid;
+
+  // --- Fichas ativas do bando: campanhas/{campId}/fichas/{fichaId} ---
+  match /fichas/{fichaId} {
+    // Membros da campanha podem ler as fichas da campanha.
+    allow read: if ehMembro(campId) || ehMestre(campId);
+
+    // A autorização usa o caminho, nunca campos enviados pelo jogador.
+    allow create, update: if logado()
+      && (ehMestre(campId) || (ehMembro(campId) && request.auth.uid == fichaId))
+      && request.resource.data.playerId == fichaId
+      && request.resource.data.ownerUid == fichaId
+      && request.resource.data.campaignCode == campId;
+
+    // Só o Mestre exclui fichas.
+    allow delete: if ehMestre(campId);
+  }
+
+  // --- Navio, mapa e dados compartilhados: campanhas/{campId}/meta/{docId} ---
+  // - Mestre pode criar, atualizar e apagar qualquer documento em meta.
+  // - Jogador pode ler tudo em meta; no mapa interativo (meta/map), pode criar e
+  //   atualizar tokens sem alterar campos base como url, preset ou name.
+  match /meta/{docId} {
+    allow read: if ehMembro(campId) || ehMestre(campId);
+
+    allow create: if ehMestre(campId)
+      || (ehMembro(campId) && docId == 'map');
+
+    allow update: if ehMestre(campId)
+      || (ehMembro(campId)
+          && docId == 'map'
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['url', 'preset', 'name']));
+
+    allow delete: if ehMestre(campId);
+  }
+
+  // --- Lista de membros (formato usado por versões antigas do serviço) ---
+  match /membros/{uid} {
+    allow read: if ehMembro(campId) || ehMestre(campId);
+    allow create, update: if logado()
+      && ((request.auth.uid == uid && ehMembro(campId)) || ehMestre(campId));
+    allow delete: if ehMestre(campId);
+  }
+
+  // --- Backups da campanha: só o Mestre ---
+  match /backups/{snapId} {
+    allow read, write: if ehMestre(campId);
+  }
+
+  // --- Histórico de rolagens: campanhas/{campId}/rolagens/{id} ---
+  // Todos os membros leem; cada um só registra rolagens em seu próprio nome
+  // (não dá para editar nem forjar a de outra pessoa); Mestre edita/apaga.
+  match /rolagens/{rollId} {
+    allow read: if ehMembro(campId) || ehMestre(campId);
+    allow create: if ehMembro(campId)
+      && request.resource.data.keys().hasAll(['ownerUid', 'autor', 'tipo', 'resumo', 'total', 'critico', 'falha', 'criadoEm'])
+      && request.resource.data.keys().hasOnly(['ownerUid', 'autor', 'tipo', 'resumo', 'total', 'critico', 'falha', 'criadoEm'])
+      && request.resource.data.ownerUid == request.auth.uid
+      && request.resource.data.autor is string
+      && request.resource.data.autor.size() <= 80
+      && request.resource.data.tipo is string
+      && request.resource.data.tipo.size() <= 60
+      && request.resource.data.resumo is string
+      && request.resource.data.resumo.size() <= 300
+      && request.resource.data.total is number
+      && request.resource.data.critico is bool
+      && request.resource.data.falha is bool
+      && request.resource.data.criadoEm == request.time;
+    allow update, delete: if ehMestre(campId);
+  }
+}
+
+// ------------------------------------------------------------------
+// Dados privados do usuário: users/{uid}/...
+// O dono lê e grava tudo (inclui as várias fichas guardadas).
+// ------------------------------------------------------------------
+match /users/{uid}/{document=**} {
+  allow read, write: if logado() && request.auth.uid == uid;
+}
+
+// O Mestre grava apenas o espelho da campanha, não a biblioteca privada.
+match /users/{uid}/characters/{charId} {
+  allow create, update: if logado()
+    && ehMestre(charId) && alvoEhMembro(charId, uid)
+    && request.resource.data.campaignCode == charId
+    && request.resource.data.playerId == uid
+    && request.resource.data.ownerUid == uid;
+  allow delete: if logado() && ehMestre(charId) && alvoEhMembro(charId, uid);
+}
+
+// ------------------------------------------------------------------
+// Convites: convites/{codigo} -> { campId, mestreId }
+// Só dá para abrir um convite sabendo o código exato (não há listagem).
+// ------------------------------------------------------------------
+match /convites/{codigo} {
+  allow get: if logado();
+  allow list: if false;
+
+  // Só create (nunca update): se o código já existe, a gravação falha
+  // e o app sorteia outro.
+  allow create: if logado()
+    && request.resource.data.keys().hasAll(['campId', 'mestreId'])
+    && request.resource.data.keys().hasOnly(['campId', 'mestreId'])
+    && request.resource.data.campId is string
+    && request.resource.data.mestreId == request.auth.uid
+    && getAfter(docCampanha(request.resource.data.campId)).data.mestreId == request.auth.uid;
+
+  allow delete: if logado() && resource.data.mestreId == request.auth.uid;
+}
+
+// ------------------------------------------------------------------
+// Formato antigo (/campaigns/...): só leitura, para o fallback do navio.
+// Pode apagar este bloco quando migrar tudo.
+// ------------------------------------------------------------------
+match /campaigns/{campId}/meta/{docId} {
+  allow read: if ehMembro(campId) || ehMestre(campId);
+}
+
+// Todo o resto fica bloqueado por padrão.
+
+
+}
+}
