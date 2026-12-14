@@ -2109,7 +2109,7 @@
         <div id="gmBestiarySection" class="card gold-border mt-4">
           <h2>
             <span>Bestiário Especial do Mestre — Sagas, Bosses & Criaturas</span>
-            <span class="pill gold" id="bestiaryCountBadge">28 Entradas</span>
+            <span class="pill gold" id="bestiaryCountBadge">36 Entradas</span>
           </h2>
           <p class="muted mb-2">Catálogo completo com <strong>Status (FOR, VIG, AGI, INT, SAB, PRE), PV, PD, CA, Akuma no Mi, Haki, Passivas e Habilidades</strong>. Clique em <strong>Invocar (+1)</strong> para jogar direto no combate com PV, PD e técnicas prontos.</p>
 
@@ -2135,6 +2135,7 @@
                 <option value="East Blue — Tritões">East Blue — Tritões (Arlong Park)</option>
                 <option value="East Blue — Marinha">East Blue — Marinha</option>
                 <option value="East Blue — Fora da Curva">East Blue — Fora da Curva</option>
+                <option value="East Blue — Aliados e NPCs">East Blue — Aliados e NPCs</option>
                 <option value="Marinha">Marinha (Geral)</option>
                 <option value="Piratas & Submundo">Piratas & Submundo</option>
                 <option value="Governo Mundial">Governo Mundial</option>
@@ -2331,6 +2332,13 @@
                 <select id="mapPresetSelect" onchange="applyMapPreset(this.value)">
                   <option value="grandline">Grand Line — Rota dos Mares</option>
                   <option value="eastblue">East Blue — Arquipélagos</option>
+                  <option value="foosha">East Blue — Vila Foosha</option>
+                  <option value="shellstown">East Blue — Shells Town — Base da Marinha</option>
+                  <option value="orangetown">East Blue — Orange Town</option>
+                  <option value="syrup">East Blue — Vila Syrup</option>
+                  <option value="baratie">East Blue — Baratie — Restaurante Flutuante</option>
+                  <option value="arlongpark">East Blue — Arlong Park / Vila Cocoyashi</option>
+                  <option value="loguetown">East Blue — Loguetown</option>
                   <option value="newworld">Novo Mundo — Territórios Extremos</option>
                   <option value="custom">URL Personalizada</option>
                 </select>
@@ -2597,6 +2605,7 @@
       if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return s;
       if (/^data:image\/svg\+xml;utf8,/i.test(s)) return s;
       if (/^https?:\/\//i.test(s)) return s;
+      if (/^mapas\/[a-z0-9-]+\.webp$/i.test(s)) return s;
       return "";
     }
 
@@ -5318,6 +5327,206 @@
           { name: "Adaga Kogatana (Teste de Honra) (0 PD)", cost: "Livre", info: "1d20+9 • Dano 1d8+5 — Usa apenas a pequena adaga no peito para testar espadachins novatos." },
           { name: "Corte Colossal do Horizonte (2 PD)", cost: "2 PD", info: "3d10+8 — Rajada de energia cortante colossal que atravessa o campo inteiro em linha." }
         ]
+      },
+      {
+        id: "eb_helmeppo",
+        name: "Helmeppo",
+        epithet: "Filho do Capitão",
+        saga: "East Blue",
+        arc: "Shells Town",
+        category: "East Blue — Marinha",
+        tier: "Capanga",
+        side: "enemy",
+        bounty: 0,
+        attrs: { for: 0, vig: 0, agi: 1, int: 0, sab: -1, pre: 0 },
+        hp: 40,
+        pd: 2,
+        ca: 10,
+        initMod: 1,
+        atkBonus: 2,
+        dmgExpr: "1d6+1",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Covarde Mimado: Recua quando fica abaixo de metade dos PV, mas sempre chama reforços da Marinha.",
+        abilities: [
+          { name: "Golpe de Sabre", cost: "Livre", info: "1d20+2 • Dano 1d6+1." },
+          { name: "Chamar o Papai (1 PD)", cost: "1 PD", info: "Convoca 1d4 marinheiros rasos para o combate." }
+        ]
+      },
+      {
+        id: "eb_pearl",
+        name: "Pearl (Muralha de Ferro)",
+        epithet: "Muralha de Ferro",
+        saga: "East Blue",
+        arc: "Baratie",
+        category: "East Blue — Vilões",
+        tier: "Elite",
+        side: "enemy",
+        bounty: 0,
+        attrs: { for: 2, vig: 3, agi: -1, int: -1, sab: 0, pre: 1 },
+        hp: 80,
+        pd: 5,
+        ca: 15,
+        initMod: -1,
+        atkBonus: 4,
+        dmgExpr: "1d10+3",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Defesa Invicta: Escudos de ferro concedem resistência a dano cortante enquanto ele estiver de pé.",
+        abilities: [
+          { name: "Escudo Esmagador", cost: "Livre", info: "1d20+4 • Dano 1d10+3." },
+          { name: "Muralha Flamejante (2 PD)", cost: "2 PD", info: "Incendeia os escudos; 2d8 de fogo em todos adjacentes." }
+        ]
+      },
+      {
+        id: "eb_nezumi",
+        name: "Capitão Nezumi",
+        epithet: "Rato da Marinha",
+        saga: "East Blue",
+        arc: "Arlong Park",
+        category: "East Blue — Marinha",
+        tier: "Capanga",
+        side: "enemy",
+        bounty: 0,
+        attrs: { for: 0, vig: 0, agi: 1, int: 1, sab: -1, pre: 0 },
+        hp: 45,
+        pd: 3,
+        ca: 11,
+        initMod: 1,
+        atkBonus: 2,
+        dmgExpr: "1d8+1",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Corrupto: Oferece suborno ou recua em vez de lutar até o fim.",
+        abilities: [
+          { name: "Sabre Corrupto", cost: "Livre", info: "1d20+2 • Dano 1d8+1." },
+          { name: "Ordem de Confisco (1 PD)", cost: "1 PD", info: "Aliados próximos ganham +2 no próximo ataque." }
+        ]
+      },
+      {
+        id: "eb_zeff",
+        name: "Zeff (Perna Vermelha)",
+        epithet: "Perna Vermelha",
+        saga: "East Blue",
+        arc: "Baratie",
+        category: "East Blue — Aliados e NPCs",
+        tier: "Chefe",
+        side: "ally",
+        bounty: 0,
+        attrs: { for: 4, vig: 3, agi: 2, int: 1, sab: 3, pre: 2 },
+        hp: 110,
+        pd: 10,
+        ca: 15,
+        initMod: 2,
+        atkBonus: 7,
+        dmgExpr: "2d8+4",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Mestre Chef Pirata: Golpes apenas com chutes; aliados no Baratie recuperam 1d6 PV ao comer sua comida.",
+        abilities: [
+          { name: "Chute Perna Vermelha", cost: "Livre", info: "1d20+7 • Dano 2d8+4." },
+          { name: "Barragem de Chutes (2 PD)", cost: "2 PD", info: "3d8+4 em até 3 alvos adjacentes." }
+        ]
+      },
+      {
+        id: "eb_kaya",
+        name: "Kaya",
+        epithet: "Herdeira de Syrup",
+        saga: "East Blue",
+        arc: "Vila Syrup",
+        category: "East Blue — Aliados e NPCs",
+        tier: "Civil",
+        side: "ally",
+        bounty: 0,
+        attrs: { for: -2, vig: -1, agi: 0, int: 2, sab: 2, pre: 1 },
+        hp: 20,
+        pd: 2,
+        ca: 9,
+        initMod: 0,
+        atkBonus: 0,
+        dmgExpr: "1d4",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Coração Gentil: Pode usar uma ação para estabilizar um aliado caído (Medicina +2).",
+        abilities: [
+          { name: "Primeiros Socorros", cost: "Livre", info: "Recupera 1d6 PV de um aliado adjacente." },
+          { name: "Doação de Navio (Narrativo)", cost: "Narrativo", info: "Pode ceder recursos e um navio ao bando." }
+        ]
+      },
+      {
+        id: "eb_nojiko",
+        name: "Nojiko",
+        epithet: "Irmã de Cocoyashi",
+        saga: "East Blue",
+        arc: "Arlong Park",
+        category: "East Blue — Aliados e NPCs",
+        tier: "Civil",
+        side: "ally",
+        bounty: 0,
+        attrs: { for: 0, vig: 1, agi: 1, int: 1, sab: 1, pre: 1 },
+        hp: 35,
+        pd: 3,
+        ca: 11,
+        initMod: 1,
+        atkBonus: 2,
+        dmgExpr: "1d6",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Coragem de Cocoyashi: Imune a medo causado por tritões.",
+        abilities: [
+          { name: "Golpe Improvisado", cost: "Livre", info: "1d20+2 • Dano 1d6." },
+          { name: "Conhecer a Ilha (1 PD)", cost: "1 PD", info: "Revela uma rota segura ou esconderijo no mapa." }
+        ]
+      },
+      {
+        id: "eb_genzo",
+        name: "Genzo",
+        epithet: "Xerife de Cocoyashi",
+        saga: "East Blue",
+        arc: "Arlong Park",
+        category: "East Blue — Aliados e NPCs",
+        tier: "Capanga",
+        side: "ally",
+        bounty: 0,
+        attrs: { for: 1, vig: 2, agi: 0, int: 0, sab: 1, pre: 1 },
+        hp: 50,
+        pd: 3,
+        ca: 12,
+        initMod: 0,
+        atkBonus: 3,
+        dmgExpr: "1d8+1",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Protetor da Vila: +2 em defesas quando protege um civil adjacente.",
+        abilities: [
+          { name: "Lâmina do Xerife", cost: "Livre", info: "1d20+3 • Dano 1d8+1." },
+          { name: "Defender a Vila (1 PD)", cost: "1 PD", info: "Recebe o ataque destinado a um aliado adjacente." }
+        ]
+      },
+      {
+        id: "eb_gaimon",
+        name: "Gaimon",
+        epithet: "Homem do Baú",
+        saga: "East Blue",
+        arc: "Ilha dos Animais Raros",
+        category: "East Blue — Aliados e NPCs",
+        tier: "Civil",
+        side: "ally",
+        bounty: 0,
+        attrs: { for: 0, vig: 1, agi: -1, int: 0, sab: 2, pre: 0 },
+        hp: 30,
+        pd: 2,
+        ca: 13,
+        initMod: -1,
+        atkBonus: 2,
+        dmgExpr: "1d6",
+        devilFruit: "Nenhuma",
+        haki: "Nenhum",
+        trait: "Guardião do Baú: Ataques contra ele vindos de frente sofrem -2.",
+        abilities: [
+          { name: "Tiro de Mosquete", cost: "Livre", info: "1d20+2 • Dano 1d6." },
+          { name: "Conselho de Veterano (Narrativo)", cost: "Narrativo", info: "Concede vantagem em um teste de Sobrevivência." }
+        ]
       }
     ];
 
@@ -6627,6 +6836,13 @@
     }
 
     const MAP_PRESETS = {
+      foosha: { name: "East Blue — Vila Foosha", url: "mapas/foosha.webp" },
+      shellstown: { name: "East Blue — Shells Town — Base da Marinha", url: "mapas/shells-town.webp" },
+      orangetown: { name: "East Blue — Orange Town", url: "mapas/orange-town.webp" },
+      syrup: { name: "East Blue — Vila Syrup", url: "mapas/syrup.webp" },
+      baratie: { name: "East Blue — Baratie — Restaurante Flutuante", url: "mapas/baratie.webp" },
+      arlongpark: { name: "East Blue — Arlong Park / Vila Cocoyashi", url: "mapas/arlong-park.webp" },
+      loguetown: { name: "East Blue — Loguetown", url: "mapas/loguetown.webp" },
       grandline: {
         name: "Grand Line — Rota dos Mares",
         url: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=80"

@@ -91,3 +91,10 @@ npm run test:firebase
 ```
 
 Os arquivos `package.json`, `firebase.json` e a pasta `tests` são necessários apenas para repetir os testes; não precisam ser enviados para a página do site.
+
+## Novidade da v4: mapas das ilhas do East Blue
+Envie a pasta `mapas/` junto com o `index.html` (mesmo local no site). No painel do Mestre, em "Mapa Predefinido", escolha: Vila Foosha, Shells Town, Orange Town, Vila Syrup, Baratie, Arlong Park / Vila Cocoyashi ou Loguetown. Todos são vistos de cima, sem grade nem textos.
+
+## Novidade da v5: bestiário ampliado
+- 8 novas entradas do East Blue: Helmeppo, Pearl, Capitão Nezumi, Zeff, Kaya, Nojiko, Genzo e Gaimon.
+- Nova categoria "East Blue — Aliados e NPCs" no filtro do bestiário.
