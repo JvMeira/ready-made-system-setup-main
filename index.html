@@ -917,6 +917,14 @@
       user-select: none;
       touch-action: none;
     }
+    .map-viewport {
+      position: absolute;
+      inset: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .map-stage-wrap.gm-pan { cursor: grab; }
+    .map-stage-wrap.gm-pan.panning { cursor: grabbing; }
     .map-stage-bg {
       width: 100%;
       height: 100%;
@@ -1604,6 +1612,14 @@
               <input id="charBounty" type="number" min="0" step="1000000" value="30000000" oninput="syncAll()" />
             </div>
             <div class="field">
+              <label for="charAge">Idade (anos)</label>
+              <input id="charAge" type="number" min="0" max="9999" step="1" placeholder="Ex.: 19" oninput="syncAll()" />
+            </div>
+            <div class="field">
+              <label for="charHeight">Altura (cm)</label>
+              <input id="charHeight" type="number" min="0" max="99999" step="1" placeholder="Ex.: 174" oninput="syncAll()" />
+            </div>
+            <div class="field">
               <label for="charRace">Raça / Linhagem</label>
               <select id="charRace" onchange="onRaceChange()"></select>
             </div>
@@ -1992,6 +2008,7 @@
                 </select>
                 <select id="ecoMarketCategoryFilter" onchange="renderEconomyMarket()" style="max-width:220px;">
                   <option value="all">Todas as Categorias</option>
+                  <option value="Itens Básicos">Itens Básicos</option>
                   <option value="Suprimentos & Viagem">Suprimentos & Viagem</option>
                   <option value="Armas & Equipamentos">Armas & Equipamentos</option>
                   <option value="Medicina & Dials">Medicina & Dials</option>
@@ -2369,6 +2386,16 @@
                 </div>
                 <input id="mapNpcAvatarUrlInput" type="url" placeholder="Ou cole URL da imagem do NPC (https://...) — opcional" style="margin-top:6px; font-size:0.82rem; padding:7px 10px;" />
               </div>
+              <div class="field full">
+                <label>Visão do Mapa (só no seu aparelho)</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <button type="button" class="btn sm secondary" onclick="zoomMapBy(1/1.25)">－ Zoom</button>
+                  <button type="button" class="btn sm secondary" onclick="zoomMapBy(1.25)">＋ Zoom</button>
+                  <button type="button" class="btn sm secondary" onclick="resetMapView()">Centralizar</button>
+                  <span class="pill" id="mapZoomLabel">100%</span>
+                  <span class="muted" style="font-size:0.78rem;">Roda do mouse dá zoom • arraste o fundo para mover o mapa</span>
+                </div>
+              </div>
               <div class="field full" style="display:flex; flex-direction:row; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn sm secondary" onclick="clearNpcMapTokens()" title="Remove apenas tokens de NPCs e inimigos">Limpar NPCs</button>
                 <button type="button" class="btn sm danger" onclick="clearAllMapTokens()" title="Remove todos os tokens do mapa">Limpar Todos</button>
@@ -2379,9 +2406,11 @@
           <p class="muted mb-2" id="mapPermissionHint" style="font-size:0.82rem;"></p>
 
           <div class="map-stage-wrap" id="mapStageWrap" onclick="handleMapStageClick(event)">
-            <img id="mapStageImg" class="map-stage-bg" src="" alt="Mapa da Campanha" />
-            <div id="mapGridOverlay" class="map-grid-overlay" style="display:none;"></div>
-            <div id="mapTokensLayer"></div>
+            <div id="mapViewport" class="map-viewport">
+              <img id="mapStageImg" class="map-stage-bg" src="" alt="Mapa da Campanha" />
+              <div id="mapGridOverlay" class="map-grid-overlay" style="display:none;"></div>
+              <div id="mapTokensLayer"></div>
+            </div>
           </div>
 
           <div class="mt-3" id="mapTokenLegend" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
@@ -2475,6 +2504,8 @@
       roleId: "capitao",
       styleId: "akuma",
       dream: "Encontrar o All Blue / Tornar-se o Rei dos Piratas",
+      age: 19,
+      height: 174,
       attrs: { for: 2, vig: 2, agi: 3, int: 1, sab: 0, pre: 1 },
       currentHp: 70,
       currentPd: 4,
@@ -2857,6 +2888,10 @@
       charData.roleId = document.getElementById("charRole").value;
       charData.styleId = document.getElementById("charStyle").value;
       charData.dream = document.getElementById("charDream").value.trim();
+      const ageRaw = document.getElementById("charAge")?.value ?? "";
+      charData.age = ageRaw === "" ? null : Math.max(0, Math.round(Number(ageRaw) || 0));
+      const heightRaw = document.getElementById("charHeight")?.value ?? "";
+      charData.height = heightRaw === "" ? null : Math.max(0, Math.round(Number(heightRaw) || 0));
 
       const clampAttr = (id) => Math.max(-1, Math.min(5, Number(document.getElementById(id).value) || 0));
       charData.attrs = {
@@ -2905,6 +2940,8 @@
       document.getElementById("charRole").value = charData.roleId || "capitao";
       document.getElementById("charStyle").value = charData.styleId || "akuma";
       document.getElementById("charDream").value = charData.dream || "";
+      document.getElementById("charAge").value = charData.age ?? "";
+      document.getElementById("charHeight").value = charData.height ?? "";
 
       for (const k of ["for", "vig", "agi", "int", "sab", "pre"]) {
         document.getElementById("attr_" + k).value = charData.attrs?.[k] ?? 0;
@@ -3327,6 +3364,7 @@
       const txt = [
         `=== ${charData.name.toUpperCase()} ${charData.epithet ? `"${charData.epithet}"` : ""} ===`,
         `Bando: ${charData.crew || "-"} | Raça: ${race} | Família: ${family} | Função: ${role} | Estilo: ${style}`,
+        `Idade: ${charData.age != null ? charData.age + " anos" : "-"} | Altura: ${charData.height != null ? (charData.height / 100).toFixed(2).replace(".", ",") + " m" : "-"}`,
         `Recompensa: ฿ ${fmtNum(charData.bounty)} | Berries: ฿ ${fmtNum(charData.berries)}`,
         `PV: ${charData.currentHp}/${maxHp} | PD: ${charData.currentPd}/${maxPd} | CA: ${10 + charData.attrs.agi}`,
         `Atributos: FOR ${fmtMod(charData.attrs.for)}, VIG ${fmtMod(charData.attrs.vig)}, AGI ${fmtMod(charData.attrs.agi)}, INT ${fmtMod(charData.attrs.int)}, SAB ${fmtMod(charData.attrs.sab)}, PRE ${fmtMod(charData.attrs.pre)}`,
@@ -3404,16 +3442,43 @@
 
     // ===== SISTEMA DE ECONOMIA =====
     const MARKET_CATALOG = [
+      // --- Itens Básicos (equipamento comum de aventura) ---
+      { id: "bas_corda", name: "Corda de Marinheiro (15 m)", category: "Itens Básicos", basePrice: 5000, itemText: "Corda de Marinheiro (15 m)", desc: "Corda resistente e leve. Serve para escalar, amarrar prisioneiros, improvisar pontes ou prender um bote ao cais." },
+      { id: "bas_lanterna", name: "Lanterna & Óleo", category: "Itens Básicos", basePrice: 8000, itemText: "Lanterna & Óleo", desc: "Ilumina cavernas, porões e travessias noturnas. O óleo dura uma noite inteira de exploração." },
+      { id: "bas_mochila", name: "Mochila de Aventureiro", category: "Itens Básicos", basePrice: 12000, itemText: "Mochila de Aventureiro", desc: "Mochila de lona com vários bolsos. Mantém seus itens organizados e protegidos da chuva e do respingo do mar." },
+      { id: "bas_ration", name: "Ração & Cantil (1 dia)", category: "Itens Básicos", basePrice: 3000, itemText: "Ração & Cantil", desc: "Comida seca e água potável para um dia de viagem em terra. Não confundir com as cargas de suprimento do navio." },
+      { id: "bas_firstaid", name: "Kit de Primeiros Socorros", category: "Itens Básicos", basePrice: 15000, itemText: "Kit de Primeiros Socorros", desc: "Bandagens, ervas e álcool. Estanca sangramento e estabiliza um aliado caído. Para tratamento avançado, use o Kit Cirúrgico." },
+      { id: "bas_luneta", name: "Luneta / Binóculo", category: "Itens Básicos", basePrice: 20000, itemText: "Luneta", desc: "Permite avistar navios, ilhas e inimigos a grande distância. Útil para vigias e navegadores." },
+      { id: "bas_roupas", name: "Roupas de Viagem & Capa", category: "Itens Básicos", basePrice: 6000, itemText: "Roupas de Viagem & Capa", desc: "Roupas resistentes e uma capa com capuz. Protege do sol, do frio e ajuda a passar despercebido em portos." },
+      { id: "bas_isqueiro", name: "Isqueiro & Pederneira", category: "Itens Básicos", basePrice: 2000, itemText: "Isqueiro & Pederneira", desc: "Acende fogueiras, tochas e pavios mesmo em lugares úmidos." },
+      { id: "bas_rede", name: "Rede de Dormir", category: "Itens Básicos", basePrice: 4000, itemText: "Rede de Dormir", desc: "Rede dobrável para descansar no convés, na mata ou em qualquer lugar sem cama." },
+      { id: "bas_mapa_local", name: "Mapa Local da Ilha", category: "Itens Básicos", basePrice: 10000, itemText: "Mapa Local da Ilha", desc: "Mostra ruas, portos e pontos de interesse da ilha atual. Não revela segredos nem rotas ocultas." },
+      { id: "bas_ferramentas", name: "Ferramentas de Carpinteiro", category: "Itens Básicos", basePrice: 18000, itemText: "Ferramentas de Carpinteiro", desc: "Martelo, serrote e pregos. Necessárias para consertar o casco e fazer reparos simples no navio." },
+      { id: "bas_escudo", name: "Escudo de Madeira", category: "Itens Básicos", basePrice: 30000, itemText: "Escudo de Madeira (+1 CA)", desc: "Escudo redondo reforçado com tiras de ferro. Concede +1 de CA enquanto estiver empunhado." },
+
+      // --- Armas Básicas ---
+      { id: "arm_faca", name: "Faca de Combate", category: "Armas & Equipamentos", basePrice: 8000, damage: "1d6", itemText: "Faca de Combate (1d6)", desc: "Lâmina curta e rápida. Fácil de esconder e boa para combate corpo a corpo em espaços apertados." },
+      { id: "arm_bastao", name: "Bastão de Madeira", category: "Armas & Equipamentos", basePrice: 5000, damage: "1d6", itemText: "Bastão de Madeira (1d6)", desc: "Bastão longo e simples. Dano de impacto, bom para quem luta sem lâmina." },
+      { id: "arm_soqueira", name: "Soqueira de Ferro", category: "Armas & Equipamentos", basePrice: 25000, damage: "1d6", itemText: "Soqueira de Ferro (1d6)", desc: "Reforça os socos com metal. Ideal para quem luta com Artes Marciais." },
+      { id: "arm_cutlass", name: "Espada Simples (Cutlass)", category: "Armas & Equipamentos", basePrice: 60000, damage: "1d8", itemText: "Espada Simples (1d8)", desc: "Espada curva padrão dos piratas e marinheiros. Equilibrada e confiável." },
+      { id: "arm_lanca", name: "Lança / Tridente", category: "Armas & Equipamentos", basePrice: 40000, damage: "1d8", itemText: "Lança (1d8)", desc: "Arma de haste com bom alcance. Permite atacar antes que o inimigo chegue perto." },
+      { id: "arm_machado", name: "Machado de Mão", category: "Armas & Equipamentos", basePrice: 50000, damage: "1d10", itemText: "Machado de Mão (1d10)", desc: "Arma pesada que corta com força. Também serve para rachar madeira e abrir caminho." },
+      { id: "arm_marreta", name: "Marreta de Estaleiro", category: "Armas & Equipamentos", basePrice: 90000, damage: "1d12", itemText: "Marreta de Estaleiro (1d12)", desc: "Martelo enorme e desajeitado. Golpe pesado que pode quebrar portas e escudos." },
+      { id: "arm_arco", name: "Arco & Flechas", category: "Armas & Equipamentos", basePrice: 45000, damage: "1d6", itemText: "Arco & Flechas (1d6)", desc: "Ataque à distância silencioso. Vem com uma aljava de flechas comuns." },
+      { id: "arm_estilingue", name: "Estilingue Reforçado", category: "Armas & Equipamentos", basePrice: 30000, damage: "1d6", itemText: "Estilingue Reforçado (1d6)", desc: "Estilingue de borracha dupla e munição de pedra ou sementes. Barato, silencioso e fácil de usar." },
+      { id: "arm_pistola", name: "Pistola de Pederneira", category: "Armas & Equipamentos", basePrice: 150000, damage: "1d8", itemText: "Pistola de Pederneira (1d8)", desc: "Pistola de um tiro e recarga lenta. Barulhenta, mas atravessa defesas leves." },
+
+      // --- Itens já existentes ---
       { id: "mkt_rations", name: "Suprimentos de Viagem (3 Cargas)", category: "Suprimentos & Viagem", basePrice: 60000, shipEffect: { supplies: 3 }, desc: "Abastece a despensa do navio com +3 cargas de comida e água potável." },
       { id: "mkt_timber", name: "Madeira Adam / Reparo Naval (3 Cargas)", category: "Naval & Engenharia", basePrice: 90000, shipEffect: { materials: 3 }, desc: "Adiciona +3 cargas de madeira reforçada para reparos de emergência no casco." },
       { id: "mkt_logpose", name: "Log Pose Padrão / Eternal Pose", category: "Suprimentos & Viagem", basePrice: 150000, itemText: "Log Pose", desc: "Bússola magnética indispensável para navegar entre ilhas da Grand Line." },
       { id: "mkt_denden", name: "Den Den Mushi Portátil", category: "Suprimentos & Viagem", basePrice: 120000, itemText: "Den Den Mushi", desc: "Caracol transmissor de longo alcance para comunicação entre navios e ilhas." },
       { id: "mkt_vivre", name: "Vivre Card (Papel da Vida)", category: "Suprimentos & Viagem", basePrice: 250000, itemText: "Vivre Card", desc: "Aponta sempre para a direção do dono e indica sua vitalidade." },
-      { id: "mkt_steel_blade", name: "Lâmina Temperada (Wazamono)", category: "Armas & Equipamentos", basePrice: 450000, itemText: "Espada Wazamono (+1 dano)", desc: "Espada de alta forja: concede +1 de dano e resiste a impactos comuns." },
-      { id: "mkt_meito", name: "Espada Meito (Grau Excelente)", category: "Armas & Equipamentos", basePrice: 3500000, itemText: "Espada Meito (+2 ataque/dano)", desc: "Relíquia de ferreiro lendário: +2 em ataques e dano com estilo Espadachim." },
-      { id: "mkt_flintlock", name: "Rifle de Precisão / Pistola Dupla", category: "Armas & Equipamentos", basePrice: 320000, itemText: "Rifle de Precisão", desc: "Alcance longo para Atiradores com munição especial." },
+      { id: "mkt_steel_blade", name: "Lâmina Temperada (Wazamono)", category: "Armas & Equipamentos", basePrice: 450000, damage: "1d8+1", itemText: "Espada Wazamono (1d8+1)", desc: "Espada de alta forja: concede +1 de dano e resiste a impactos comuns." },
+      { id: "mkt_meito", name: "Espada Meito (Grau Excelente)", category: "Armas & Equipamentos", basePrice: 3500000, damage: "1d10+2", itemText: "Espada Meito (1d10+2, +2 ataque)", desc: "Relíquia de ferreiro lendário: +2 em ataques e dano com estilo Espadachim." },
+      { id: "mkt_flintlock", name: "Rifle de Precisão / Pistola Dupla", category: "Armas & Equipamentos", basePrice: 320000, damage: "1d10", itemText: "Rifle de Precisão (1d10)", desc: "Alcance longo para Atiradores com munição especial." },
       { id: "mkt_medkit", name: "Kit Cirúrgico & Antídotos", category: "Medicina & Dials", basePrice: 200000, itemText: "Kit Cirúrgico (+1d10 cura)", desc: "Concede +1d10 extra em testes de Medicina fora de combate (3 usos)." },
-      { id: "mkt_impact_dial", name: "Impact Dial / Tone Dial", category: "Medicina & Dials", basePrice: 650000, itemText: "Impact Dial", desc: "Concha de Skypiea capaz de absorver um impacto e liberar 2d10 de onda de choque (1x/combate)." },
+      { id: "mkt_impact_dial", name: "Impact Dial / Tone Dial", category: "Medicina & Dials", basePrice: 650000, damage: "2d10 (1x/combate)", itemText: "Impact Dial (2d10)", desc: "Concha de Skypiea capaz de absorver um impacto e liberar 2d10 de onda de choque (1x/combate)." },
       { id: "mkt_cola_barrel", name: "Barris de Super Cola (Ciborgue)", category: "Armas & Equipamentos", basePrice: 180000, itemText: "Reserva de Cola (+2 cargas)", desc: "Recarrega módulos de combate de Ciborgues e propulsores." },
       { id: "mkt_cannon_upgrade", name: "Canhões Pesados de Convés", category: "Naval & Engenharia", basePrice: 1200000, shipUpgrade: "Canhões Pesados (+1 Poder de Fogo)", desc: "Registra melhoria de artilharia pesada nas melhorias do navio." },
       { id: "mkt_kairoseki_cuffs", name: "Algemas / Rede de Kairoseki", category: "Mercado Negro", basePrice: 2200000, itemText: "Algemas de Kairoseki", desc: "Pedra do mar que neutraliza usuários de Akuma no Mi em contato direto." },
@@ -3534,6 +3599,7 @@
                 <span class="pill gold">${fmtNum(finalPrice)} ฿</span>
               </div>
               <p class="muted" style="font-size:0.76rem;">${escapeHtml(item.category)} • Base: ${fmtNum(item.basePrice)} ฿</p>
+              ${item.damage ? `<p class="mt-2"><span class="pill crimson">⚔️ Dano: ${escapeHtml(item.damage)}</span></p>` : ""}
               <p class="muted mt-2" style="font-size:0.83rem;">${escapeHtml(item.desc)}</p>
             </div>
             <button class="btn sm" onclick="buyMarketItem('${escapeHtml(item.id)}')">Comprar (${fmtNum(finalPrice)} ฿)</button>
@@ -7150,14 +7216,106 @@
       return resultado;
     };
 
-    function updateTokenPositionSmoothly(tokenId, clientX, clientY) {
+    // ===== Visão do mapa (zoom e arrastar) — só para o Mestre, apenas no próprio aparelho =====
+    const mapView = { scale: 1, x: 0, y: 0 };
+    const MAP_ZOOM_MIN = 0.5;
+    const MAP_ZOOM_MAX = 5;
+
+    function clampMapView() {
       const stage = document.getElementById("mapStageWrap");
+      if (!stage) return;
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      // Mantém pelo menos 25% do mapa visível para ele nunca "sumir".
+      mapView.x = Math.min(w * 0.75, Math.max(w * 0.25 - w * mapView.scale, mapView.x));
+      mapView.y = Math.min(h * 0.75, Math.max(h * 0.25 - h * mapView.scale, mapView.y));
+    }
+
+    function applyMapView() {
+      const vp = document.getElementById("mapViewport");
+      if (!vp) return;
+      vp.style.transform = `translate(${mapView.x}px, ${mapView.y}px) scale(${mapView.scale})`;
+      const label = document.getElementById("mapZoomLabel");
+      if (label) label.textContent = `${Math.round(mapView.scale * 100)}%`;
+    }
+
+    function zoomMapAt(px, py, factor) {
+      const old = mapView.scale;
+      const next = Math.min(MAP_ZOOM_MAX, Math.max(MAP_ZOOM_MIN, old * factor));
+      if (next === old) return;
+      const k = next / old;
+      mapView.x = px - (px - mapView.x) * k;
+      mapView.y = py - (py - mapView.y) * k;
+      mapView.scale = next;
+      clampMapView();
+      applyMapView();
+    }
+
+    window.zoomMapBy = (factor) => {
+      const stage = document.getElementById("mapStageWrap");
+      if (!stage || !isCurrentUserGm()) return;
+      zoomMapAt(stage.clientWidth / 2, stage.clientHeight / 2, factor);
+    };
+
+    window.resetMapView = () => {
+      mapView.scale = 1;
+      mapView.x = 0;
+      mapView.y = 0;
+      applyMapView();
+    };
+
+    function initMapViewControls() {
+      const stage = document.getElementById("mapStageWrap");
+      if (!stage || stage.dataset.viewReady) return;
+      stage.dataset.viewReady = "1";
+
+      stage.addEventListener("wheel", (ev) => {
+        if (!isCurrentUserGm()) return;
+        ev.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        zoomMapAt(ev.clientX - rect.left, ev.clientY - rect.top, ev.deltaY < 0 ? 1.15 : 1 / 1.15);
+      }, { passive: false });
+
+      let pan = null;
+      stage.addEventListener("pointerdown", (ev) => {
+        if (!isCurrentUserGm() || draggingTokenId) return;
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        if (ev.target.closest(".map-token")) return;
+        pan = { sx: ev.clientX, sy: ev.clientY, ox: mapView.x, oy: mapView.y };
+        stage.classList.add("panning");
+      });
+      window.addEventListener("pointermove", (ev) => {
+        if (!pan) return;
+        mapView.x = pan.ox + (ev.clientX - pan.sx);
+        mapView.y = pan.oy + (ev.clientY - pan.sy);
+        clampMapView();
+        applyMapView();
+      });
+      const endPan = () => {
+        if (!pan) return;
+        pan = null;
+        stage.classList.remove("panning");
+      };
+      window.addEventListener("pointerup", endPan);
+      window.addEventListener("pointercancel", endPan);
+    }
+    initMapViewControls();
+
+    function updateTokenPositionSmoothly(tokenId, clientX, clientY) {
+      // O retângulo vem da camada com zoom/arrasto, então a conta vale em qualquer nível de zoom.
+      const stage = document.getElementById("mapViewport") || document.getElementById("mapStageWrap");
       const token = mapState.tokens.find((t) => t.id === tokenId);
       if (!stage || !token || !canMoveToken(token)) return;
 
       const rect = stage.getBoundingClientRect();
-      const xPct = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(6, Math.min(94, ((clientY - rect.top) / rect.height) * 100));
+      // Mestre posiciona sem margem (qualquer ponto do mapa); jogadores continuam com margem de segurança.
+      const free = isCurrentUserGm();
+      const xPct = free
+        ? Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100))
+        : Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+      const yPct = free
+        ? Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100))
+        : Math.max(6, Math.min(94, ((clientY - rect.top) / rect.height) * 100));
       token.x = Number(xPct.toFixed(2));
       token.y = Number(yPct.toFixed(2));
 
@@ -7208,10 +7366,11 @@
       }
       if (hintEl) {
         hintEl.textContent = gm
-          ? "Modo Mestre: arraste qualquer token livremente, clique no ✕ para apagar um token ou use os botões para limpar."
+          ? "Modo Mestre: arraste qualquer token livremente (até as bordas), use a roda do mouse para dar zoom, arraste o fundo para mover o mapa e clique no ✕ para apagar um token."
           : "Modo Player: arraste apenas o seu personagem (ou clique no mapa para movê-lo).";
       }
       if (titleEl) titleEl.textContent = mapState.name || "Mapa";
+      document.getElementById("mapStageWrap")?.classList.toggle("gm-pan", gm);
 
       const nextUrl = sanitizeAvatarSrc(mapState.url) || MAP_PRESETS.grandline.url;
       if (lastRenderedMapUrl !== nextUrl) {
