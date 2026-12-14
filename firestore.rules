@@ -96,8 +96,9 @@ match /campanhas/{campId} {
       && request.resource.data.ownerUid == fichaId
       && request.resource.data.campaignCode == campId;
 
-    // Só o Mestre exclui fichas.
-    allow delete: if ehMestre(campId);
+    // O Mestre pode remover a ficha ativa; o jogador só exclui a própria.
+    allow delete: if ehMestre(campId)
+      || (ehMembro(campId) && request.auth.uid == fichaId);
   }
 
   // --- Navio, mapa e dados compartilhados: campanhas/{campId}/meta/{docId} ---

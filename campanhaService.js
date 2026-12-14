@@ -1,13 +1,11 @@
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { auth, db } from "./firebaseConfig.js";
 import {
-  getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore,
   doc,
   getDoc,
   updateDoc,
@@ -21,22 +19,6 @@ import {
   serverTimestamp,
   arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-// Substitua pelos dados reais do seu projeto no Firebase Console
-const firebaseConfig = {
-  apiKey: "AIzaSyBjOrfgeWyiaaCLWPXssczExdY2AGqljmM",
-  authDomain: "one-piece-rpg-8dbd2.firebaseapp.com",
-  projectId: "one-piece-rpg-8dbd2",
-  messagingSenderId: "867712919066",
-  appId: "1:867712919066:web:cb90c2a4d4c6f5688913a3"
-};
-
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-// ID do banco no Firestore (Console > Firestore Database > seletor de banco, no topo).
-// Seu Playground mostrava "oprpg". Se os dados estiverem no banco padrão, use "(default)".
-const FIRESTORE_DATABASE_ID = "oprpg";
-export const db = getFirestore(app, FIRESTORE_DATABASE_ID);
 
 export function observarUsuario(callback) {
   return onAuthStateChanged(auth, callback);
@@ -187,19 +169,32 @@ export async function entrarNaCampanhaPorCodigo(codigoDigitado) {
   }
   const campanhaId = conviteSnap.data().campId;
 
-  // 2) Entra na campanha (as regras só deixam adicionar o próprio uid)
+  // 2) Quem já é membro consegue ler a campanha e não precisa gravar de novo.
+  // Para um jogador novo, a leitura é recusada pelas regras; o convite exato
+  // continua autorizando somente a adição do próprio uid.
+  const campRef = doc(db, "campanhas", campanhaId);
+  let campSnap = null;
   try {
-    await updateDoc(doc(db, "campanhas", campanhaId), { membrosIds: arrayUnion(user.uid) });
+    campSnap = await getDoc(campRef);
   } catch (err) {
-    if (err?.code === "permission-denied" || err?.code === "not-found") {
-      throw new Error("Esse convite não está mais disponível.");
+    if (err?.code !== "permission-denied" && err?.code !== "not-found") throw err;
+  }
+
+  if (!campSnap?.exists()) {
+    try {
+      await updateDoc(campRef, { membrosIds: arrayUnion(user.uid) });
+    } catch (err) {
+      if (err?.code === "permission-denied" || err?.code === "not-found") {
+        throw new Error("Esse convite não está mais disponível.");
+      }
+      throw err;
     }
-    throw err;
+    campSnap = await getDoc(campRef);
   }
 
   // 3) Agora que é membro, já pode ler os dados da campanha
-  const campSnap = await getDoc(doc(db, "campanhas", campanhaId));
   const data = campSnap.data();
+  if (!data) throw new Error("A campanha não foi encontrada.");
 
   const papel = data.mestreId === user.uid ? "mestre" : "player";
   return {
