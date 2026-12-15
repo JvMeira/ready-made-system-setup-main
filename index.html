@@ -923,6 +923,7 @@
       transform-origin: 0 0;
       will-change: transform;
     }
+    .map-viewport.smooth { transition: transform 0.5s ease-out; }
     .map-stage-wrap.gm-pan { cursor: grab; }
     .map-stage-wrap.gm-pan.panning { cursor: grabbing; }
     .map-stage-bg {
@@ -2387,7 +2388,14 @@
                 <input id="mapNpcAvatarUrlInput" type="url" placeholder="Ou cole URL da imagem do NPC (https://...) — opcional" style="margin-top:6px; font-size:0.82rem; padding:7px 10px;" />
               </div>
               <div class="field full">
-                <label>Visão do Mapa (só no seu aparelho)</label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" id="mapPlayersCanMove" checked onchange="setPlayersCanMove(this.checked)" style="width:auto;" />
+                  Permitir que os jogadores movam o próprio token
+                </label>
+                <span class="muted" style="font-size:0.78rem;">Desmarque para que só o Mestre mexa no mapa. Os jogadores sempre veem tudo em tempo real.</span>
+              </div>
+              <div class="field full">
+                <label>Visão do Mapa (os jogadores acompanham em tempo real)</label>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                   <button type="button" class="btn sm secondary" onclick="zoomMapBy(1/1.25)">－ Zoom</button>
                   <button type="button" class="btn sm secondary" onclick="zoomMapBy(1.25)">＋ Zoom</button>
@@ -2791,6 +2799,7 @@
       document.getElementById("tab-" + tab)?.classList.add("active");
       localStorage.setItem("op_rpg_aba", tab);
       if (tab === "economy") renderEconomyUI();
+      if (tab === "map") renderMapStage();
       if (tab === "gm" && isGmUnlocked) {
         assinarRosterTempoReal();
         reloadCampaignRoster();
@@ -6928,6 +6937,8 @@
       name: MAP_PRESETS.grandline.name,
       url: MAP_PRESETS.grandline.url,
       gridEnabled: false,
+      playersCanMove: true,
+      view: { scale: 1, nx: 0, ny: 0 },
       tokens: [],
       updatedAt: 0,
       updatedBy: ""
@@ -6955,6 +6966,7 @@
     function canMoveToken(token) {
       if (!token) return false;
       if (isCurrentUserGm()) return true;
+      if (mapState.playersCanMove === false) return false;
       return Boolean(currentUser?.uid && token.uid && token.uid === currentUser.uid);
     }
 
@@ -7188,6 +7200,7 @@
       const salvar = async () => {
         // Uma gravação atrasada nunca pode levar o mapa novo para a campanha anterior.
         if (campId !== getCampanhaAtivaId()) return false;
+        if (isCurrentUserGm()) mapState.view = currentMapViewPayload();
         const assinatura = assinaturaConteudoMapa();
         if (assinatura === assinaturaMapaSalva) {
           if (!silencioso) showToast("O mapa já está sincronizado; nenhuma gravação foi necessária.");
@@ -7198,6 +7211,11 @@
           updatedAt: Date.now(),
           updatedBy: currentUser?.uid || ""
         };
+        if (!isCurrentUserGm()) {
+          // Jogador não grava visão nem a trava de movimento: só o mestre controla isso.
+          delete payload.view;
+          delete payload.playersCanMove;
+        }
         try {
           await setDoc(ref, payload, { merge: true });
           assinaturaMapaSalva = assinatura;
@@ -7231,6 +7249,43 @@
       mapView.y = Math.min(h * 0.75, Math.max(h * 0.25 - h * mapView.scale, mapView.y));
     }
 
+    let mapViewSyncTimer = null;
+    let mapViewRestored = false;
+
+    // Guarda a visão em frações do tamanho do palco, para valer em telas de tamanhos diferentes.
+    function currentMapViewPayload() {
+      const stage = document.getElementById("mapStageWrap");
+      const w = stage?.clientWidth || 0;
+      const h = stage?.clientHeight || 0;
+      if (!w || !h) return mapState.view || { scale: 1, nx: 0, ny: 0 };
+      return {
+        scale: Number(mapView.scale.toFixed(3)),
+        nx: Number((mapView.x / w).toFixed(4)),
+        ny: Number((mapView.y / h).toFixed(4))
+      };
+    }
+
+    function scheduleMapViewSync() {
+      if (!isCurrentUserGm() || mapViewSyncTimer) return;
+      mapViewSyncTimer = setTimeout(() => {
+        mapViewSyncTimer = null;
+        saveMapStateToCloud(true);
+      }, 500);
+    }
+
+    // Jogadores (e o mestre ao abrir a campanha) aplicam a visão salva na campanha.
+    function applySavedMapView() {
+      const v = mapState.view;
+      const stage = document.getElementById("mapStageWrap");
+      if (!v || !stage || !stage.clientWidth) return;
+      const scale = Math.min(MAP_ZOOM_MAX, Math.max(MAP_ZOOM_MIN, Number(v.scale) || 1));
+      mapView.scale = scale;
+      mapView.x = (Number(v.nx) || 0) * stage.clientWidth;
+      mapView.y = (Number(v.ny) || 0) * stage.clientHeight;
+      clampMapView();
+      applyMapView();
+    }
+
     function applyMapView() {
       const vp = document.getElementById("mapViewport");
       if (!vp) return;
@@ -7249,6 +7304,7 @@
       mapView.scale = next;
       clampMapView();
       applyMapView();
+      scheduleMapViewSync();
     }
 
     window.zoomMapBy = (factor) => {
@@ -7257,11 +7313,19 @@
       zoomMapAt(stage.clientWidth / 2, stage.clientHeight / 2, factor);
     };
 
+    window.setPlayersCanMove = (allowed) => {
+      if (!isCurrentUserGm()) return;
+      mapState.playersCanMove = Boolean(allowed);
+      renderMapStage();
+      saveMapStateToCloud(true);
+    };
+
     window.resetMapView = () => {
       mapView.scale = 1;
       mapView.x = 0;
       mapView.y = 0;
       applyMapView();
+      scheduleMapViewSync();
     };
 
     function initMapViewControls() {
@@ -7290,6 +7354,7 @@
         mapView.y = pan.oy + (ev.clientY - pan.sy);
         clampMapView();
         applyMapView();
+        scheduleMapViewSync();
       });
       const endPan = () => {
         if (!pan) return;
@@ -7367,10 +7432,17 @@
       if (hintEl) {
         hintEl.textContent = gm
           ? "Modo Mestre: arraste qualquer token livremente (até as bordas), use a roda do mouse para dar zoom, arraste o fundo para mover o mapa e clique no ✕ para apagar um token."
-          : "Modo Player: arraste apenas o seu personagem (ou clique no mapa para movê-lo).";
+          : (mapState.playersCanMove === false
+              ? "Modo Player: o mapa e os tokens acompanham o Mestre em tempo real. Só o Mestre pode mexer."
+              : "Modo Player: o mapa acompanha o Mestre em tempo real. Você só move o seu personagem (arraste ou clique no mapa).");
       }
       if (titleEl) titleEl.textContent = mapState.name || "Mapa";
       document.getElementById("mapStageWrap")?.classList.toggle("gm-pan", gm);
+      document.getElementById("mapViewport")?.classList.toggle("smooth", !gm);
+      const lockBox = document.getElementById("mapPlayersCanMove");
+      if (lockBox) lockBox.checked = mapState.playersCanMove !== false;
+      if (!gm) applySavedMapView();
+      else if (!mapViewRestored && mapState.view) { mapViewRestored = true; applySavedMapView(); }
 
       const nextUrl = sanitizeAvatarSrc(mapState.url) || MAP_PRESETS.grandline.url;
       if (lastRenderedMapUrl !== nextUrl) {
@@ -7474,6 +7546,7 @@
     async function iniciarMapaDaCampanha() {
       if (unsubMap) { unsubMap(); unsubMap = null; }
       assinaturaMapaSalva = "";
+      mapViewRestored = false;
       const ref = mapDocRef();
       ensurePlayerTokenInMap();
       renderMapStage();
